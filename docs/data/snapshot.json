@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T16:58:47.517Z",
+  "generatedAt": "2026-12-20T17:05:18.095Z",
   "projectKey": "Harsh-Dayma_nightshift-target",
   "sonarOrg": "harsh-dayma",
   "gate": "ERROR",
@@ -242,14 +242,14 @@
   ],
   "state": {
     "version": 1,
-    "runId": "run-2026-12-20T16-58-46-432Z-6302",
+    "runId": "run-2026-12-20T17-05-17-327Z-32e0",
     "mode": "once",
     "status": "idle",
     "activeAgent": null,
     "activeIssueKey": null,
     "shiftEndsAt": null,
     "stats": {
-      "startedAt": "2026-12-20T16:58:46.432Z",
+      "startedAt": "2026-12-20T17:05:17.327Z",
       "pollsCompleted": 0,
       "resumedCount": 0,
       "tirionRuns": 0,
@@ -272,7 +272,7 @@
   "recentMemories": [],
   "graphPayload": {
     "ontologyId": "nightshift-gatekeeper",
-    "generatedAt": "2026-12-20T16:58:47.515Z",
+    "generatedAt": "2026-12-20T17:05:18.092Z",
     "nodes": [
       {
         "id": "src/api.ts",
