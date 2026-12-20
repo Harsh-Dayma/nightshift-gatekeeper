@@ -43,7 +43,11 @@ function loadBestRunState(config: NightshiftConfig): {
   }
   const dryStore = new StateStore(dryRunsDir);
   const dryReportPath = path.join(path.dirname(dryRunsDir), "MORNING_REPORT.md");
-  const report = fs.existsSync(dryReportPath) ? fs.readFileSync(dryReportPath, "utf8") : "";
+  const report = fs.existsSync(dryReportPath)
+    ? fs.readFileSync(dryReportPath, "utf8")
+    : fs.existsSync(config.reportPath)
+      ? fs.readFileSync(config.reportPath, "utf8")
+      : "";
   return { state: dryStore.state, events: dryStore.readEvents(160), report };
 }
 

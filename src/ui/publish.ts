@@ -22,9 +22,8 @@ async function main(): Promise<void> {
     fs.existsSync(path.join(dryRunsDir, "state.json"));
   const store = useDry ? new StateStore(dryRunsDir) : liveStore;
   const events = store.readEvents(160);
-  const reportPath = useDry
-    ? path.join(path.dirname(dryRunsDir), "MORNING_REPORT.md")
-    : config.reportPath;
+  const dryReport = path.join(path.dirname(dryRunsDir), "MORNING_REPORT.md");
+  const reportPath = useDry && fs.existsSync(dryReport) ? dryReport : config.reportPath;
   const report = fs.existsSync(reportPath) ? fs.readFileSync(reportPath, "utf8") : "";
 
   const codeGraph = buildCodeGraph(config.targetRepoDir);

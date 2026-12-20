@@ -155,8 +155,8 @@
     .studio-shell {
       display: grid;
       min-block-size: 100dvh;
-      grid-template-columns: 268px minmax(0, 1fr) 360px;
-      grid-template-rows: 50px minmax(0, 1fr) 188px;
+      grid-template-columns: 236px minmax(0, 1fr) 320px;
+      grid-template-rows: auto minmax(0, 1fr) 184px;
       grid-template-areas:
         "topbar   topbar   topbar"
         "left     center   right"
@@ -197,11 +197,12 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding-inline: 14px;
+      gap: 10px;
+      min-block-size: 50px;
+      padding: 8px 14px;
       background: var(--bg-panel);
       border-block-end: 1px solid var(--border);
-      box-shadow: inset 0 1px 0 var(--rim);
+      box-shadow: inset 0 1px 0 var(--rim), 0 1px 12px rgba(0, 0, 0, 0.06);
       position: sticky;
       inset-block-start: 0;
       z-index: 20;
@@ -245,6 +246,9 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+    @media (max-width: 1340px) {
+      .brand-sep, .brand-sub { display: none; }
     }
 
     .toolbar {
@@ -593,7 +597,7 @@
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: var(--muted);
-      padding: 8px 12px;
+      padding: 7px 8px;
       border-block-end: 1px solid var(--border);
       white-space: nowrap;
     }
@@ -610,24 +614,29 @@
       inset-inline-start: 0;
       background: var(--bg-panel);
       font-family: var(--mono);
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 600;
       color: var(--text);
       text-transform: none;
       letter-spacing: 0;
       border-block-end: 1px solid var(--border);
-      padding: 9px 12px;
+      padding: 7px 8px;
       z-index: 1;
+      max-inline-size: 130px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     tbody tr:hover th { background: var(--bg-hover); }
     tbody tr.selected th { background: color-mix(in srgb, var(--bg-panel) 85%, var(--accent)); }
     td {
-      padding: 9px 12px;
+      padding: 7px 8px;
       border-block-end: 1px solid var(--border);
       vertical-align: middle;
+      font-size: 12px;
     }
     .cell-clip {
-      max-inline-size: 260px;
+      max-inline-size: 170px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -663,7 +672,7 @@
       inline-size: 100%;
       block-size: 100%;
       min-block-size: 380px;
-      overflow: hidden;
+      overflow: auto;
       user-select: none;
     }
     .graph-hud {
@@ -1242,17 +1251,20 @@
 
     // Data fetching (Local Server OR Live GitHub Mirror + SonarCloud Public API)
     async function loadData() {
-      try {
-        const res = await fetch("/api/state", { cache: "no-store" });
-        if (res.ok && res.headers.get("content-type")?.includes("application/json")) {
-          state.isRemoteMirror = false;
-          state.data = await res.json();
-          const gRes = await fetch("/api/graph", { cache: "no-store" });
-          if (gRes.ok) state.graph = await gRes.json();
-          renderAll();
-          return;
-        }
-      } catch {}
+      const isStaticHost = location.protocol === "file:" || location.hostname.endsWith("github.io");
+      if (!isStaticHost) {
+        try {
+          const res = await fetch("/api/state", { cache: "no-store" });
+          if (res.ok && res.headers.get("content-type")?.includes("application/json")) {
+            state.isRemoteMirror = false;
+            state.data = await res.json();
+            const gRes = await fetch("/api/graph", { cache: "no-store" });
+            if (gRes.ok) state.graph = await gRes.json();
+            renderAll();
+            return;
+          }
+        } catch {}
+      }
 
       // Fallback / Live GitHub Pages Mode
       state.isRemoteMirror = true;
@@ -1516,21 +1528,28 @@
     }
 
     // Blender/Figma Style Interactive Node Graph
+    function getGraphHeight(nodes) {
+      const groups = { rule: [], file: [], test: [] };
+      nodes.forEach((n) => (groups[n.kind] || groups.file).push(n));
+      const maxLen = Math.max(groups.rule.length, groups.file.length, groups.test.length, 1);
+      return Math.max(440, maxLen * 50 + 50);
+    }
+
     function initGraphPositions(nodes) {
-      const W = 860, H = 440;
+      const H = getGraphHeight(nodes);
       const groups = { rule: [], file: [], test: [] };
       nodes.forEach((n) => (groups[n.kind] || groups.file).push(n));
 
       const placeCol = (arr, x) => {
         arr.forEach((n, i) => {
           if (state.graphPos[n.id]) return;
-          const y = ((i + 1) / (arr.length + 1)) * (H - 60) + 30;
+          const y = ((i + 1) / (arr.length + 1)) * (H - 50) + 25;
           state.graphPos[n.id] = { x, y };
         });
       };
-      placeCol(groups.rule, 150);
-      placeCol(groups.file, 440);
-      placeCol(groups.test, 710);
+      placeCol(groups.rule, 130);
+      placeCol(groups.file, 430);
+      placeCol(groups.test, 730);
     }
 
     document.getElementById("resetGraphBtn").addEventListener("click", () => {
@@ -1545,6 +1564,9 @@
         svg.innerHTML = `<text x="40" y="60" fill="currentColor" font-size="13">No code or memory graph nodes available.</text>`;
         return;
       }
+      const H = getGraphHeight(nodes);
+      svg.setAttribute("viewBox", `0 0 860 ${H}`);
+      svg.style.minBlockSize = `${H}px`;
       initGraphPositions(nodes);
 
       let edgesSvg = "";
@@ -1552,7 +1574,7 @@
         const a = state.graphPos[e.from], b = state.graphPos[e.to];
         if (!a || !b) continue;
         const dx = Math.abs(b.x - a.x) * 0.45;
-        const d = `M ${a.x + 68} ${a.y} C ${a.x + 68 + dx} ${a.y}, ${b.x - 68 - dx} ${b.y}, ${b.x - 68} ${b.y}`;
+        const d = `M ${a.x + 88} ${a.y} C ${a.x + 88 + dx} ${a.y}, ${b.x - 88 - dx} ${b.y}, ${b.x - 88} ${b.y}`;
         const stroke = e.label === "skipped" ? "var(--warn)" : e.label === "done" ? "var(--ok)" : e.label === "imports" ? "var(--border-strong)" : "var(--accent)";
         edgesSvg += `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="1.5" stroke-opacity="0.75" />`;
       }
@@ -1563,12 +1585,12 @@
         if (!p) continue;
         const color = n.kind === "rule" ? "var(--warn)" : n.kind === "test" ? "var(--ok)" : "var(--accent)";
         nodesSvg += `
-          <g class="g-node" data-id="${escapeHtml(n.id)}" transform="translate(${p.x - 68}, ${p.y - 18})" style="cursor:grab;">
-            <rect width="136" height="36" rx="6" fill="var(--bg-panel)" stroke="${color}" stroke-width="1.2" />
+          <g class="g-node" data-id="${escapeHtml(n.id)}" transform="translate(${p.x - 88}, ${p.y - 18})" style="cursor:grab;">
+            <rect width="176" height="36" rx="6" fill="var(--bg-panel)" stroke="${color}" stroke-width="1.2" />
             <circle cx="0" cy="18" r="3.5" fill="${color}" />
-            <circle cx="136" cy="18" r="3.5" fill="${color}" />
+            <circle cx="176" cy="18" r="3.5" fill="${color}" />
             <text x="10" y="15" fill="var(--muted)" font-size="9" font-family="monospace">${escapeHtml(n.kind.toUpperCase())}</text>
-            <text x="10" y="28" fill="var(--text)" font-size="11" font-family="monospace">${escapeHtml(n.label.slice(0, 17))}</text>
+            <text x="10" y="28" fill="var(--text)" font-size="10.5" font-family="monospace">${escapeHtml(n.label.slice(0, 22))}</text>
           </g>
         `;
       }
@@ -1585,7 +1607,7 @@
           if (!dragging) return;
           const rect = svg.getBoundingClientRect();
           const x = ((ev.clientX - rect.left) / rect.width) * 860;
-          const y = ((ev.clientY - rect.top) / rect.height) * 440;
+          const y = ((ev.clientY - rect.top) / rect.height) * H;
           state.graphPos[dragging] = { x, y };
           renderGraph();
         });
