@@ -11,10 +11,17 @@ async function main(): Promise<void> {
   const config = getConfig(cwd);
   const docsDir = path.join(cwd, "docs");
   const dataDir = path.join(docsDir, "data");
+  const vendorDir = path.join(docsDir, "vendor");
   fs.mkdirSync(dataDir, { recursive: true });
+  fs.mkdirSync(vendorDir, { recursive: true });
 
   const srcHtml = path.join(cwd, "src", "ui", "public", "index.html");
   fs.copyFileSync(srcHtml, path.join(docsDir, "index.html"));
+
+  const cytoSrc = path.join(cwd, "node_modules", "cytoscape", "dist", "cytoscape.min.js");
+  if (fs.existsSync(cytoSrc)) {
+    fs.copyFileSync(cytoSrc, path.join(vendorDir, "cytoscape.min.js"));
+  }
 
   // Real state from runs/ only (never disguise dry-run artifacts as a completed 6h shift)
   const liveStore = new StateStore(config.runsDir);

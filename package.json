@@ -26,7 +26,8 @@
   "dependencies": {
     "@future-agi/omega-core": "1.8.0",
     "@future-agi/omega-memory": "1.8.0",
-    "@future-agi/omega-sdk": "1.8.0"
+    "@future-agi/omega-sdk": "1.8.0",
+    "cytoscape": "^3.35.1"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

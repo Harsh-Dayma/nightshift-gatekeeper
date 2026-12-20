@@ -56,6 +56,18 @@ export function startUiServer(config: NightshiftConfig): http.Server {
       return;
     }
 
+    if (req.method === "GET" && url.pathname === "/vendor/cytoscape.min.js") {
+      const cytoPath = path.resolve(config.rootDir, "node_modules", "cytoscape", "dist", "cytoscape.min.js");
+      if (!fs.existsSync(cytoPath)) {
+        res.writeHead(404);
+        res.end("cytoscape.min.js not found");
+        return;
+      }
+      res.writeHead(200, { "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "public, max-age=3600" });
+      res.end(fs.readFileSync(cytoPath));
+      return;
+    }
+
     if (req.method === "GET" && url.pathname === "/api/health") {
       const health = await getHealth(true);
       sendJson(res, 200, health);

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T16:44:51.914Z",
+  "generatedAt": "2026-12-20T16:58:47.517Z",
   "projectKey": "Harsh-Dayma_nightshift-target",
   "sonarOrg": "harsh-dayma",
   "gate": "ERROR",
@@ -14,7 +14,9 @@
       "file": "src/services/legacy.ts",
       "line": 8,
       "message": "'normalized' is assigned to itself.",
-      "effort": "3min"
+      "effort": "3min",
+      "creationDate": "2026-12-20T08:46:28+0000",
+      "updateDate": "2026-12-20T08:46:44+0000"
     },
     {
       "key": "AaKSomjIJ7EgO8WESUw5",
@@ -25,7 +27,9 @@
       "file": "src/services/legacy.ts",
       "line": 19,
       "message": "Unsafe usage of ReturnStatement.",
-      "effort": "30min"
+      "effort": "30min",
+      "creationDate": "2026-12-20T08:46:28+0000",
+      "updateDate": "2026-12-20T08:46:44+0000"
     },
     {
       "key": "AaKSomjIJ7EgO8WESUw6",
@@ -36,7 +40,9 @@
       "file": "src/services/legacy.ts",
       "line": 28,
       "message": "This condition is covered by the one on line 26",
-      "effort": "10min"
+      "effort": "10min",
+      "creationDate": "2026-12-20T08:46:28+0000",
+      "updateDate": "2026-12-20T08:46:44+0000"
     },
     {
       "key": "AaKSomjIJ7EgO8WESUw7",
@@ -47,7 +53,9 @@
       "file": "src/services/legacy.ts",
       "line": 37,
       "message": "End this switch case with an unconditional break, continue, return or throw statement.",
-      "effort": "10min"
+      "effort": "10min",
+      "creationDate": "2026-12-20T08:46:28+0000",
+      "updateDate": "2026-12-20T08:46:44+0000"
     },
     {
       "key": "AaKSomjIJ7EgO8WESUw8",
@@ -58,7 +66,9 @@
       "file": "src/services/legacy.ts",
       "line": 51,
       "message": "Either remove this useless object instantiation of \"Error\" or use it.",
-      "effort": "5min"
+      "effort": "5min",
+      "creationDate": "2026-12-20T08:46:28+0000",
+      "updateDate": "2026-12-20T08:46:44+0000"
     },
     {
       "key": "AaKSomjIJ7EgO8WESUw9",
@@ -69,7 +79,9 @@
       "file": "src/services/legacy.ts",
       "line": 51,
       "message": "Throw this error or remove this useless statement.",
-      "effort": "2min"
+      "effort": "2min",
+      "creationDate": "2026-12-20T08:46:28+0000",
+      "updateDate": "2026-12-20T08:46:44+0000"
     },
     {
       "key": "AaKSomjIJ7EgO8WESUw-",
@@ -80,7 +92,9 @@
       "file": "src/services/legacy.ts",
       "line": 57,
       "message": "Prefer `Number.parseInt` over `parseInt`.",
-      "effort": "2min"
+      "effort": "2min",
+      "creationDate": "2026-12-20T08:46:28+0000",
+      "updateDate": "2026-12-20T08:46:44+0000"
     },
     {
       "key": "AaKSomjIJ7EgO8WESUw_",
@@ -91,7 +105,9 @@
       "file": "src/services/legacy.ts",
       "line": 62,
       "message": "Add an initial value to this \"reduce()\" call.",
-      "effort": "2min"
+      "effort": "2min",
+      "creationDate": "2026-12-20T08:46:28+0000",
+      "updateDate": "2026-12-20T08:46:44+0000"
     },
     {
       "key": "AaKSomjIJ7EgO8WESUxA",
@@ -102,7 +118,9 @@
       "file": "src/services/legacy.ts",
       "line": 66,
       "message": "Provide a compare function that depends on \"String.localeCompare\", to reliably sort elements alphabetically.",
-      "effort": "10min"
+      "effort": "10min",
+      "creationDate": "2026-12-20T08:46:28+0000",
+      "updateDate": "2026-12-20T08:46:44+0000"
     },
     {
       "key": "AaKSomjIJ7EgO8WESUxB",
@@ -113,7 +131,9 @@
       "file": "src/services/legacy.ts",
       "line": 70,
       "message": "Do not pass function `parseInt` directly to `.map(…)`.",
-      "effort": "5min"
+      "effort": "5min",
+      "creationDate": "2026-12-20T08:46:28+0000",
+      "updateDate": "2026-12-20T08:46:44+0000"
     },
     {
       "key": "AaKSomjIJ7EgO8WESUxC",
@@ -124,7 +144,9 @@
       "file": "src/services/legacy.ts",
       "line": 70,
       "message": "Prefer `Number.parseInt` over `parseInt`.",
-      "effort": "2min"
+      "effort": "2min",
+      "creationDate": "2026-12-20T08:46:28+0000",
+      "updateDate": "2026-12-20T08:46:44+0000"
     },
     {
       "key": "AaKSomjIJ7EgO8WESUxD",
@@ -135,7 +157,9 @@
       "file": "src/services/legacy.ts",
       "line": 74,
       "message": "Correct one of the identical sub-expressions on both sides of operator \"<=\"",
-      "effort": "2min"
+      "effort": "2min",
+      "creationDate": "2026-12-20T08:46:28+0000",
+      "updateDate": "2026-12-20T08:46:44+0000"
     },
     {
       "key": "AaKSomjIJ7EgO8WESUxE",
@@ -146,7 +170,9 @@
       "file": "src/services/legacy.ts",
       "line": 78,
       "message": "Fix this expression; length of \"items\" is always greater or equal to zero.",
-      "effort": "2min"
+      "effort": "2min",
+      "creationDate": "2026-12-20T08:46:28+0000",
+      "updateDate": "2026-12-20T08:46:44+0000"
     },
     {
       "key": "AaKSomjIJ7EgO8WESUxF",
@@ -157,7 +183,9 @@
       "file": "src/services/legacy.ts",
       "line": 82,
       "message": "Use the isNaN function to compare with NaN.",
-      "effort": "5min"
+      "effort": "5min",
+      "creationDate": "2026-12-20T08:46:28+0000",
+      "updateDate": "2026-12-20T08:46:44+0000"
     },
     {
       "key": "AaKSktZmdFLeNZfj-7_X",
@@ -168,7 +196,9 @@
       "file": "src/auth/session.ts",
       "line": 18,
       "message": "Make sure that using this pseudorandom number generator is safe here.",
-      "effort": "10min"
+      "effort": "10min",
+      "creationDate": "2026-12-20T07:56:10+0000",
+      "updateDate": "2026-12-20T08:30:10+0000"
     },
     {
       "key": "AaKSktZmdFLeNZfj-7_Y",
@@ -179,7 +209,9 @@
       "file": "src/auth/session.ts",
       "line": 33,
       "message": "Fix this regular expression that is vulnerable to exponential backtracking, as it can lead to denial of service.",
-      "effort": "30min"
+      "effort": "30min",
+      "creationDate": "2026-12-20T07:56:10+0000",
+      "updateDate": "2026-12-20T08:30:10+0000"
     },
     {
       "key": "AaKSktZldFLeNZfj-7_V",
@@ -190,7 +222,9 @@
       "file": "src/services/orders.ts",
       "line": 101,
       "message": "Refactor this function to not always return the same value.",
-      "effort": "4min"
+      "effort": "4min",
+      "creationDate": "2026-12-20T07:56:10+0000",
+      "updateDate": "2026-12-20T08:30:10+0000"
     },
     {
       "key": "AaKSktZldFLeNZfj-7_W",
@@ -201,19 +235,21 @@
       "file": "src/services/orders.ts",
       "line": 102,
       "message": "Remove this conditional structure or edit its code blocks so that they're not all the same.",
-      "effort": "15min"
+      "effort": "15min",
+      "creationDate": "2026-12-20T07:56:10+0000",
+      "updateDate": "2026-12-20T08:30:10+0000"
     }
   ],
   "state": {
     "version": 1,
-    "runId": "run-2026-12-20T16-44-51-078Z-1ea9",
+    "runId": "run-2026-12-20T16-58-46-432Z-6302",
     "mode": "once",
     "status": "idle",
     "activeAgent": null,
     "activeIssueKey": null,
     "shiftEndsAt": null,
     "stats": {
-      "startedAt": "2026-12-20T16:44:51.078Z",
+      "startedAt": "2026-12-20T16:58:46.432Z",
       "pollsCompleted": 0,
       "resumedCount": 0,
       "tirionRuns": 0,
@@ -236,13 +272,17 @@
   "recentMemories": [],
   "graphPayload": {
     "ontologyId": "nightshift-gatekeeper",
-    "generatedAt": "2026-12-20T16:44:51.911Z",
+    "generatedAt": "2026-12-20T16:58:47.515Z",
     "nodes": [
       {
         "id": "src/api.ts",
         "label": "api.ts",
         "kind": "source_file",
         "subtitle": "src/api.ts",
+        "source": "Target Repo AST (src/memory/codegraph.ts)",
+        "description": "Source module with 2 dependent(s) and 1 linked test suite(s).",
+        "firstObservedAt": "2026-12-20T07:51:23.796Z",
+        "lastObservedAt": "2026-12-20T07:51:30.376Z",
         "blastRadius": 2,
         "metrics": {
           "blastRadius": 2,
@@ -277,6 +317,10 @@
         "label": "session.ts",
         "kind": "source_file",
         "subtitle": "src/auth/session.ts",
+        "source": "Target Repo AST (src/memory/codegraph.ts)",
+        "description": "Source module with 0 dependent(s) and 0 linked test suite(s).",
+        "firstObservedAt": "2026-12-20T07:51:04.524Z",
+        "lastObservedAt": "2026-12-20T07:51:04.524Z",
         "blastRadius": 0,
         "metrics": {
           "blastRadius": 0,
@@ -300,6 +344,10 @@
         "label": "config.ts",
         "kind": "source_file",
         "subtitle": "src/config.ts",
+        "source": "Target Repo AST (src/memory/codegraph.ts)",
+        "description": "Source module with 2 dependent(s) and 1 linked test suite(s).",
+        "firstObservedAt": "2026-12-20T07:51:04.516Z",
+        "lastObservedAt": "2026-12-20T07:51:04.516Z",
         "blastRadius": 2,
         "metrics": {
           "blastRadius": 2,
@@ -327,6 +375,10 @@
         "label": "format.ts",
         "kind": "source_file",
         "subtitle": "src/lib/format.ts",
+        "source": "Target Repo AST (src/memory/codegraph.ts)",
+        "description": "Source module with 4 dependent(s) and 1 linked test suite(s).",
+        "firstObservedAt": "2026-12-20T07:51:04.516Z",
+        "lastObservedAt": "2026-12-20T07:51:04.517Z",
         "blastRadius": 8,
         "metrics": {
           "blastRadius": 8,
@@ -356,6 +408,10 @@
         "label": "validate.ts",
         "kind": "source_file",
         "subtitle": "src/lib/validate.ts",
+        "source": "Target Repo AST (src/memory/codegraph.ts)",
+        "description": "Source module with 7 dependent(s) and 3 linked test suite(s).",
+        "firstObservedAt": "2026-12-20T07:51:04.516Z",
+        "lastObservedAt": "2026-12-20T08:13:42.612Z",
         "blastRadius": 12,
         "metrics": {
           "blastRadius": 12,
@@ -390,6 +446,10 @@
         "label": "server.ts",
         "kind": "source_file",
         "subtitle": "src/server.ts",
+        "source": "Target Repo AST (src/memory/codegraph.ts)",
+        "description": "Source module with 0 dependent(s) and 0 linked test suite(s).",
+        "firstObservedAt": "2026-12-20T07:51:23.796Z",
+        "lastObservedAt": "2026-12-20T07:51:23.798Z",
         "blastRadius": 0,
         "metrics": {
           "blastRadius": 0,
@@ -415,6 +475,10 @@
         "label": "inventory.ts",
         "kind": "source_file",
         "subtitle": "src/services/inventory.ts",
+        "source": "Target Repo AST (src/memory/codegraph.ts)",
+        "description": "Source module with 5 dependent(s) and 3 linked test suite(s).",
+        "firstObservedAt": "2026-12-20T07:51:04.517Z",
+        "lastObservedAt": "2026-12-20T07:51:04.517Z",
         "blastRadius": 6,
         "metrics": {
           "blastRadius": 6,
@@ -449,6 +513,10 @@
         "label": "legacy.ts",
         "kind": "source_file",
         "subtitle": "src/services/legacy.ts",
+        "source": "Target Repo AST (src/memory/codegraph.ts)",
+        "description": "Source module with 1 dependent(s) and 1 linked test suite(s).",
+        "firstObservedAt": "2026-12-20T08:46:14.271Z",
+        "lastObservedAt": "2026-12-20T08:46:14.275Z",
         "blastRadius": 1,
         "metrics": {
           "blastRadius": 1,
@@ -476,6 +544,10 @@
         "label": "orders.ts",
         "kind": "source_file",
         "subtitle": "src/services/orders.ts",
+        "source": "Target Repo AST (src/memory/codegraph.ts)",
+        "description": "Source module with 3 dependent(s) and 2 linked test suite(s).",
+        "firstObservedAt": "2026-12-20T07:51:04.518Z",
+        "lastObservedAt": "2026-12-20T07:51:30.376Z",
         "blastRadius": 4,
         "metrics": {
           "blastRadius": 4,
@@ -511,6 +583,10 @@
         "label": "pricing.ts",
         "kind": "source_file",
         "subtitle": "src/services/pricing.ts",
+        "source": "Target Repo AST (src/memory/codegraph.ts)",
+        "description": "Source module with 4 dependent(s) and 2 linked test suite(s).",
+        "firstObservedAt": "2026-12-20T07:51:04.517Z",
+        "lastObservedAt": "2026-12-20T08:13:42.612Z",
         "blastRadius": 6,
         "metrics": {
           "blastRadius": 6,
@@ -543,6 +619,10 @@
         "label": "users.ts",
         "kind": "source_file",
         "subtitle": "src/services/users.ts",
+        "source": "Target Repo AST (src/memory/codegraph.ts)",
+        "description": "Source module with 5 dependent(s) and 3 linked test suite(s).",
+        "firstObservedAt": "2026-12-20T07:51:04.517Z",
+        "lastObservedAt": "2026-12-20T08:13:42.641Z",
         "blastRadius": 6,
         "metrics": {
           "blastRadius": 6,
@@ -578,6 +658,10 @@
         "label": "api.test.ts",
         "kind": "test_file",
         "subtitle": "tests/api.test.ts",
+        "source": "Target Repo AST (src/memory/codegraph.ts)",
+        "description": "Test suite importing 5 module(s).",
+        "firstObservedAt": "2026-12-20T07:52:29.483Z",
+        "lastObservedAt": "2026-12-20T07:52:41.954Z",
         "blastRadius": 0,
         "metrics": {
           "blastRadius": 0,
@@ -606,6 +690,10 @@
         "label": "format.test.ts",
         "kind": "test_file",
         "subtitle": "tests/format.test.ts",
+        "source": "Target Repo AST (src/memory/codegraph.ts)",
+        "description": "Test suite importing 1 module(s).",
+        "firstObservedAt": "2026-12-20T07:52:29.483Z",
+        "lastObservedAt": "2026-12-20T07:52:29.483Z",
         "blastRadius": 0,
         "metrics": {
           "blastRadius": 0,
@@ -630,6 +718,10 @@
         "label": "inventory.test.ts",
         "kind": "test_file",
         "subtitle": "tests/inventory.test.ts",
+        "source": "Target Repo AST (src/memory/codegraph.ts)",
+        "description": "Test suite importing 2 module(s).",
+        "firstObservedAt": "2026-12-20T07:52:29.458Z",
+        "lastObservedAt": "2026-12-20T07:52:29.458Z",
         "blastRadius": 0,
         "metrics": {
           "blastRadius": 0,
@@ -655,6 +747,10 @@
         "label": "legacy.test.ts",
         "kind": "test_file",
         "subtitle": "tests/legacy.test.ts",
+        "source": "Target Repo AST (src/memory/codegraph.ts)",
+        "description": "Test suite importing 1 module(s).",
+        "firstObservedAt": "2026-12-20T08:46:14.271Z",
+        "lastObservedAt": "2026-12-20T08:46:14.275Z",
         "blastRadius": 0,
         "metrics": {
           "blastRadius": 0,
@@ -679,6 +775,10 @@
         "label": "orders.test.ts",
         "kind": "test_file",
         "subtitle": "tests/orders.test.ts",
+        "source": "Target Repo AST (src/memory/codegraph.ts)",
+        "description": "Test suite importing 4 module(s).",
+        "firstObservedAt": "2026-12-20T07:52:29.458Z",
+        "lastObservedAt": "2026-12-20T07:52:29.483Z",
         "blastRadius": 0,
         "metrics": {
           "blastRadius": 0,
@@ -706,6 +806,10 @@
         "label": "pricing.test.ts",
         "kind": "test_file",
         "subtitle": "tests/pricing.test.ts",
+        "source": "Target Repo AST (src/memory/codegraph.ts)",
+        "description": "Test suite importing 2 module(s).",
+        "firstObservedAt": "2026-12-20T07:52:29.458Z",
+        "lastObservedAt": "2026-12-20T07:52:29.458Z",
         "blastRadius": 0,
         "metrics": {
           "blastRadius": 0,
@@ -731,6 +835,10 @@
         "label": "users.test.ts",
         "kind": "test_file",
         "subtitle": "tests/users.test.ts",
+        "source": "Target Repo AST (src/memory/codegraph.ts)",
+        "description": "Test suite importing 1 module(s).",
+        "firstObservedAt": "2026-12-20T07:52:29.483Z",
+        "lastObservedAt": "2026-12-20T07:52:29.483Z",
         "blastRadius": 0,
         "metrics": {
           "blastRadius": 0,
@@ -755,6 +863,10 @@
         "label": "validate.test.ts",
         "kind": "test_file",
         "subtitle": "tests/validate.test.ts",
+        "source": "Target Repo AST (src/memory/codegraph.ts)",
+        "description": "Test suite importing 1 module(s).",
+        "firstObservedAt": "2026-12-20T07:52:29.458Z",
+        "lastObservedAt": "2026-12-20T07:52:29.458Z",
         "blastRadius": 0,
         "metrics": {
           "blastRadius": 0,
@@ -779,6 +891,10 @@
         "label": "typescript:S1656",
         "kind": "sonar_rule",
         "subtitle": "BUG · MAJOR",
+        "source": "SonarQube Cloud API",
+        "description": "'normalized' is assigned to itself.",
+        "firstObservedAt": "2026-12-20T08:46:28+0000",
+        "lastObservedAt": "2026-12-20T08:46:44+0000",
         "status": "backlog",
         "metrics": {
           "issueCount": 1,
@@ -805,6 +921,10 @@
         "label": "typescript:S1143",
         "kind": "sonar_rule",
         "subtitle": "BUG · CRITICAL",
+        "source": "SonarQube Cloud API",
+        "description": "Unsafe usage of ReturnStatement.",
+        "firstObservedAt": "2026-12-20T08:46:28+0000",
+        "lastObservedAt": "2026-12-20T08:46:44+0000",
         "status": "backlog",
         "metrics": {
           "issueCount": 1,
@@ -831,6 +951,10 @@
         "label": "typescript:S1862",
         "kind": "sonar_rule",
         "subtitle": "BUG · MAJOR",
+        "source": "SonarQube Cloud API",
+        "description": "This condition is covered by the one on line 26",
+        "firstObservedAt": "2026-12-20T08:46:28+0000",
+        "lastObservedAt": "2026-12-20T08:46:44+0000",
         "status": "backlog",
         "metrics": {
           "issueCount": 1,
@@ -857,6 +981,10 @@
         "label": "typescript:S128",
         "kind": "sonar_rule",
         "subtitle": "CODE_SMELL · BLOCKER",
+        "source": "SonarQube Cloud API",
+        "description": "End this switch case with an unconditional break, continue, return or throw statement.",
+        "firstObservedAt": "2026-12-20T08:46:28+0000",
+        "lastObservedAt": "2026-12-20T08:46:44+0000",
         "status": "backlog",
         "metrics": {
           "issueCount": 1,
@@ -883,6 +1011,10 @@
         "label": "typescript:S1848",
         "kind": "sonar_rule",
         "subtitle": "BUG · MAJOR",
+        "source": "SonarQube Cloud API",
+        "description": "Either remove this useless object instantiation of \"Error\" or use it.",
+        "firstObservedAt": "2026-12-20T08:46:28+0000",
+        "lastObservedAt": "2026-12-20T08:46:44+0000",
         "status": "backlog",
         "metrics": {
           "issueCount": 1,
@@ -909,6 +1041,10 @@
         "label": "typescript:S3984",
         "kind": "sonar_rule",
         "subtitle": "BUG · MAJOR",
+        "source": "SonarQube Cloud API",
+        "description": "Throw this error or remove this useless statement.",
+        "firstObservedAt": "2026-12-20T08:46:28+0000",
+        "lastObservedAt": "2026-12-20T08:46:44+0000",
         "status": "backlog",
         "metrics": {
           "issueCount": 1,
@@ -935,6 +1071,10 @@
         "label": "typescript:S7773",
         "kind": "sonar_rule",
         "subtitle": "CODE_SMELL · MINOR",
+        "source": "SonarQube Cloud API",
+        "description": "Prefer `Number.parseInt` over `parseInt`.",
+        "firstObservedAt": "2026-12-20T08:46:28+0000",
+        "lastObservedAt": "2026-12-20T08:46:44+0000",
         "status": "backlog",
         "metrics": {
           "issueCount": 2,
@@ -969,6 +1109,10 @@
         "label": "typescript:S6959",
         "kind": "sonar_rule",
         "subtitle": "BUG · MAJOR",
+        "source": "SonarQube Cloud API",
+        "description": "Add an initial value to this \"reduce()\" call.",
+        "firstObservedAt": "2026-12-20T08:46:28+0000",
+        "lastObservedAt": "2026-12-20T08:46:44+0000",
         "status": "backlog",
         "metrics": {
           "issueCount": 1,
@@ -995,6 +1139,10 @@
         "label": "typescript:S2871",
         "kind": "sonar_rule",
         "subtitle": "BUG · CRITICAL",
+        "source": "SonarQube Cloud API",
+        "description": "Provide a compare function that depends on \"String.localeCompare\", to reliably sort elements alphabetically.",
+        "firstObservedAt": "2026-12-20T08:46:28+0000",
+        "lastObservedAt": "2026-12-20T08:46:44+0000",
         "status": "backlog",
         "metrics": {
           "issueCount": 1,
@@ -1021,6 +1169,10 @@
         "label": "typescript:S7727",
         "kind": "sonar_rule",
         "subtitle": "BUG · MAJOR",
+        "source": "SonarQube Cloud API",
+        "description": "Do not pass function `parseInt` directly to `.map(…)`.",
+        "firstObservedAt": "2026-12-20T08:46:28+0000",
+        "lastObservedAt": "2026-12-20T08:46:44+0000",
         "status": "backlog",
         "metrics": {
           "issueCount": 1,
@@ -1047,6 +1199,10 @@
         "label": "typescript:S1764",
         "kind": "sonar_rule",
         "subtitle": "BUG · MAJOR",
+        "source": "SonarQube Cloud API",
+        "description": "Correct one of the identical sub-expressions on both sides of operator \"<=\"",
+        "firstObservedAt": "2026-12-20T08:46:28+0000",
+        "lastObservedAt": "2026-12-20T08:46:44+0000",
         "status": "backlog",
         "metrics": {
           "issueCount": 1,
@@ -1073,6 +1229,10 @@
         "label": "typescript:S3981",
         "kind": "sonar_rule",
         "subtitle": "BUG · MAJOR",
+        "source": "SonarQube Cloud API",
+        "description": "Fix this expression; length of \"items\" is always greater or equal to zero.",
+        "firstObservedAt": "2026-12-20T08:46:28+0000",
+        "lastObservedAt": "2026-12-20T08:46:44+0000",
         "status": "backlog",
         "metrics": {
           "issueCount": 1,
@@ -1099,6 +1259,10 @@
         "label": "typescript:S2688",
         "kind": "sonar_rule",
         "subtitle": "BUG · MAJOR",
+        "source": "SonarQube Cloud API",
+        "description": "Use the isNaN function to compare with NaN.",
+        "firstObservedAt": "2026-12-20T08:46:28+0000",
+        "lastObservedAt": "2026-12-20T08:46:44+0000",
         "status": "backlog",
         "metrics": {
           "issueCount": 1,
@@ -1125,6 +1289,10 @@
         "label": "typescript:S2245",
         "kind": "sonar_rule",
         "subtitle": "VULNERABILITY · MAJOR",
+        "source": "SonarQube Cloud API",
+        "description": "Make sure that using this pseudorandom number generator is safe here.",
+        "firstObservedAt": "2026-12-20T07:56:10+0000",
+        "lastObservedAt": "2026-12-20T08:30:10+0000",
         "status": "backlog",
         "metrics": {
           "issueCount": 1,
@@ -1151,6 +1319,10 @@
         "label": "typescript:S5852",
         "kind": "sonar_rule",
         "subtitle": "VULNERABILITY · CRITICAL",
+        "source": "SonarQube Cloud API",
+        "description": "Fix this regular expression that is vulnerable to exponential backtracking, as it can lead to denial of service.",
+        "firstObservedAt": "2026-12-20T07:56:10+0000",
+        "lastObservedAt": "2026-12-20T08:30:10+0000",
         "status": "backlog",
         "metrics": {
           "issueCount": 1,
@@ -1177,6 +1349,10 @@
         "label": "typescript:S3516",
         "kind": "sonar_rule",
         "subtitle": "CODE_SMELL · BLOCKER",
+        "source": "SonarQube Cloud API",
+        "description": "Refactor this function to not always return the same value.",
+        "firstObservedAt": "2026-12-20T07:56:10+0000",
+        "lastObservedAt": "2026-12-20T08:30:10+0000",
         "status": "backlog",
         "metrics": {
           "issueCount": 1,
@@ -1203,6 +1379,10 @@
         "label": "typescript:S3923",
         "kind": "sonar_rule",
         "subtitle": "BUG · MAJOR",
+        "source": "SonarQube Cloud API",
+        "description": "Remove this conditional structure or edit its code blocks so that they're not all the same.",
+        "firstObservedAt": "2026-12-20T07:56:10+0000",
+        "lastObservedAt": "2026-12-20T08:30:10+0000",
         "status": "backlog",
         "metrics": {
           "issueCount": 1,

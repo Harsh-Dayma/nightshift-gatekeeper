@@ -13,6 +13,10 @@ export interface UnifiedGraphNode {
   label: string;
   kind: GraphEntityKind;
   subtitle?: string;
+  description?: string;
+  source?: string;
+  firstObservedAt?: string;
+  lastObservedAt?: string;
   status?: string;
   blastRadius?: number;
   metrics: {
@@ -85,12 +89,27 @@ export async function buildUnifiedKnowledgeGraph(
     const tests = getTestsForFile(codeGraph, f);
     const imps = codeGraph.imports[f] || [];
     const deps = codeGraph.dependents[f] || [];
+    let fileMtime: string | undefined;
+    let fileCtime: string | undefined;
+    try {
+      const st = fs.statSync(path.join(config.targetRepoDir, f));
+      fileMtime = st.mtime.toISOString();
+      fileCtime = (st.birthtime && st.birthtimeMs > 0 ? st.birthtime : st.ctime).toISOString();
+    } catch {
+      // ignore if virtual/missing
+    }
 
     nodes.set(f, {
       id: f,
       label: path.posix.basename(f),
       kind,
       subtitle: f,
+      source: "Target Repo AST (src/memory/codegraph.ts)",
+      description: isTest
+        ? `Test suite importing ${imps.length} module(s).`
+        : `Source module with ${deps.length} dependent(s) and ${tests.length} linked test suite(s).`,
+      firstObservedAt: fileCtime,
+      lastObservedAt: fileMtime,
       blastRadius: blast,
       metrics: {
         blastRadius: blast,
@@ -148,6 +167,10 @@ export async function buildUnifiedKnowledgeGraph(
         label: issue.rule,
         kind: "sonar_rule",
         subtitle: `${issue.type} · ${issue.severity}`,
+        source: backlogIssues.length > 0 ? "SonarQube Cloud API" : "Gatekeeper Run Queue",
+        description: issue.message,
+        firstObservedAt: issue.creationDate || issue.updateDate,
+        lastObservedAt: issue.updateDate || issue.creationDate,
         status: step,
         metrics: { issueCount: 0, memoryCount: 0 },
         details: {
@@ -234,6 +257,10 @@ export async function buildUnifiedKnowledgeGraph(
       label: `${outcome} · ${rule || "card"}`,
       kind: "memory_card",
       subtitle: file || rec.createdAt.slice(0, 10),
+      source: "Omega Memory SQLite (.memory/nightshift.db)",
+      description: String(rec.content || "").split("\n")[0],
+      firstObservedAt: rec.createdAt,
+      lastObservedAt: rec.createdAt,
       status: outcome.toLowerCase(),
       metrics: {},
       details: {

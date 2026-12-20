@@ -62,6 +62,8 @@ export function mapSonarIssue(raw: Record<string, unknown>): SonarIssue {
     line: Number(raw.line || 1),
     message: String(raw.message || ""),
     effort: raw.effort ? String(raw.effort) : undefined,
+    creationDate: raw.creationDate ? String(raw.creationDate) : undefined,
+    updateDate: raw.updateDate ? String(raw.updateDate) : undefined,
   };
 }
 
@@ -80,6 +82,8 @@ function mapHotspot(raw: Record<string, unknown>): SonarIssue {
     line: Number(raw.line || 1),
     message: String(raw.message || ""),
     effort: undefined,
+    creationDate: raw.creationDate ? String(raw.creationDate) : undefined,
+    updateDate: raw.updateDate ? String(raw.updateDate) : undefined,
   };
 }
 

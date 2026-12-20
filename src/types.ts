@@ -23,6 +23,8 @@ export interface SonarIssue {
   line: number;
   message: string;
   effort?: string;
+  creationDate?: string;
+  updateDate?: string;
 }
 
 export interface IssueRecord {
