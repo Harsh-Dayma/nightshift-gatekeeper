@@ -23,6 +23,8 @@ export interface CrewRunOptions {
   /** Hard cap; defaults to minDurationMs. */
   maxDurationMs?: number;
   pollIntervalMs?: number;
+  /** Optional AbortSignal for stopping a background shift from the UI server. */
+  signal?: AbortSignal;
 }
 
 function sleep(ms: number): Promise<void> {
@@ -200,8 +202,20 @@ export async function runNightshiftCrew(
     });
     store.setRunStatus("stopped", store.state.activeAgent, store.state.activeIssueKey);
   };
+  const onAbort = () => {
+    if (stopping) return;
+    stopping = true;
+    store.appendEvent("system", "stop.requested", {
+      detail: { activeIssueKey: store.state.activeIssueKey, activeAgent: store.state.activeAgent },
+    });
+    store.setRunStatus("stopped", store.state.activeAgent, store.state.activeIssueKey);
+  };
   process.once("SIGINT", onSignal);
   process.once("SIGTERM", onSignal);
+  if (options.signal) {
+    if (options.signal.aborted) onAbort();
+    else options.signal.addEventListener("abort", onAbort, { once: true });
+  }
 
   const cleanupAfterFailure = async (key: string) => {
     const r = store.state.issues[key];
@@ -336,9 +350,19 @@ export async function runNightshiftCrew(
     const scoutSafely = async (): Promise<string[]> => {
       try {
         const found = await runScout(cfg, sonar, store, memory);
+        store.updateStats({
+          pollsCompleted: (store.state.stats.pollsCompleted ?? 0) + 1,
+          lastSuccessAt: new Date().toISOString(),
+        });
         return found.map((r) => r.issue.key);
       } catch (err) {
-        store.appendEvent("scout", "scout.error", { detail: { error: String(err).slice(0, 500) } });
+        const msg = String(err).slice(0, 500);
+        store.updateStats({
+          pollsCompleted: (store.state.stats.pollsCompleted ?? 0) + 1,
+          lastError: msg,
+          lastErrorAt: new Date().toISOString(),
+        });
+        store.appendEvent("scout", "scout.error", { detail: { error: msg } });
         return [];
       }
     };
@@ -358,9 +382,11 @@ export async function runNightshiftCrew(
       const remaining = Math.min(shiftMs - (Date.now() - startTime), hardCapMs - (Date.now() - startTime));
       const sleepFor = Math.max(0, Math.min(pollMs, remaining));
       const wakeAt = Date.now() + sleepFor;
+      store.updateStats({ nextPollAt: new Date(wakeAt).toISOString() });
       while (!stopping && Date.now() < wakeAt) {
         await sleep(Math.min(1000, wakeAt - Date.now()));
       }
+      store.updateStats({ nextPollAt: undefined });
       if (stopping) break;
 
       const elapsedMin = Math.round((Date.now() - startTime) / 60000);
@@ -415,6 +441,7 @@ export async function runNightshiftCrew(
   } finally {
     process.removeListener("SIGINT", onSignal);
     process.removeListener("SIGTERM", onSignal);
+    options.signal?.removeEventListener("abort", onAbort);
     await memory.close();
   }
 

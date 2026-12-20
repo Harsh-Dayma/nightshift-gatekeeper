@@ -59,6 +59,7 @@ export class StateStore {
       shiftEndsAt: null,
       stats: {
         startedAt: now,
+        pollsCompleted: 0,
         resumedCount: 0,
         tirionRuns: 0,
         tirionResumedSessions: 0,
@@ -131,6 +132,12 @@ export class StateStore {
     this.state.status = status;
     this.state.activeAgent = activeAgent;
     this.state.activeIssueKey = activeIssueKey;
+    if (status === "completed" || status === "stopped") {
+      this.state.stats.endedAt = new Date().toISOString();
+      this.state.stats.nextPollAt = undefined;
+    } else if (status === "running") {
+      this.state.stats.endedAt = undefined;
+    }
     this.saveState();
   }
 
@@ -204,6 +211,12 @@ export class StateStore {
     });
     this.state.activeAgent = agent;
     this.state.activeIssueKey = issueKey;
+    if (nextStep === "done") {
+      this.state.stats.lastSuccessAt = new Date().toISOString();
+    } else if ((nextStep === "fix_failed" || nextStep === "needs_human") && patch.lastError) {
+      this.state.stats.lastError = patch.lastError;
+      this.state.stats.lastErrorAt = new Date().toISOString();
+    }
     this.saveState();
     this.appendEvent(agent, `step.${nextStep}`, {
       issueKey,

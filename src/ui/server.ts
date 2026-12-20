@@ -4,9 +4,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { NightshiftConfig } from "../config.js";
 import { runNightshiftCrew } from "../crew.js";
-import { buildCodeGraph } from "../memory/codegraph.js";
 import { openNightshiftMemory } from "../memory/store.js";
 import { StateStore } from "../state/store.js";
+import { buildUnifiedKnowledgeGraph } from "./graphBuilder.js";
+import { checkSystemHealth, type SystemHealthReport } from "./health.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -30,30 +31,20 @@ function sendJson(res: http.ServerResponse, status: number, body: unknown): void
   res.end(payload);
 }
 
-function loadBestRunState(config: NightshiftConfig): {
-  state: StateStore["state"];
-  events: ReturnType<StateStore["readEvents"]>;
-  report: string;
-} {
-  const liveStore = new StateStore(config.runsDir);
-  const dryRunsDir = path.join(config.rootDir, ".work", "dry-run", "runs");
-  if (liveStore.state.queueOrder.length > 0 || !fs.existsSync(path.join(dryRunsDir, "state.json"))) {
-    const report = fs.existsSync(config.reportPath) ? fs.readFileSync(config.reportPath, "utf8") : "";
-    return { state: liveStore.state, events: liveStore.readEvents(160), report };
-  }
-  const dryStore = new StateStore(dryRunsDir);
-  const dryReportPath = path.join(path.dirname(dryRunsDir), "MORNING_REPORT.md");
-  const report = fs.existsSync(dryReportPath)
-    ? fs.readFileSync(dryReportPath, "utf8")
-    : fs.existsSync(config.reportPath)
-      ? fs.readFileSync(config.reportPath, "utf8")
-      : "";
-  return { state: dryStore.state, events: dryStore.readEvents(160), report };
-}
-
 export function startUiServer(config: NightshiftConfig): http.Server {
   const htmlPath = resolvePublicHtml();
   let crewRunning = false;
+  let activeAbort: AbortController | null = null;
+  let cachedHealth: { at: number; report: SystemHealthReport } | null = null;
+
+  async function getHealth(force = false): Promise<SystemHealthReport> {
+    if (!force && cachedHealth && Date.now() - cachedHealth.at < 20_000) {
+      return cachedHealth.report;
+    }
+    const report = await checkSystemHealth(config);
+    cachedHealth = { at: Date.now(), report };
+    return report;
+  }
 
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
@@ -65,54 +56,111 @@ export function startUiServer(config: NightshiftConfig): http.Server {
       return;
     }
 
+    if (req.method === "GET" && url.pathname === "/api/health") {
+      const health = await getHealth(true);
+      sendJson(res, 200, health);
+      return;
+    }
+
     if (req.method === "GET" && url.pathname === "/api/state") {
-      const { state, events, report } = loadBestRunState(config);
-      const codeGraph = buildCodeGraph(config.targetRepoDir);
+      const force = url.searchParams.get("refresh") === "true";
+      const health = await getHealth(force);
+      const liveStore = new StateStore(config.runsDir);
+      const stateFileExists = fs.existsSync(liveStore.statePath);
+      const logFileExists = fs.existsSync(liveStore.logPath);
+      const events = liveStore.readEvents(250, stateFileExists ? liveStore.state.runId : undefined);
+      const report = fs.existsSync(config.reportPath)
+        ? fs.readFileSync(config.reportPath, "utf8")
+        : "";
+
+      // Optional separate dry-run plan preview (never mixed into live run state)
+      const dryRunsDir = path.join(config.rootDir, ".work", "dry-run", "runs");
+      let dryRunPlan: StateStore["state"] | null = null;
+      if (fs.existsSync(path.join(dryRunsDir, "state.json"))) {
+        try {
+          dryRunPlan = new StateStore(dryRunsDir).state;
+        } catch {
+          dryRunPlan = null;
+        }
+      }
 
       let memoryCount = 0;
-      const embedderEnabled = Boolean(config.geminiApiKey);
-      let recentMemories: Array<{ id: string; tags: string[]; content: string; createdAt: string }> = [];
-      try {
-        const dbCandidates = [
-          config.memoryDbPath,
-          path.join(config.rootDir, ".work", "dry-run", "memory.db"),
-        ];
-        for (const dbPath of dbCandidates) {
-          if (!fs.existsSync(dbPath)) continue;
-          const mem = await openNightshiftMemory({ ...config, geminiApiKey: "", memoryDbPath: dbPath });
+      let recentMemories: Array<{ id: string; tags: string[]; content: string; createdAt: string; metadata?: Record<string, unknown> }> = [];
+      if (fs.existsSync(config.memoryDbPath)) {
+        try {
+          const mem = await openNightshiftMemory({ ...config, geminiApiKey: "" });
           const all = await mem.listAll();
+          memoryCount = all.length;
+          recentMemories = all
+            .slice(-12)
+            .reverse()
+            .map((r) => ({
+              id: r.id,
+              tags: r.tags || [],
+              content: r.content,
+              createdAt: r.createdAt,
+              metadata: r.metadata as Record<string, unknown> | undefined,
+            }));
           await mem.close();
-          if (all.length > 0) {
-            memoryCount = all.length;
-            recentMemories = all
-              .slice(-8)
-              .reverse()
-              .map((r) => ({
-                id: r.id,
-                tags: r.tags || [],
-                content: r.content,
-                createdAt: r.createdAt,
-              }));
-            break;
-          }
+        } catch {
+          // Non-fatal in state poll
         }
-      } catch {
-        // Non-fatal in UI poll
       }
 
       sendJson(res, 200, {
-        mode: "local",
+        backendMode: "real-local",
         crewRunning,
+        hasLiveRun: stateFileExists && liveStore.state.queueOrder.length > 0,
         projectKey: config.sonarProjectKey,
-        sonarMode: config.sonarToken ? "sonarcloud" : "local-static",
-        embedderEnabled,
+        sonarMode: health.sonarqube.mode,
+        embedderEnabled: Boolean(config.geminiApiKey),
         memoryCount,
         recentMemories,
-        codeFilesCount: codeGraph.files.length,
-        state,
+        persistence: {
+          stateFileExists,
+          logFileExists,
+          memoryDbExists: fs.existsSync(config.memoryDbPath),
+          statePath: liveStore.statePath,
+          memoryDbPath: config.memoryDbPath,
+        },
+        health,
+        state: liveStore.state,
         events,
         report,
+        dryRunPlan,
       });
+      return;
+    }
+
+    if (req.method === "GET" && url.pathname === "/api/graph") {
+      const health = await getHealth(false);
+      const liveStore = new StateStore(config.runsDir);
+      const graphPayload = await buildUnifiedKnowledgeGraph(
+        config,
+        liveStore.state,
+        health.liveBacklog.issues
+      );
+      sendJson(res, 200, graphPayload);
+      return;
+    }
+
+    if (req.method === "GET" && url.pathname === "/api/graph/expand") {
+      const q = (url.searchParams.get("q") || "").trim();
+      if (!q) {
+        sendJson(res, 400, { error: "Missing ?q= query parameter" });
+        return;
+      }
+      if (!fs.existsSync(config.memoryDbPath)) {
+        sendJson(res, 200, { query: q, entities: [], hits: [], note: "Memory DB not initialized yet." });
+        return;
+      }
+      const mem = await openNightshiftMemory({ ...config, geminiApiKey: "" });
+      try {
+        const expansion = await mem.expandGraph(q);
+        sendJson(res, 200, { query: q, ...expansion });
+      } finally {
+        await mem.close();
+      }
       return;
     }
 
@@ -128,7 +176,7 @@ export function startUiServer(config: NightshiftConfig): http.Server {
           text: q,
           scopes: ["workspace"],
           workspaceId: mem.workspaceId,
-          limit: 6,
+          limit: 8,
         });
         const expansion = await mem.expandGraph(q);
         sendJson(res, 200, {
@@ -150,97 +198,88 @@ export function startUiServer(config: NightshiftConfig): http.Server {
       return;
     }
 
-    if (req.method === "GET" && url.pathname === "/api/graph") {
-      const codeGraph = buildCodeGraph(config.targetRepoDir);
-      const { state } = loadBestRunState(config);
-      const nodes: Array<{
-        id: string;
-        label: string;
-        kind: "file" | "test" | "rule" | "issue";
-        status?: string;
-        blastRadius?: number;
-      }> = [];
-      const edges: Array<{ from: string; to: string; label: string }> = [];
-      const seen = new Set<string>();
-
-      for (const f of codeGraph.files.slice(0, 28)) {
-        const isTest = /(^|\/)(test|tests)\/|\.(test|spec)\./.test(f);
-        if (!seen.has(f)) {
-          seen.add(f);
-          nodes.push({
-            id: f,
-            label: path.posix.basename(f),
-            kind: isTest ? "test" : "file",
-            blastRadius: (codeGraph.dependents[f] || []).length,
-          });
+    if (req.method === "POST" && url.pathname === "/api/stop") {
+      if (!crewRunning || !activeAbort) {
+        const store = new StateStore(config.runsDir);
+        if (store.state.status === "running") {
+          store.setRunStatus("stopped", store.state.activeAgent, store.state.activeIssueKey);
         }
-        for (const imp of codeGraph.imports[f] || []) {
-          if (!seen.has(imp)) {
-            seen.add(imp);
-            nodes.push({
-              id: imp,
-              label: path.posix.basename(imp),
-              kind: "file",
-              blastRadius: (codeGraph.dependents[imp] || []).length,
-            });
-          }
-          edges.push({ from: f, to: imp, label: "imports" });
-        }
+        sendJson(res, 200, { ok: true, stopped: true, wasRunning: false });
+        return;
       }
-
-      for (const rec of Object.values(state.issues).slice(0, 16)) {
-        const ruleId = rec.issue.rule;
-        if (!seen.has(ruleId)) {
-          seen.add(ruleId);
-          nodes.push({ id: ruleId, label: ruleId, kind: "rule", status: rec.step });
-        }
-        if (seen.has(rec.issue.file)) {
-          edges.push({ from: ruleId, to: rec.issue.file, label: rec.step });
-        }
-      }
-
-      sendJson(res, 200, { nodes, edges });
+      activeAbort.abort();
+      sendJson(res, 200, { ok: true, stopping: true });
       return;
     }
 
     if (req.method === "POST" && url.pathname === "/api/crash") {
+      if (activeAbort) activeAbort.abort();
       const store = new StateStore(config.runsDir);
       const targetKey = store.state.activeIssueKey || store.state.queueOrder[0];
-      if (targetKey && store.state.issues[targetKey] && !store.isTerminal(store.state.issues[targetKey].step)) {
-        store.appendEvent("system", "crash.simulated", {
-          issueKey: targetKey,
-          step: store.state.issues[targetKey].step,
-          detail: { reason: "Pull-the-plug test triggered from Studio UI" },
-        });
-      } else {
-        store.appendEvent("system", "crash.simulated", {
-          detail: { reason: "Pull-the-plug test triggered from Studio UI" },
-        });
-      }
+      store.appendEvent("system", "crash.simulated", {
+        issueKey: targetKey,
+        step: targetKey ? store.state.issues[targetKey]?.step : undefined,
+        detail: { reason: "Pull-the-plug test triggered by operator" },
+      });
+      store.updateStats({
+        lastError: "Operator triggered pull-the-plug interrupt",
+        lastErrorAt: new Date().toISOString(),
+      });
       store.setRunStatus("stopped", store.state.activeAgent, store.state.activeIssueKey);
       crewRunning = false;
-      sendJson(res, 200, { ok: true, status: "stopped" });
+      activeAbort = null;
+      sendJson(res, 200, { ok: true, status: "stopped", issueKey: targetKey });
       return;
     }
 
     if (req.method === "POST" && url.pathname === "/api/run") {
       if (crewRunning) {
-        sendJson(res, 409, { error: "Crew is already running" });
+        sendJson(res, 409, { error: "A Gatekeeper run is already active in the backend." });
         return;
       }
       const resume = url.searchParams.get("resume") === "true";
       const dryRun = url.searchParams.get("dryRun") === "true";
+      const mode = url.searchParams.get("mode") === "night" ? "night" : "once";
+      const hoursParam = Number(url.searchParams.get("hours") || 0);
+      const durationMs =
+        mode === "night"
+          ? Math.max(0.01, hoursParam || config.minRunHours || 6) * 3600 * 1000
+          : undefined;
+      const openPr = !dryRun && url.searchParams.get("noPr") !== "true";
+
+      activeAbort = new AbortController();
       crewRunning = true;
-      runNightshiftCrew(config, { resume, dryRun, openPr: !dryRun })
+      runNightshiftCrew(config, {
+        resume,
+        dryRun,
+        openPr,
+        mode,
+        minDurationMs: durationMs,
+        maxDurationMs: durationMs,
+        pollIntervalMs: config.watchPollSec * 1000,
+        signal: activeAbort.signal,
+      })
         .catch((err) => {
           const store = new StateStore(config.runsDir);
-          store.appendEvent("system", "run.error", { detail: { error: String(err) } });
+          const msg = String(err).slice(0, 500);
+          store.updateStats({ lastError: msg, lastErrorAt: new Date().toISOString() });
+          store.appendEvent("system", "run.error", { detail: { error: msg } });
           store.setRunStatus("stopped", null, null);
         })
         .finally(() => {
           crewRunning = false;
+          activeAbort = null;
+          cachedHealth = null;
         });
-      sendJson(res, 202, { ok: true, started: true, resume, dryRun });
+
+      sendJson(res, 202, {
+        ok: true,
+        started: true,
+        mode,
+        hours: durationMs ? durationMs / 3600 / 1000 : 0,
+        resume,
+        dryRun,
+      });
       return;
     }
 

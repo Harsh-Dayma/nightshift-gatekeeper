@@ -1,2374 +1,1617 @@
 {
-  "generatedAt": "2026-12-20T16:26:17.978Z",
-  "statePayload": {
-    "mode": "github-pages",
-    "crewRunning": false,
-    "projectKey": "Harsh-Dayma_nightshift-target",
-    "sonarMode": "sonarcloud",
-    "embedderEnabled": true,
-    "memoryCount": 4,
-    "recentMemories": [
-      {
-        "id": "mem_4fa1fb05-f32b-4a48-a198-8ff50bf130f7",
-        "tags": [
-          "fix-attempt",
-          "rule:typescript:S5852",
-          "file:src/auth/session.ts",
-          "issue:AaKSktZmdFLeNZfj-7_Y",
-          "outcome:skipped"
-        ],
-        "content": "Fix attempt 2026-12-20T08:32:23.967Z | rule typescript:S5852 | file src/auth/session.ts:33 | issue AaKSktZmdFLeNZfj-7_Y | outcome SKIPPED\nMessage: Fix this regular expression that is vulnerable to exponential backtracking, as it can lead to denial of service.\nChange: Risky issue type (VULNERABILITY) — human review required",
-        "createdAt": "2026-12-20T08:32:23.967Z"
-      },
-      {
-        "id": "mem_f55a8f72-eb78-476d-8bb5-1e7d356002eb",
-        "tags": [
-          "fix-attempt",
-          "rule:typescript:S2245",
-          "file:src/auth/session.ts",
-          "issue:AaKSktZmdFLeNZfj-7_X",
-          "outcome:skipped"
-        ],
-        "content": "Fix attempt 2026-12-20T08:32:23.952Z | rule typescript:S2245 | file src/auth/session.ts:18 | issue AaKSktZmdFLeNZfj-7_X | outcome SKIPPED\nMessage: Make sure that using this pseudorandom number generator is safe here.\nChange: Risky issue type (VULNERABILITY) — human review required",
-        "createdAt": "2026-12-20T08:32:23.952Z"
-      },
-      {
-        "id": "mem_99e6e3b6-caf4-48cf-b3ea-a08c0896d0fd",
-        "tags": [
-          "fix-attempt",
-          "rule:githubactions:S7637",
-          "file:.github/workflows/ci.yml",
-          "issue:AaKSktYTdFLeNZfj-7_U",
-          "outcome:skipped"
-        ],
-        "content": "Fix attempt 2026-12-20T08:32:23.939Z | rule githubactions:S7637 | file .github/workflows/ci.yml:33 | issue AaKSktYTdFLeNZfj-7_U | outcome SKIPPED\nMessage: Use full commit SHA hash for this dependency.\nChange: Risky issue type (VULNERABILITY) — human review required",
-        "createdAt": "2026-12-20T08:32:23.939Z"
-      },
-      {
-        "id": "mem_fd36d2e0-0023-42ae-abed-2062c710421a",
-        "tags": [
-          "fix-attempt",
-          "rule:githubactions:S6505",
-          "file:.github/workflows/ci.yml",
-          "issue:AaKSktYTdFLeNZfj-7_T",
-          "outcome:skipped"
-        ],
-        "content": "Fix attempt 2026-12-20T08:32:23.448Z | rule githubactions:S6505 | file .github/workflows/ci.yml:25 | issue AaKSktYTdFLeNZfj-7_T | outcome SKIPPED\nMessage: Omitting \"--ignore-scripts\" allows lifecycle scripts to run during package installation.\nChange: Risky issue type (VULNERABILITY) — human review required",
-        "createdAt": "2026-12-20T08:32:23.449Z"
-      }
-    ],
-    "codeFilesCount": 19,
-    "state": {
-      "version": 1,
-      "runId": "run-2026-12-20T08-32-22-361Z-bf67",
-      "mode": "once",
-      "status": "completed",
-      "activeAgent": null,
-      "activeIssueKey": null,
-      "shiftEndsAt": null,
-      "stats": {
-        "startedAt": "2026-12-20T08:32:22.361Z",
-        "resumedCount": 0,
-        "tirionRuns": 0,
-        "tirionResumedSessions": 0,
-        "providerDrops": 0,
-        "totalTokens": 0,
-        "gateBefore": "OK",
-        "gateAfter": "UNKNOWN",
-        "branchesGateOk": 0,
-        "memoriesRecalled": 0,
-        "priorFailureSkips": 0,
-        "embeddingDegradedCount": 0
-      },
-      "issues": {
-        "AaKSktYTdFLeNZfj-7_T": {
-          "issue": {
-            "key": "AaKSktYTdFLeNZfj-7_T",
-            "rule": "githubactions:S6505",
-            "severity": "MAJOR",
-            "type": "VULNERABILITY",
-            "component": "Harsh-Dayma_nightshift-target:.github/workflows/ci.yml",
-            "file": ".github/workflows/ci.yml",
-            "line": 25,
-            "message": "Omitting \"--ignore-scripts\" allows lifecycle scripts to run during package installation.",
-            "effort": "30min"
-          },
-          "step": "skipped",
-          "retries": 0,
-          "updatedAt": "2026-12-20T08:32:23.444Z",
-          "skipReason": "Risky issue type (VULNERABILITY) — human review required"
-        },
-        "AaKSktYTdFLeNZfj-7_U": {
-          "issue": {
-            "key": "AaKSktYTdFLeNZfj-7_U",
-            "rule": "githubactions:S7637",
-            "severity": "MAJOR",
-            "type": "VULNERABILITY",
-            "component": "Harsh-Dayma_nightshift-target:.github/workflows/ci.yml",
-            "file": ".github/workflows/ci.yml",
-            "line": 33,
-            "message": "Use full commit SHA hash for this dependency.",
-            "effort": "30min"
-          },
-          "step": "skipped",
-          "retries": 0,
-          "updatedAt": "2026-12-20T08:32:23.936Z",
-          "skipReason": "Risky issue type (VULNERABILITY) — human review required"
-        },
-        "AaKSktZmdFLeNZfj-7_X": {
-          "issue": {
-            "key": "AaKSktZmdFLeNZfj-7_X",
-            "rule": "typescript:S2245",
-            "severity": "MAJOR",
-            "type": "VULNERABILITY",
-            "component": "Harsh-Dayma_nightshift-target:src/auth/session.ts",
-            "file": "src/auth/session.ts",
-            "line": 18,
-            "message": "Make sure that using this pseudorandom number generator is safe here.",
-            "effort": "10min"
-          },
-          "step": "skipped",
-          "retries": 0,
-          "updatedAt": "2026-12-20T08:32:23.948Z",
-          "skipReason": "Risky issue type (VULNERABILITY) — human review required"
-        },
-        "AaKSktZmdFLeNZfj-7_Y": {
-          "issue": {
-            "key": "AaKSktZmdFLeNZfj-7_Y",
-            "rule": "typescript:S5852",
-            "severity": "CRITICAL",
-            "type": "VULNERABILITY",
-            "component": "Harsh-Dayma_nightshift-target:src/auth/session.ts",
-            "file": "src/auth/session.ts",
-            "line": 33,
-            "message": "Fix this regular expression that is vulnerable to exponential backtracking, as it can lead to denial of service.",
-            "effort": "30min"
-          },
-          "step": "skipped",
-          "retries": 0,
-          "updatedAt": "2026-12-20T08:32:23.962Z",
-          "skipReason": "Risky issue type (VULNERABILITY) — human review required"
-        },
-        "AaKSktZldFLeNZfj-7_V": {
-          "issue": {
-            "key": "AaKSktZldFLeNZfj-7_V",
-            "rule": "typescript:S3516",
-            "severity": "BLOCKER",
-            "type": "CODE_SMELL",
-            "component": "Harsh-Dayma_nightshift-target:src/services/orders.ts",
-            "file": "src/services/orders.ts",
-            "line": 101,
-            "message": "Refactor this function to not always return the same value.",
-            "effort": "4min"
-          },
-          "step": "triaged",
-          "retries": 0,
-          "updatedAt": "2026-12-20T08:32:23.980Z",
-          "blastRadius": 4,
-          "relatedTests": [
-            "tests/api.test.ts",
-            "tests/orders.test.ts"
-          ]
-        },
-        "AaKSktZldFLeNZfj-7_W": {
-          "issue": {
-            "key": "AaKSktZldFLeNZfj-7_W",
-            "rule": "typescript:S3923",
-            "severity": "MAJOR",
-            "type": "BUG",
-            "component": "Harsh-Dayma_nightshift-target:src/services/orders.ts",
-            "file": "src/services/orders.ts",
-            "line": 102,
-            "message": "Remove this conditional structure or edit its code blocks so that they're not all the same.",
-            "effort": "15min"
-          },
-          "step": "triaged",
-          "retries": 0,
-          "updatedAt": "2026-12-20T08:32:23.989Z",
-          "blastRadius": 4,
-          "relatedTests": [
-            "tests/api.test.ts",
-            "tests/orders.test.ts"
-          ]
-        }
-      },
-      "queueOrder": [
-        "AaKSktYTdFLeNZfj-7_T",
-        "AaKSktYTdFLeNZfj-7_U",
-        "AaKSktZmdFLeNZfj-7_X",
-        "AaKSktZmdFLeNZfj-7_Y",
-        "AaKSktZldFLeNZfj-7_V",
-        "AaKSktZldFLeNZfj-7_W"
-      ]
+  "generatedAt": "2026-12-20T16:37:31.675Z",
+  "projectKey": "Harsh-Dayma_nightshift-target",
+  "sonarOrg": "harsh-dayma",
+  "gate": "ERROR",
+  "hasLiveRun": false,
+  "backlogIssues": [
+    {
+      "key": "AaKSomjIJ7EgO8WESUw4",
+      "rule": "typescript:S1656",
+      "severity": "MAJOR",
+      "type": "BUG",
+      "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+      "file": "src/services/legacy.ts",
+      "line": 8,
+      "message": "'normalized' is assigned to itself.",
+      "effort": "3min"
     },
-    "events": [
-      {
-        "ts": "2026-12-20T08:29:21.864Z",
-        "runId": "run-2026-12-20T08-29-21-832Z-c82d",
-        "agent": "system",
-        "event": "crew.registered",
-        "detail": {
-          "agents": [
-            "scout",
-            "fixer",
-            "verifier",
-            "chronicler"
-          ],
-          "sonarMode": "local-static",
-          "memory": "gemini-embeddings",
-          "ontology": "nightshift-gatekeeper",
-          "omegaModel": "echo",
-          "plan": true,
-          "resume": false,
-          "openPr": false
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:21.871Z",
-        "runId": "run-2026-12-20T08-29-21-832Z-c82d",
-        "agent": "scout",
-        "event": "scout.started",
-        "detail": {
-          "sonarMode": "local-static",
-          "projectKey": "nightshift-target"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:21.907Z",
-        "runId": "run-2026-12-20T08-29-21-832Z-c82d",
-        "agent": "scout",
-        "event": "issue.discovered",
-        "issueKey": "LOCAL-d0699e0d13",
-        "step": "discovered",
-        "detail": {
-          "rule": "typescript:S1192",
-          "file": "src/api.ts",
-          "line": 41,
-          "type": "CODE_SMELL"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:21.912Z",
-        "runId": "run-2026-12-20T08-29-21-832Z-c82d",
-        "agent": "scout",
-        "event": "step.triaged",
-        "issueKey": "LOCAL-d0699e0d13",
-        "step": "triaged",
-        "detail": {
-          "prevStep": "discovered",
-          "blastRadius": 2,
-          "relatedTests": [
-            "tests/api.test.ts"
-          ]
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:21.915Z",
-        "runId": "run-2026-12-20T08-29-21-832Z-c82d",
-        "agent": "scout",
-        "event": "issue.discovered",
-        "issueKey": "LOCAL-cc151ee1b5",
-        "step": "discovered",
-        "detail": {
-          "rule": "typescript:S2068",
-          "file": "src/auth/session.ts",
-          "line": 15,
-          "type": "VULNERABILITY"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:21.918Z",
-        "runId": "run-2026-12-20T08-29-21-832Z-c82d",
-        "agent": "scout",
-        "event": "step.skipped",
-        "issueKey": "LOCAL-cc151ee1b5",
-        "step": "skipped",
-        "detail": {
-          "prevStep": "discovered",
-          "skipReason": "Risky issue type (VULNERABILITY) — human review required"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:22.454Z",
-        "runId": "run-2026-12-20T08-29-21-832Z-c82d",
-        "agent": "scout",
-        "event": "issue.discovered",
-        "issueKey": "LOCAL-e315f92de0",
-        "step": "discovered",
-        "detail": {
-          "rule": "typescript:S2245",
-          "file": "src/auth/session.ts",
-          "line": 18,
-          "type": "SECURITY_HOTSPOT"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:22.458Z",
-        "runId": "run-2026-12-20T08-29-21-832Z-c82d",
-        "agent": "scout",
-        "event": "step.skipped",
-        "issueKey": "LOCAL-e315f92de0",
-        "step": "skipped",
-        "detail": {
-          "prevStep": "discovered",
-          "skipReason": "Risky issue type (SECURITY_HOTSPOT) — human review required"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:22.468Z",
-        "runId": "run-2026-12-20T08-29-21-832Z-c82d",
-        "agent": "scout",
-        "event": "issue.discovered",
-        "issueKey": "LOCAL-8d5c45d32f",
-        "step": "discovered",
-        "detail": {
-          "rule": "typescript:S5852",
-          "file": "src/auth/session.ts",
-          "line": 33,
-          "type": "SECURITY_HOTSPOT"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:22.472Z",
-        "runId": "run-2026-12-20T08-29-21-832Z-c82d",
-        "agent": "scout",
-        "event": "step.skipped",
-        "issueKey": "LOCAL-8d5c45d32f",
-        "step": "skipped",
-        "detail": {
-          "prevStep": "discovered",
-          "skipReason": "Risky issue type (SECURITY_HOTSPOT) — human review required"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:22.480Z",
-        "runId": "run-2026-12-20T08-29-21-832Z-c82d",
-        "agent": "scout",
-        "event": "issue.discovered",
-        "issueKey": "LOCAL-3c5ef51316",
-        "step": "discovered",
-        "detail": {
-          "rule": "typescript:S2068",
-          "file": "src/config.ts",
-          "line": 18,
-          "type": "VULNERABILITY"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:22.482Z",
-        "runId": "run-2026-12-20T08-29-21-832Z-c82d",
-        "agent": "scout",
-        "event": "step.skipped",
-        "issueKey": "LOCAL-3c5ef51316",
-        "step": "skipped",
-        "detail": {
-          "prevStep": "discovered",
-          "skipReason": "Risky issue type (VULNERABILITY) — human review required"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:22.492Z",
-        "runId": "run-2026-12-20T08-29-21-832Z-c82d",
-        "agent": "scout",
-        "event": "issue.discovered",
-        "issueKey": "LOCAL-47d1fc8b86",
-        "step": "discovered",
-        "detail": {
-          "rule": "typescript:S7781",
-          "file": "src/lib/format.ts",
-          "line": 15,
-          "type": "CODE_SMELL"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:22.496Z",
-        "runId": "run-2026-12-20T08-29-21-832Z-c82d",
-        "agent": "scout",
-        "event": "step.triaged",
-        "issueKey": "LOCAL-47d1fc8b86",
-        "step": "triaged",
-        "detail": {
-          "prevStep": "discovered",
-          "blastRadius": 8,
-          "relatedTests": [
-            "tests/format.test.ts"
-          ]
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:22.499Z",
-        "runId": "run-2026-12-20T08-29-21-832Z-c82d",
-        "agent": "scout",
-        "event": "issue.discovered",
-        "issueKey": "LOCAL-c496fb2900",
-        "step": "discovered",
-        "detail": {
-          "rule": "typescript:S7781",
-          "file": "src/lib/format.ts",
-          "line": 16,
-          "type": "CODE_SMELL"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:22.503Z",
-        "runId": "run-2026-12-20T08-29-21-832Z-c82d",
-        "agent": "scout",
-        "event": "step.triaged",
-        "issueKey": "LOCAL-c496fb2900",
-        "step": "triaged",
-        "detail": {
-          "prevStep": "discovered",
-          "blastRadius": 8,
-          "relatedTests": [
-            "tests/format.test.ts"
-          ]
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:22.507Z",
-        "runId": "run-2026-12-20T08-29-21-832Z-c82d",
-        "agent": "scout",
-        "event": "issue.discovered",
-        "issueKey": "LOCAL-d12a180914",
-        "step": "discovered",
-        "detail": {
-          "rule": "typescript:S3358",
-          "file": "src/lib/format.ts",
-          "line": 22,
-          "type": "CODE_SMELL"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:22.511Z",
-        "runId": "run-2026-12-20T08-29-21-832Z-c82d",
-        "agent": "scout",
-        "event": "step.triaged",
-        "issueKey": "LOCAL-d12a180914",
-        "step": "triaged",
-        "detail": {
-          "prevStep": "discovered",
-          "blastRadius": 8,
-          "relatedTests": [
-            "tests/format.test.ts"
-          ]
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:22.514Z",
-        "runId": "run-2026-12-20T08-29-21-832Z-c82d",
-        "agent": "scout",
-        "event": "issue.discovered",
-        "issueKey": "LOCAL-864c4eb973",
-        "step": "discovered",
-        "detail": {
-          "rule": "typescript:S4624",
-          "file": "src/lib/format.ts",
-          "line": 32,
-          "type": "CODE_SMELL"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:22.518Z",
-        "runId": "run-2026-12-20T08-29-21-832Z-c82d",
-        "agent": "scout",
-        "event": "step.triaged",
-        "issueKey": "LOCAL-864c4eb973",
-        "step": "triaged",
-        "detail": {
-          "prevStep": "discovered",
-          "blastRadius": 8,
-          "relatedTests": [
-            "tests/format.test.ts"
-          ]
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:22.523Z",
-        "runId": "run-2026-12-20T08-29-21-832Z-c82d",
-        "agent": "scout",
-        "event": "issue.discovered",
-        "issueKey": "LOCAL-5fb5abae00",
-        "step": "discovered",
-        "detail": {
-          "rule": "typescript:S1440",
-          "file": "src/lib/validate.ts",
-          "line": 16,
-          "type": "CODE_SMELL"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:22.527Z",
-        "runId": "run-2026-12-20T08-29-21-832Z-c82d",
-        "agent": "scout",
-        "event": "step.triaged",
-        "issueKey": "LOCAL-5fb5abae00",
-        "step": "triaged",
-        "detail": {
-          "prevStep": "discovered",
-          "blastRadius": 12,
-          "relatedTests": [
-            "tests/inventory.test.ts",
-            "tests/pricing.test.ts",
-            "tests/validate.test.ts"
-          ]
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:22.530Z",
-        "runId": "run-2026-12-20T08-29-21-832Z-c82d",
-        "agent": "scout",
-        "event": "issue.discovered",
-        "issueKey": "LOCAL-6607803c1e",
-        "step": "discovered",
-        "detail": {
-          "rule": "javascript:S2228",
-          "file": "src/server.ts",
-          "line": 27,
-          "type": "CODE_SMELL"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:22.535Z",
-        "runId": "run-2026-12-20T08-29-21-832Z-c82d",
-        "agent": "scout",
-        "event": "step.triaged",
-        "issueKey": "LOCAL-6607803c1e",
-        "step": "triaged",
-        "detail": {
-          "prevStep": "discovered",
-          "blastRadius": 0,
-          "relatedTests": []
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:22.538Z",
-        "runId": "run-2026-12-20T08-29-21-832Z-c82d",
-        "agent": "scout",
-        "event": "issue.discovered",
-        "issueKey": "LOCAL-24a2955af4",
-        "step": "discovered",
-        "detail": {
-          "rule": "javascript:S2228",
-          "file": "src/server.ts",
-          "line": 40,
-          "type": "CODE_SMELL"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:22.542Z",
-        "runId": "run-2026-12-20T08-29-21-832Z-c82d",
-        "agent": "scout",
-        "event": "step.triaged",
-        "issueKey": "LOCAL-24a2955af4",
-        "step": "triaged",
-        "detail": {
-          "prevStep": "discovered",
-          "blastRadius": 0,
-          "relatedTests": []
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:22.545Z",
-        "runId": "run-2026-12-20T08-29-21-832Z-c82d",
-        "agent": "scout",
-        "event": "issue.discovered",
-        "issueKey": "LOCAL-a7393126be",
-        "step": "discovered",
-        "detail": {
-          "rule": "typescript:S2486",
-          "file": "src/services/inventory.ts",
-          "line": 52,
-          "type": "CODE_SMELL"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:22.549Z",
-        "runId": "run-2026-12-20T08-29-21-832Z-c82d",
-        "agent": "scout",
-        "event": "step.triaged",
-        "issueKey": "LOCAL-a7393126be",
-        "step": "triaged",
-        "detail": {
-          "prevStep": "discovered",
-          "blastRadius": 6,
-          "relatedTests": [
-            "tests/api.test.ts",
-            "tests/inventory.test.ts",
-            "tests/orders.test.ts"
-          ]
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:22.553Z",
-        "runId": "run-2026-12-20T08-29-21-832Z-c82d",
-        "agent": "scout",
-        "event": "issue.discovered",
-        "issueKey": "LOCAL-44b1e928d0",
-        "step": "discovered",
-        "detail": {
-          "rule": "typescript:S1128",
-          "file": "src/services/orders.ts",
-          "line": 5,
-          "type": "CODE_SMELL"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:22.557Z",
-        "runId": "run-2026-12-20T08-29-21-832Z-c82d",
-        "agent": "scout",
-        "event": "step.triaged",
-        "issueKey": "LOCAL-44b1e928d0",
-        "step": "triaged",
-        "detail": {
-          "prevStep": "discovered",
-          "blastRadius": 4,
-          "relatedTests": [
-            "tests/api.test.ts",
-            "tests/orders.test.ts"
-          ]
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:22.561Z",
-        "runId": "run-2026-12-20T08-29-21-832Z-c82d",
-        "agent": "scout",
-        "event": "issue.discovered",
-        "issueKey": "LOCAL-32d83ef968",
-        "step": "discovered",
-        "detail": {
-          "rule": "typescript:S1192",
-          "file": "src/services/orders.ts",
-          "line": 26,
-          "type": "CODE_SMELL"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:22.565Z",
-        "runId": "run-2026-12-20T08-29-21-832Z-c82d",
-        "agent": "scout",
-        "event": "step.triaged",
-        "issueKey": "LOCAL-32d83ef968",
-        "step": "triaged",
-        "detail": {
-          "prevStep": "discovered",
-          "blastRadius": 4,
-          "relatedTests": [
-            "tests/api.test.ts",
-            "tests/orders.test.ts"
-          ]
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:22.568Z",
-        "runId": "run-2026-12-20T08-29-21-832Z-c82d",
-        "agent": "scout",
-        "event": "issue.discovered",
-        "issueKey": "LOCAL-26e95923f8",
-        "step": "discovered",
-        "detail": {
-          "rule": "typescript:S1135",
-          "file": "src/services/orders.ts",
-          "line": 50,
-          "type": "CODE_SMELL"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:22.573Z",
-        "runId": "run-2026-12-20T08-29-21-832Z-c82d",
-        "agent": "scout",
-        "event": "step.triaged",
-        "issueKey": "LOCAL-26e95923f8",
-        "step": "triaged",
-        "detail": {
-          "prevStep": "discovered",
-          "blastRadius": 4,
-          "relatedTests": [
-            "tests/api.test.ts",
-            "tests/orders.test.ts"
-          ]
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:22.577Z",
-        "runId": "run-2026-12-20T08-29-21-832Z-c82d",
-        "agent": "scout",
-        "event": "issue.discovered",
-        "issueKey": "LOCAL-eddd9aac73",
-        "step": "discovered",
-        "detail": {
-          "rule": "typescript:S3923",
-          "file": "src/services/orders.ts",
-          "line": 102,
-          "type": "CODE_SMELL"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:22.579Z",
-        "runId": "run-2026-12-20T08-29-21-832Z-c82d",
-        "agent": "scout",
-        "event": "step.triaged",
-        "issueKey": "LOCAL-eddd9aac73",
-        "step": "triaged",
-        "detail": {
-          "prevStep": "discovered",
-          "blastRadius": 4,
-          "relatedTests": [
-            "tests/api.test.ts",
-            "tests/orders.test.ts"
-          ]
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:22.582Z",
-        "runId": "run-2026-12-20T08-29-21-832Z-c82d",
-        "agent": "scout",
-        "event": "issue.discovered",
-        "issueKey": "LOCAL-5945a4577a",
-        "step": "discovered",
-        "detail": {
-          "rule": "typescript:S3504",
-          "file": "src/services/pricing.ts",
-          "line": 67,
-          "type": "CODE_SMELL"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:22.587Z",
-        "runId": "run-2026-12-20T08-29-21-832Z-c82d",
-        "agent": "scout",
-        "event": "step.triaged",
-        "issueKey": "LOCAL-5945a4577a",
-        "step": "triaged",
-        "detail": {
-          "prevStep": "discovered",
-          "blastRadius": 6,
-          "relatedTests": [
-            "tests/orders.test.ts",
-            "tests/pricing.test.ts"
-          ]
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:22.591Z",
-        "runId": "run-2026-12-20T08-29-21-832Z-c82d",
-        "agent": "scout",
-        "event": "issue.discovered",
-        "issueKey": "LOCAL-56201c1b51",
-        "step": "discovered",
-        "detail": {
-          "rule": "typescript:S1128",
-          "file": "src/services/users.ts",
-          "line": 3,
-          "type": "CODE_SMELL"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:22.595Z",
-        "runId": "run-2026-12-20T08-29-21-832Z-c82d",
-        "agent": "scout",
-        "event": "step.triaged",
-        "issueKey": "LOCAL-56201c1b51",
-        "step": "triaged",
-        "detail": {
-          "prevStep": "discovered",
-          "blastRadius": 6,
-          "relatedTests": [
-            "tests/api.test.ts",
-            "tests/orders.test.ts",
-            "tests/users.test.ts"
-          ]
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:22.598Z",
-        "runId": "run-2026-12-20T08-29-21-832Z-c82d",
-        "agent": "scout",
-        "event": "issue.discovered",
-        "issueKey": "LOCAL-c1948e0756",
-        "step": "discovered",
-        "detail": {
-          "rule": "typescript:S1135",
-          "file": "src/services/users.ts",
-          "line": 15,
-          "type": "CODE_SMELL"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:22.602Z",
-        "runId": "run-2026-12-20T08-29-21-832Z-c82d",
-        "agent": "scout",
-        "event": "step.triaged",
-        "issueKey": "LOCAL-c1948e0756",
-        "step": "triaged",
-        "detail": {
-          "prevStep": "discovered",
-          "blastRadius": 6,
-          "relatedTests": [
-            "tests/api.test.ts",
-            "tests/orders.test.ts",
-            "tests/users.test.ts"
-          ]
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:22.606Z",
-        "runId": "run-2026-12-20T08-29-21-832Z-c82d",
-        "agent": "scout",
-        "event": "issue.discovered",
-        "issueKey": "LOCAL-92cf8e5d36",
-        "step": "discovered",
-        "detail": {
-          "rule": "typescript:S1481",
-          "file": "src/services/users.ts",
-          "line": 64,
-          "type": "CODE_SMELL"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:22.611Z",
-        "runId": "run-2026-12-20T08-29-21-832Z-c82d",
-        "agent": "scout",
-        "event": "step.triaged",
-        "issueKey": "LOCAL-92cf8e5d36",
-        "step": "triaged",
-        "detail": {
-          "prevStep": "discovered",
-          "blastRadius": 6,
-          "relatedTests": [
-            "tests/api.test.ts",
-            "tests/orders.test.ts",
-            "tests/users.test.ts"
-          ]
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:22.611Z",
-        "runId": "run-2026-12-20T08-29-21-832Z-c82d",
-        "agent": "scout",
-        "event": "scout.completed",
-        "detail": {
-          "discovered": 21,
-          "queued": 12,
-          "gateBefore": "ERROR",
-          "top": [
-            {
-              "key": "LOCAL-6607803c1e",
-              "rule": "javascript:S2228",
-              "file": "src/server.ts",
-              "line": 27
-            },
-            {
-              "key": "LOCAL-24a2955af4",
-              "rule": "javascript:S2228",
-              "file": "src/server.ts",
-              "line": 40
-            },
-            {
-              "key": "LOCAL-eddd9aac73",
-              "rule": "typescript:S3923",
-              "file": "src/services/orders.ts",
-              "line": 102
-            },
-            {
-              "key": "LOCAL-d0699e0d13",
-              "rule": "typescript:S1192",
-              "file": "src/api.ts",
-              "line": 41
-            },
-            {
-              "key": "LOCAL-44b1e928d0",
-              "rule": "typescript:S1128",
-              "file": "src/services/orders.ts",
-              "line": 5
-            }
-          ]
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:22.613Z",
-        "runId": "run-2026-12-20T08-29-21-832Z-c82d",
-        "agent": "system",
-        "event": "plan.completed",
-        "detail": {
-          "queued": 12,
-          "order": [
-            {
-              "key": "LOCAL-6607803c1e",
-              "rule": "javascript:S2228",
-              "file": "src/server.ts",
-              "line": 27,
-              "blastRadius": 0,
-              "tests": 0
-            },
-            {
-              "key": "LOCAL-24a2955af4",
-              "rule": "javascript:S2228",
-              "file": "src/server.ts",
-              "line": 40,
-              "blastRadius": 0,
-              "tests": 0
-            },
-            {
-              "key": "LOCAL-eddd9aac73",
-              "rule": "typescript:S3923",
-              "file": "src/services/orders.ts",
-              "line": 102,
-              "blastRadius": 4,
-              "tests": 2
-            },
-            {
-              "key": "LOCAL-d0699e0d13",
-              "rule": "typescript:S1192",
-              "file": "src/api.ts",
-              "line": 41,
-              "blastRadius": 2,
-              "tests": 1
-            },
-            {
-              "key": "LOCAL-44b1e928d0",
-              "rule": "typescript:S1128",
-              "file": "src/services/orders.ts",
-              "line": 5,
-              "blastRadius": 4,
-              "tests": 2
-            },
-            {
-              "key": "LOCAL-32d83ef968",
-              "rule": "typescript:S1192",
-              "file": "src/services/orders.ts",
-              "line": 26,
-              "blastRadius": 4,
-              "tests": 2
-            },
-            {
-              "key": "LOCAL-d12a180914",
-              "rule": "typescript:S3358",
-              "file": "src/lib/format.ts",
-              "line": 22,
-              "blastRadius": 8,
-              "tests": 1
-            },
-            {
-              "key": "LOCAL-864c4eb973",
-              "rule": "typescript:S4624",
-              "file": "src/lib/format.ts",
-              "line": 32,
-              "blastRadius": 8,
-              "tests": 1
-            },
-            {
-              "key": "LOCAL-a7393126be",
-              "rule": "typescript:S2486",
-              "file": "src/services/inventory.ts",
-              "line": 52,
-              "blastRadius": 6,
-              "tests": 3
-            },
-            {
-              "key": "LOCAL-5945a4577a",
-              "rule": "typescript:S3504",
-              "file": "src/services/pricing.ts",
-              "line": 67,
-              "blastRadius": 6,
-              "tests": 2
-            },
-            {
-              "key": "LOCAL-56201c1b51",
-              "rule": "typescript:S1128",
-              "file": "src/services/users.ts",
-              "line": 3,
-              "blastRadius": 6,
-              "tests": 3
-            },
-            {
-              "key": "LOCAL-92cf8e5d36",
-              "rule": "typescript:S1481",
-              "file": "src/services/users.ts",
-              "line": 64,
-              "blastRadius": 6,
-              "tests": 3
-            }
-          ]
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:57.334Z",
-        "runId": "run-2026-12-20T08-29-57-279Z-49d9",
-        "agent": "system",
-        "event": "crew.registered",
-        "detail": {
-          "agents": [
-            "scout",
-            "fixer",
-            "verifier",
-            "chronicler"
-          ],
-          "sonarMode": "local-static",
-          "memory": "gemini-embeddings",
-          "ontology": "nightshift-gatekeeper",
-          "omegaModel": "echo",
-          "plan": true,
-          "resume": false,
-          "openPr": false
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:57.341Z",
-        "runId": "run-2026-12-20T08-29-57-279Z-49d9",
-        "agent": "scout",
-        "event": "scout.started",
-        "detail": {
-          "sonarMode": "local-static",
-          "projectKey": "nightshift-target"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:57.373Z",
-        "runId": "run-2026-12-20T08-29-57-279Z-49d9",
-        "agent": "scout",
-        "event": "issue.discovered",
-        "issueKey": "LOCAL-d0699e0d13",
-        "step": "discovered",
-        "detail": {
-          "rule": "typescript:S1192",
-          "file": "src/api.ts",
-          "line": 41,
-          "type": "CODE_SMELL"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:57.377Z",
-        "runId": "run-2026-12-20T08-29-57-279Z-49d9",
-        "agent": "scout",
-        "event": "step.triaged",
-        "issueKey": "LOCAL-d0699e0d13",
-        "step": "triaged",
-        "detail": {
-          "prevStep": "discovered",
-          "blastRadius": 2,
-          "relatedTests": [
-            "tests/api.test.ts"
-          ]
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:57.381Z",
-        "runId": "run-2026-12-20T08-29-57-279Z-49d9",
-        "agent": "scout",
-        "event": "issue.discovered",
-        "issueKey": "LOCAL-cc151ee1b5",
-        "step": "discovered",
-        "detail": {
-          "rule": "typescript:S2068",
-          "file": "src/auth/session.ts",
-          "line": 15,
-          "type": "VULNERABILITY"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:57.383Z",
-        "runId": "run-2026-12-20T08-29-57-279Z-49d9",
-        "agent": "scout",
-        "event": "step.skipped",
-        "issueKey": "LOCAL-cc151ee1b5",
-        "step": "skipped",
-        "detail": {
-          "prevStep": "discovered",
-          "skipReason": "Risky issue type (VULNERABILITY) — human review required"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:57.876Z",
-        "runId": "run-2026-12-20T08-29-57-279Z-49d9",
-        "agent": "scout",
-        "event": "issue.discovered",
-        "issueKey": "LOCAL-e315f92de0",
-        "step": "discovered",
-        "detail": {
-          "rule": "typescript:S2245",
-          "file": "src/auth/session.ts",
-          "line": 18,
-          "type": "SECURITY_HOTSPOT"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:57.880Z",
-        "runId": "run-2026-12-20T08-29-57-279Z-49d9",
-        "agent": "scout",
-        "event": "step.skipped",
-        "issueKey": "LOCAL-e315f92de0",
-        "step": "skipped",
-        "detail": {
-          "prevStep": "discovered",
-          "skipReason": "Risky issue type (SECURITY_HOTSPOT) — human review required"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:57.888Z",
-        "runId": "run-2026-12-20T08-29-57-279Z-49d9",
-        "agent": "scout",
-        "event": "issue.discovered",
-        "issueKey": "LOCAL-8d5c45d32f",
-        "step": "discovered",
-        "detail": {
-          "rule": "typescript:S5852",
-          "file": "src/auth/session.ts",
-          "line": 33,
-          "type": "SECURITY_HOTSPOT"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:57.891Z",
-        "runId": "run-2026-12-20T08-29-57-279Z-49d9",
-        "agent": "scout",
-        "event": "step.skipped",
-        "issueKey": "LOCAL-8d5c45d32f",
-        "step": "skipped",
-        "detail": {
-          "prevStep": "discovered",
-          "skipReason": "Risky issue type (SECURITY_HOTSPOT) — human review required"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:57.900Z",
-        "runId": "run-2026-12-20T08-29-57-279Z-49d9",
-        "agent": "scout",
-        "event": "issue.discovered",
-        "issueKey": "LOCAL-3c5ef51316",
-        "step": "discovered",
-        "detail": {
-          "rule": "typescript:S2068",
-          "file": "src/config.ts",
-          "line": 18,
-          "type": "VULNERABILITY"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:57.902Z",
-        "runId": "run-2026-12-20T08-29-57-279Z-49d9",
-        "agent": "scout",
-        "event": "step.skipped",
-        "issueKey": "LOCAL-3c5ef51316",
-        "step": "skipped",
-        "detail": {
-          "prevStep": "discovered",
-          "skipReason": "Risky issue type (VULNERABILITY) — human review required"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:57.910Z",
-        "runId": "run-2026-12-20T08-29-57-279Z-49d9",
-        "agent": "scout",
-        "event": "issue.discovered",
-        "issueKey": "LOCAL-47d1fc8b86",
-        "step": "discovered",
-        "detail": {
-          "rule": "typescript:S7781",
-          "file": "src/lib/format.ts",
-          "line": 15,
-          "type": "CODE_SMELL"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:57.914Z",
-        "runId": "run-2026-12-20T08-29-57-279Z-49d9",
-        "agent": "scout",
-        "event": "step.triaged",
-        "issueKey": "LOCAL-47d1fc8b86",
-        "step": "triaged",
-        "detail": {
-          "prevStep": "discovered",
-          "blastRadius": 8,
-          "relatedTests": [
-            "tests/format.test.ts"
-          ]
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:57.917Z",
-        "runId": "run-2026-12-20T08-29-57-279Z-49d9",
-        "agent": "scout",
-        "event": "issue.discovered",
-        "issueKey": "LOCAL-c496fb2900",
-        "step": "discovered",
-        "detail": {
-          "rule": "typescript:S7781",
-          "file": "src/lib/format.ts",
-          "line": 16,
-          "type": "CODE_SMELL"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:57.920Z",
-        "runId": "run-2026-12-20T08-29-57-279Z-49d9",
-        "agent": "scout",
-        "event": "step.triaged",
-        "issueKey": "LOCAL-c496fb2900",
-        "step": "triaged",
-        "detail": {
-          "prevStep": "discovered",
-          "blastRadius": 8,
-          "relatedTests": [
-            "tests/format.test.ts"
-          ]
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:57.924Z",
-        "runId": "run-2026-12-20T08-29-57-279Z-49d9",
-        "agent": "scout",
-        "event": "issue.discovered",
-        "issueKey": "LOCAL-d12a180914",
-        "step": "discovered",
-        "detail": {
-          "rule": "typescript:S3358",
-          "file": "src/lib/format.ts",
-          "line": 22,
-          "type": "CODE_SMELL"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:57.928Z",
-        "runId": "run-2026-12-20T08-29-57-279Z-49d9",
-        "agent": "scout",
-        "event": "step.triaged",
-        "issueKey": "LOCAL-d12a180914",
-        "step": "triaged",
-        "detail": {
-          "prevStep": "discovered",
-          "blastRadius": 8,
-          "relatedTests": [
-            "tests/format.test.ts"
-          ]
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:57.932Z",
-        "runId": "run-2026-12-20T08-29-57-279Z-49d9",
-        "agent": "scout",
-        "event": "issue.discovered",
-        "issueKey": "LOCAL-864c4eb973",
-        "step": "discovered",
-        "detail": {
-          "rule": "typescript:S4624",
-          "file": "src/lib/format.ts",
-          "line": 32,
-          "type": "CODE_SMELL"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:57.935Z",
-        "runId": "run-2026-12-20T08-29-57-279Z-49d9",
-        "agent": "scout",
-        "event": "step.triaged",
-        "issueKey": "LOCAL-864c4eb973",
-        "step": "triaged",
-        "detail": {
-          "prevStep": "discovered",
-          "blastRadius": 8,
-          "relatedTests": [
-            "tests/format.test.ts"
-          ]
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:57.938Z",
-        "runId": "run-2026-12-20T08-29-57-279Z-49d9",
-        "agent": "scout",
-        "event": "issue.discovered",
-        "issueKey": "LOCAL-5fb5abae00",
-        "step": "discovered",
-        "detail": {
-          "rule": "typescript:S1440",
-          "file": "src/lib/validate.ts",
-          "line": 16,
-          "type": "CODE_SMELL"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:57.942Z",
-        "runId": "run-2026-12-20T08-29-57-279Z-49d9",
-        "agent": "scout",
-        "event": "step.triaged",
-        "issueKey": "LOCAL-5fb5abae00",
-        "step": "triaged",
-        "detail": {
-          "prevStep": "discovered",
-          "blastRadius": 12,
-          "relatedTests": [
-            "tests/inventory.test.ts",
-            "tests/pricing.test.ts",
-            "tests/validate.test.ts"
-          ]
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:57.945Z",
-        "runId": "run-2026-12-20T08-29-57-279Z-49d9",
-        "agent": "scout",
-        "event": "issue.discovered",
-        "issueKey": "LOCAL-6607803c1e",
-        "step": "discovered",
-        "detail": {
-          "rule": "javascript:S2228",
-          "file": "src/server.ts",
-          "line": 27,
-          "type": "CODE_SMELL"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:57.949Z",
-        "runId": "run-2026-12-20T08-29-57-279Z-49d9",
-        "agent": "scout",
-        "event": "step.triaged",
-        "issueKey": "LOCAL-6607803c1e",
-        "step": "triaged",
-        "detail": {
-          "prevStep": "discovered",
-          "blastRadius": 0,
-          "relatedTests": []
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:57.952Z",
-        "runId": "run-2026-12-20T08-29-57-279Z-49d9",
-        "agent": "scout",
-        "event": "issue.discovered",
-        "issueKey": "LOCAL-24a2955af4",
-        "step": "discovered",
-        "detail": {
-          "rule": "javascript:S2228",
-          "file": "src/server.ts",
-          "line": 40,
-          "type": "CODE_SMELL"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:57.957Z",
-        "runId": "run-2026-12-20T08-29-57-279Z-49d9",
-        "agent": "scout",
-        "event": "step.triaged",
-        "issueKey": "LOCAL-24a2955af4",
-        "step": "triaged",
-        "detail": {
-          "prevStep": "discovered",
-          "blastRadius": 0,
-          "relatedTests": []
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:57.961Z",
-        "runId": "run-2026-12-20T08-29-57-279Z-49d9",
-        "agent": "scout",
-        "event": "issue.discovered",
-        "issueKey": "LOCAL-a7393126be",
-        "step": "discovered",
-        "detail": {
-          "rule": "typescript:S2486",
-          "file": "src/services/inventory.ts",
-          "line": 52,
-          "type": "CODE_SMELL"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:57.966Z",
-        "runId": "run-2026-12-20T08-29-57-279Z-49d9",
-        "agent": "scout",
-        "event": "step.triaged",
-        "issueKey": "LOCAL-a7393126be",
-        "step": "triaged",
-        "detail": {
-          "prevStep": "discovered",
-          "blastRadius": 6,
-          "relatedTests": [
-            "tests/api.test.ts",
-            "tests/inventory.test.ts",
-            "tests/orders.test.ts"
-          ]
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:57.969Z",
-        "runId": "run-2026-12-20T08-29-57-279Z-49d9",
-        "agent": "scout",
-        "event": "issue.discovered",
-        "issueKey": "LOCAL-44b1e928d0",
-        "step": "discovered",
-        "detail": {
-          "rule": "typescript:S1128",
-          "file": "src/services/orders.ts",
-          "line": 5,
-          "type": "CODE_SMELL"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:57.973Z",
-        "runId": "run-2026-12-20T08-29-57-279Z-49d9",
-        "agent": "scout",
-        "event": "step.triaged",
-        "issueKey": "LOCAL-44b1e928d0",
-        "step": "triaged",
-        "detail": {
-          "prevStep": "discovered",
-          "blastRadius": 4,
-          "relatedTests": [
-            "tests/api.test.ts",
-            "tests/orders.test.ts"
-          ]
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:57.976Z",
-        "runId": "run-2026-12-20T08-29-57-279Z-49d9",
-        "agent": "scout",
-        "event": "issue.discovered",
-        "issueKey": "LOCAL-32d83ef968",
-        "step": "discovered",
-        "detail": {
-          "rule": "typescript:S1192",
-          "file": "src/services/orders.ts",
-          "line": 26,
-          "type": "CODE_SMELL"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:57.981Z",
-        "runId": "run-2026-12-20T08-29-57-279Z-49d9",
-        "agent": "scout",
-        "event": "step.triaged",
-        "issueKey": "LOCAL-32d83ef968",
-        "step": "triaged",
-        "detail": {
-          "prevStep": "discovered",
-          "blastRadius": 4,
-          "relatedTests": [
-            "tests/api.test.ts",
-            "tests/orders.test.ts"
-          ]
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:57.983Z",
-        "runId": "run-2026-12-20T08-29-57-279Z-49d9",
-        "agent": "scout",
-        "event": "issue.discovered",
-        "issueKey": "LOCAL-26e95923f8",
-        "step": "discovered",
-        "detail": {
-          "rule": "typescript:S1135",
-          "file": "src/services/orders.ts",
-          "line": 50,
-          "type": "CODE_SMELL"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:57.986Z",
-        "runId": "run-2026-12-20T08-29-57-279Z-49d9",
-        "agent": "scout",
-        "event": "step.triaged",
-        "issueKey": "LOCAL-26e95923f8",
-        "step": "triaged",
-        "detail": {
-          "prevStep": "discovered",
-          "blastRadius": 4,
-          "relatedTests": [
-            "tests/api.test.ts",
-            "tests/orders.test.ts"
-          ]
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:57.990Z",
-        "runId": "run-2026-12-20T08-29-57-279Z-49d9",
-        "agent": "scout",
-        "event": "issue.discovered",
-        "issueKey": "LOCAL-eddd9aac73",
-        "step": "discovered",
-        "detail": {
-          "rule": "typescript:S3923",
-          "file": "src/services/orders.ts",
-          "line": 102,
-          "type": "CODE_SMELL"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:57.994Z",
-        "runId": "run-2026-12-20T08-29-57-279Z-49d9",
-        "agent": "scout",
-        "event": "step.triaged",
-        "issueKey": "LOCAL-eddd9aac73",
-        "step": "triaged",
-        "detail": {
-          "prevStep": "discovered",
-          "blastRadius": 4,
-          "relatedTests": [
-            "tests/api.test.ts",
-            "tests/orders.test.ts"
-          ]
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:57.998Z",
-        "runId": "run-2026-12-20T08-29-57-279Z-49d9",
-        "agent": "scout",
-        "event": "issue.discovered",
-        "issueKey": "LOCAL-5945a4577a",
-        "step": "discovered",
-        "detail": {
-          "rule": "typescript:S3504",
-          "file": "src/services/pricing.ts",
-          "line": 67,
-          "type": "CODE_SMELL"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:58.002Z",
-        "runId": "run-2026-12-20T08-29-57-279Z-49d9",
-        "agent": "scout",
-        "event": "step.triaged",
-        "issueKey": "LOCAL-5945a4577a",
-        "step": "triaged",
-        "detail": {
-          "prevStep": "discovered",
-          "blastRadius": 6,
-          "relatedTests": [
-            "tests/orders.test.ts",
-            "tests/pricing.test.ts"
-          ]
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:58.006Z",
-        "runId": "run-2026-12-20T08-29-57-279Z-49d9",
-        "agent": "scout",
-        "event": "issue.discovered",
-        "issueKey": "LOCAL-56201c1b51",
-        "step": "discovered",
-        "detail": {
-          "rule": "typescript:S1128",
-          "file": "src/services/users.ts",
-          "line": 3,
-          "type": "CODE_SMELL"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:58.011Z",
-        "runId": "run-2026-12-20T08-29-57-279Z-49d9",
-        "agent": "scout",
-        "event": "step.triaged",
-        "issueKey": "LOCAL-56201c1b51",
-        "step": "triaged",
-        "detail": {
-          "prevStep": "discovered",
-          "blastRadius": 6,
-          "relatedTests": [
-            "tests/api.test.ts",
-            "tests/orders.test.ts",
-            "tests/users.test.ts"
-          ]
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:58.015Z",
-        "runId": "run-2026-12-20T08-29-57-279Z-49d9",
-        "agent": "scout",
-        "event": "issue.discovered",
-        "issueKey": "LOCAL-c1948e0756",
-        "step": "discovered",
-        "detail": {
-          "rule": "typescript:S1135",
-          "file": "src/services/users.ts",
-          "line": 15,
-          "type": "CODE_SMELL"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:58.019Z",
-        "runId": "run-2026-12-20T08-29-57-279Z-49d9",
-        "agent": "scout",
-        "event": "step.triaged",
-        "issueKey": "LOCAL-c1948e0756",
-        "step": "triaged",
-        "detail": {
-          "prevStep": "discovered",
-          "blastRadius": 6,
-          "relatedTests": [
-            "tests/api.test.ts",
-            "tests/orders.test.ts",
-            "tests/users.test.ts"
-          ]
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:58.022Z",
-        "runId": "run-2026-12-20T08-29-57-279Z-49d9",
-        "agent": "scout",
-        "event": "issue.discovered",
-        "issueKey": "LOCAL-92cf8e5d36",
-        "step": "discovered",
-        "detail": {
-          "rule": "typescript:S1481",
-          "file": "src/services/users.ts",
-          "line": 64,
-          "type": "CODE_SMELL"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:58.026Z",
-        "runId": "run-2026-12-20T08-29-57-279Z-49d9",
-        "agent": "scout",
-        "event": "step.triaged",
-        "issueKey": "LOCAL-92cf8e5d36",
-        "step": "triaged",
-        "detail": {
-          "prevStep": "discovered",
-          "blastRadius": 6,
-          "relatedTests": [
-            "tests/api.test.ts",
-            "tests/orders.test.ts",
-            "tests/users.test.ts"
-          ]
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:58.028Z",
-        "runId": "run-2026-12-20T08-29-57-279Z-49d9",
-        "agent": "scout",
-        "event": "scout.completed",
-        "detail": {
-          "discovered": 21,
-          "queued": 12,
-          "gateBefore": "ERROR",
-          "top": [
-            {
-              "key": "LOCAL-6607803c1e",
-              "rule": "javascript:S2228",
-              "file": "src/server.ts",
-              "line": 27
-            },
-            {
-              "key": "LOCAL-24a2955af4",
-              "rule": "javascript:S2228",
-              "file": "src/server.ts",
-              "line": 40
-            },
-            {
-              "key": "LOCAL-eddd9aac73",
-              "rule": "typescript:S3923",
-              "file": "src/services/orders.ts",
-              "line": 102
-            },
-            {
-              "key": "LOCAL-d0699e0d13",
-              "rule": "typescript:S1192",
-              "file": "src/api.ts",
-              "line": 41
-            },
-            {
-              "key": "LOCAL-44b1e928d0",
-              "rule": "typescript:S1128",
-              "file": "src/services/orders.ts",
-              "line": 5
-            }
-          ]
-        }
-      },
-      {
-        "ts": "2026-12-20T08:29:58.029Z",
-        "runId": "run-2026-12-20T08-29-57-279Z-49d9",
-        "agent": "system",
-        "event": "plan.completed",
-        "detail": {
-          "queued": 12,
-          "order": [
-            {
-              "key": "LOCAL-6607803c1e",
-              "rule": "javascript:S2228",
-              "file": "src/server.ts",
-              "line": 27,
-              "blastRadius": 0,
-              "tests": 0
-            },
-            {
-              "key": "LOCAL-24a2955af4",
-              "rule": "javascript:S2228",
-              "file": "src/server.ts",
-              "line": 40,
-              "blastRadius": 0,
-              "tests": 0
-            },
-            {
-              "key": "LOCAL-eddd9aac73",
-              "rule": "typescript:S3923",
-              "file": "src/services/orders.ts",
-              "line": 102,
-              "blastRadius": 4,
-              "tests": 2
-            },
-            {
-              "key": "LOCAL-d0699e0d13",
-              "rule": "typescript:S1192",
-              "file": "src/api.ts",
-              "line": 41,
-              "blastRadius": 2,
-              "tests": 1
-            },
-            {
-              "key": "LOCAL-44b1e928d0",
-              "rule": "typescript:S1128",
-              "file": "src/services/orders.ts",
-              "line": 5,
-              "blastRadius": 4,
-              "tests": 2
-            },
-            {
-              "key": "LOCAL-32d83ef968",
-              "rule": "typescript:S1192",
-              "file": "src/services/orders.ts",
-              "line": 26,
-              "blastRadius": 4,
-              "tests": 2
-            },
-            {
-              "key": "LOCAL-d12a180914",
-              "rule": "typescript:S3358",
-              "file": "src/lib/format.ts",
-              "line": 22,
-              "blastRadius": 8,
-              "tests": 1
-            },
-            {
-              "key": "LOCAL-864c4eb973",
-              "rule": "typescript:S4624",
-              "file": "src/lib/format.ts",
-              "line": 32,
-              "blastRadius": 8,
-              "tests": 1
-            },
-            {
-              "key": "LOCAL-a7393126be",
-              "rule": "typescript:S2486",
-              "file": "src/services/inventory.ts",
-              "line": 52,
-              "blastRadius": 6,
-              "tests": 3
-            },
-            {
-              "key": "LOCAL-5945a4577a",
-              "rule": "typescript:S3504",
-              "file": "src/services/pricing.ts",
-              "line": 67,
-              "blastRadius": 6,
-              "tests": 2
-            },
-            {
-              "key": "LOCAL-56201c1b51",
-              "rule": "typescript:S1128",
-              "file": "src/services/users.ts",
-              "line": 3,
-              "blastRadius": 6,
-              "tests": 3
-            },
-            {
-              "key": "LOCAL-92cf8e5d36",
-              "rule": "typescript:S1481",
-              "file": "src/services/users.ts",
-              "line": 64,
-              "blastRadius": 6,
-              "tests": 3
-            }
-          ]
-        }
-      },
-      {
-        "ts": "2026-12-20T08:32:22.386Z",
-        "runId": "run-2026-12-20T08-32-22-361Z-bf67",
-        "agent": "system",
-        "event": "crew.registered",
-        "detail": {
-          "agents": [
-            "scout",
-            "fixer",
-            "verifier",
-            "chronicler"
-          ],
-          "sonarMode": "sonarcloud",
-          "memory": "gemini-embeddings",
-          "ontology": "nightshift-gatekeeper",
-          "omegaModel": "echo",
-          "plan": true,
-          "resume": false,
-          "openPr": false
-        }
-      },
-      {
-        "ts": "2026-12-20T08:32:22.392Z",
-        "runId": "run-2026-12-20T08-32-22-361Z-bf67",
-        "agent": "scout",
-        "event": "scout.started",
-        "detail": {
-          "sonarMode": "sonarcloud",
-          "projectKey": "Harsh-Dayma_nightshift-target"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:32:23.443Z",
-        "runId": "run-2026-12-20T08-32-22-361Z-bf67",
-        "agent": "scout",
-        "event": "issue.discovered",
-        "issueKey": "AaKSktYTdFLeNZfj-7_T",
-        "step": "discovered",
-        "detail": {
-          "rule": "githubactions:S6505",
-          "file": ".github/workflows/ci.yml",
-          "line": 25,
-          "type": "VULNERABILITY"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:32:23.446Z",
-        "runId": "run-2026-12-20T08-32-22-361Z-bf67",
-        "agent": "scout",
-        "event": "step.skipped",
-        "issueKey": "AaKSktYTdFLeNZfj-7_T",
-        "step": "skipped",
-        "detail": {
-          "prevStep": "discovered",
-          "skipReason": "Risky issue type (VULNERABILITY) — human review required"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:32:23.935Z",
-        "runId": "run-2026-12-20T08-32-22-361Z-bf67",
-        "agent": "scout",
-        "event": "issue.discovered",
-        "issueKey": "AaKSktYTdFLeNZfj-7_U",
-        "step": "discovered",
-        "detail": {
-          "rule": "githubactions:S7637",
-          "file": ".github/workflows/ci.yml",
-          "line": 33,
-          "type": "VULNERABILITY"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:32:23.938Z",
-        "runId": "run-2026-12-20T08-32-22-361Z-bf67",
-        "agent": "scout",
-        "event": "step.skipped",
-        "issueKey": "AaKSktYTdFLeNZfj-7_U",
-        "step": "skipped",
-        "detail": {
-          "prevStep": "discovered",
-          "skipReason": "Risky issue type (VULNERABILITY) — human review required"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:32:23.947Z",
-        "runId": "run-2026-12-20T08-32-22-361Z-bf67",
-        "agent": "scout",
-        "event": "issue.discovered",
-        "issueKey": "AaKSktZmdFLeNZfj-7_X",
-        "step": "discovered",
-        "detail": {
-          "rule": "typescript:S2245",
-          "file": "src/auth/session.ts",
-          "line": 18,
-          "type": "VULNERABILITY"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:32:23.951Z",
-        "runId": "run-2026-12-20T08-32-22-361Z-bf67",
-        "agent": "scout",
-        "event": "step.skipped",
-        "issueKey": "AaKSktZmdFLeNZfj-7_X",
-        "step": "skipped",
-        "detail": {
-          "prevStep": "discovered",
-          "skipReason": "Risky issue type (VULNERABILITY) — human review required"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:32:23.960Z",
-        "runId": "run-2026-12-20T08-32-22-361Z-bf67",
-        "agent": "scout",
-        "event": "issue.discovered",
-        "issueKey": "AaKSktZmdFLeNZfj-7_Y",
-        "step": "discovered",
-        "detail": {
-          "rule": "typescript:S5852",
-          "file": "src/auth/session.ts",
-          "line": 33,
-          "type": "VULNERABILITY"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:32:23.966Z",
-        "runId": "run-2026-12-20T08-32-22-361Z-bf67",
-        "agent": "scout",
-        "event": "step.skipped",
-        "issueKey": "AaKSktZmdFLeNZfj-7_Y",
-        "step": "skipped",
-        "detail": {
-          "prevStep": "discovered",
-          "skipReason": "Risky issue type (VULNERABILITY) — human review required"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:32:23.978Z",
-        "runId": "run-2026-12-20T08-32-22-361Z-bf67",
-        "agent": "scout",
-        "event": "issue.discovered",
-        "issueKey": "AaKSktZldFLeNZfj-7_V",
-        "step": "discovered",
-        "detail": {
-          "rule": "typescript:S3516",
-          "file": "src/services/orders.ts",
-          "line": 101,
-          "type": "CODE_SMELL"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:32:23.984Z",
-        "runId": "run-2026-12-20T08-32-22-361Z-bf67",
-        "agent": "scout",
-        "event": "step.triaged",
-        "issueKey": "AaKSktZldFLeNZfj-7_V",
-        "step": "triaged",
-        "detail": {
-          "prevStep": "discovered",
-          "blastRadius": 4,
-          "relatedTests": [
-            "tests/api.test.ts",
-            "tests/orders.test.ts"
-          ]
-        }
-      },
-      {
-        "ts": "2026-12-20T08:32:23.987Z",
-        "runId": "run-2026-12-20T08-32-22-361Z-bf67",
-        "agent": "scout",
-        "event": "issue.discovered",
-        "issueKey": "AaKSktZldFLeNZfj-7_W",
-        "step": "discovered",
-        "detail": {
-          "rule": "typescript:S3923",
-          "file": "src/services/orders.ts",
-          "line": 102,
-          "type": "BUG"
-        }
-      },
-      {
-        "ts": "2026-12-20T08:32:23.992Z",
-        "runId": "run-2026-12-20T08-32-22-361Z-bf67",
-        "agent": "scout",
-        "event": "step.triaged",
-        "issueKey": "AaKSktZldFLeNZfj-7_W",
-        "step": "triaged",
-        "detail": {
-          "prevStep": "discovered",
-          "blastRadius": 4,
-          "relatedTests": [
-            "tests/api.test.ts",
-            "tests/orders.test.ts"
-          ]
-        }
-      },
-      {
-        "ts": "2026-12-20T08:32:23.994Z",
-        "runId": "run-2026-12-20T08-32-22-361Z-bf67",
-        "agent": "scout",
-        "event": "scout.completed",
-        "detail": {
-          "discovered": 6,
-          "queued": 2,
-          "gateBefore": "OK",
-          "top": [
-            {
-              "key": "AaKSktZldFLeNZfj-7_V",
-              "rule": "typescript:S3516",
-              "file": "src/services/orders.ts",
-              "line": 101
-            },
-            {
-              "key": "AaKSktZldFLeNZfj-7_W",
-              "rule": "typescript:S3923",
-              "file": "src/services/orders.ts",
-              "line": 102
-            }
-          ]
-        }
-      },
-      {
-        "ts": "2026-12-20T08:32:23.995Z",
-        "runId": "run-2026-12-20T08-32-22-361Z-bf67",
-        "agent": "system",
-        "event": "plan.completed",
-        "detail": {
-          "queued": 2,
-          "order": [
-            {
-              "key": "AaKSktZldFLeNZfj-7_V",
-              "rule": "typescript:S3516",
-              "file": "src/services/orders.ts",
-              "line": 101,
-              "blastRadius": 4,
-              "tests": 2
-            },
-            {
-              "key": "AaKSktZldFLeNZfj-7_W",
-              "rule": "typescript:S3923",
-              "file": "src/services/orders.ts",
-              "line": 102,
-              "blastRadius": 4,
-              "tests": 2
-            }
-          ]
-        }
-      }
-    ],
-    "report": ""
+    {
+      "key": "AaKSomjIJ7EgO8WESUw5",
+      "rule": "typescript:S1143",
+      "severity": "CRITICAL",
+      "type": "BUG",
+      "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+      "file": "src/services/legacy.ts",
+      "line": 19,
+      "message": "Unsafe usage of ReturnStatement.",
+      "effort": "30min"
+    },
+    {
+      "key": "AaKSomjIJ7EgO8WESUw6",
+      "rule": "typescript:S1862",
+      "severity": "MAJOR",
+      "type": "BUG",
+      "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+      "file": "src/services/legacy.ts",
+      "line": 28,
+      "message": "This condition is covered by the one on line 26",
+      "effort": "10min"
+    },
+    {
+      "key": "AaKSomjIJ7EgO8WESUw7",
+      "rule": "typescript:S128",
+      "severity": "BLOCKER",
+      "type": "CODE_SMELL",
+      "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+      "file": "src/services/legacy.ts",
+      "line": 37,
+      "message": "End this switch case with an unconditional break, continue, return or throw statement.",
+      "effort": "10min"
+    },
+    {
+      "key": "AaKSomjIJ7EgO8WESUw8",
+      "rule": "typescript:S1848",
+      "severity": "MAJOR",
+      "type": "BUG",
+      "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+      "file": "src/services/legacy.ts",
+      "line": 51,
+      "message": "Either remove this useless object instantiation of \"Error\" or use it.",
+      "effort": "5min"
+    },
+    {
+      "key": "AaKSomjIJ7EgO8WESUw9",
+      "rule": "typescript:S3984",
+      "severity": "MAJOR",
+      "type": "BUG",
+      "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+      "file": "src/services/legacy.ts",
+      "line": 51,
+      "message": "Throw this error or remove this useless statement.",
+      "effort": "2min"
+    },
+    {
+      "key": "AaKSomjIJ7EgO8WESUw-",
+      "rule": "typescript:S7773",
+      "severity": "MINOR",
+      "type": "CODE_SMELL",
+      "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+      "file": "src/services/legacy.ts",
+      "line": 57,
+      "message": "Prefer `Number.parseInt` over `parseInt`.",
+      "effort": "2min"
+    },
+    {
+      "key": "AaKSomjIJ7EgO8WESUw_",
+      "rule": "typescript:S6959",
+      "severity": "MAJOR",
+      "type": "BUG",
+      "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+      "file": "src/services/legacy.ts",
+      "line": 62,
+      "message": "Add an initial value to this \"reduce()\" call.",
+      "effort": "2min"
+    },
+    {
+      "key": "AaKSomjIJ7EgO8WESUxA",
+      "rule": "typescript:S2871",
+      "severity": "CRITICAL",
+      "type": "BUG",
+      "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+      "file": "src/services/legacy.ts",
+      "line": 66,
+      "message": "Provide a compare function that depends on \"String.localeCompare\", to reliably sort elements alphabetically.",
+      "effort": "10min"
+    },
+    {
+      "key": "AaKSomjIJ7EgO8WESUxB",
+      "rule": "typescript:S7727",
+      "severity": "MAJOR",
+      "type": "BUG",
+      "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+      "file": "src/services/legacy.ts",
+      "line": 70,
+      "message": "Do not pass function `parseInt` directly to `.map(…)`.",
+      "effort": "5min"
+    },
+    {
+      "key": "AaKSomjIJ7EgO8WESUxC",
+      "rule": "typescript:S7773",
+      "severity": "MINOR",
+      "type": "CODE_SMELL",
+      "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+      "file": "src/services/legacy.ts",
+      "line": 70,
+      "message": "Prefer `Number.parseInt` over `parseInt`.",
+      "effort": "2min"
+    },
+    {
+      "key": "AaKSomjIJ7EgO8WESUxD",
+      "rule": "typescript:S1764",
+      "severity": "MAJOR",
+      "type": "BUG",
+      "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+      "file": "src/services/legacy.ts",
+      "line": 74,
+      "message": "Correct one of the identical sub-expressions on both sides of operator \"<=\"",
+      "effort": "2min"
+    },
+    {
+      "key": "AaKSomjIJ7EgO8WESUxE",
+      "rule": "typescript:S3981",
+      "severity": "MAJOR",
+      "type": "BUG",
+      "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+      "file": "src/services/legacy.ts",
+      "line": 78,
+      "message": "Fix this expression; length of \"items\" is always greater or equal to zero.",
+      "effort": "2min"
+    },
+    {
+      "key": "AaKSomjIJ7EgO8WESUxF",
+      "rule": "typescript:S2688",
+      "severity": "MAJOR",
+      "type": "BUG",
+      "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+      "file": "src/services/legacy.ts",
+      "line": 82,
+      "message": "Use the isNaN function to compare with NaN.",
+      "effort": "5min"
+    },
+    {
+      "key": "AaKSktZmdFLeNZfj-7_X",
+      "rule": "typescript:S2245",
+      "severity": "MAJOR",
+      "type": "VULNERABILITY",
+      "component": "Harsh-Dayma_nightshift-target:src/auth/session.ts",
+      "file": "src/auth/session.ts",
+      "line": 18,
+      "message": "Make sure that using this pseudorandom number generator is safe here.",
+      "effort": "10min"
+    },
+    {
+      "key": "AaKSktZmdFLeNZfj-7_Y",
+      "rule": "typescript:S5852",
+      "severity": "CRITICAL",
+      "type": "VULNERABILITY",
+      "component": "Harsh-Dayma_nightshift-target:src/auth/session.ts",
+      "file": "src/auth/session.ts",
+      "line": 33,
+      "message": "Fix this regular expression that is vulnerable to exponential backtracking, as it can lead to denial of service.",
+      "effort": "30min"
+    },
+    {
+      "key": "AaKSktZldFLeNZfj-7_V",
+      "rule": "typescript:S3516",
+      "severity": "BLOCKER",
+      "type": "CODE_SMELL",
+      "component": "Harsh-Dayma_nightshift-target:src/services/orders.ts",
+      "file": "src/services/orders.ts",
+      "line": 101,
+      "message": "Refactor this function to not always return the same value.",
+      "effort": "4min"
+    },
+    {
+      "key": "AaKSktZldFLeNZfj-7_W",
+      "rule": "typescript:S3923",
+      "severity": "MAJOR",
+      "type": "BUG",
+      "component": "Harsh-Dayma_nightshift-target:src/services/orders.ts",
+      "file": "src/services/orders.ts",
+      "line": 102,
+      "message": "Remove this conditional structure or edit its code blocks so that they're not all the same.",
+      "effort": "15min"
+    }
+  ],
+  "state": {
+    "version": 1,
+    "runId": "run-2026-12-20T16-37-31-096Z-2215",
+    "mode": "once",
+    "status": "idle",
+    "activeAgent": null,
+    "activeIssueKey": null,
+    "shiftEndsAt": null,
+    "stats": {
+      "startedAt": "2026-12-20T16:37:31.096Z",
+      "pollsCompleted": 0,
+      "resumedCount": 0,
+      "tirionRuns": 0,
+      "tirionResumedSessions": 0,
+      "providerDrops": 0,
+      "totalTokens": 0,
+      "gateBefore": "UNKNOWN",
+      "gateAfter": "UNKNOWN",
+      "branchesGateOk": 0,
+      "memoriesRecalled": 0,
+      "priorFailureSkips": 0,
+      "embeddingDegradedCount": 0
+    },
+    "issues": {},
+    "queueOrder": []
   },
+  "events": [],
+  "report": "",
+  "memoryCount": 0,
+  "recentMemories": [],
   "graphPayload": {
+    "ontologyId": "nightshift-gatekeeper",
+    "generatedAt": "2026-12-20T16:37:31.673Z",
     "nodes": [
       {
         "id": "src/api.ts",
         "label": "api.ts",
-        "kind": "file",
-        "blastRadius": 2
-      },
-      {
-        "id": "src/lib/validate.ts",
-        "label": "validate.ts",
-        "kind": "file",
-        "blastRadius": 7
-      },
-      {
-        "id": "src/lib/format.ts",
-        "label": "format.ts",
-        "kind": "file",
-        "blastRadius": 4
-      },
-      {
-        "id": "src/services/inventory.ts",
-        "label": "inventory.ts",
-        "kind": "file",
-        "blastRadius": 5
-      },
-      {
-        "id": "src/services/orders.ts",
-        "label": "orders.ts",
-        "kind": "file",
-        "blastRadius": 3
-      },
-      {
-        "id": "src/services/pricing.ts",
-        "label": "pricing.ts",
-        "kind": "file",
-        "blastRadius": 4
-      },
-      {
-        "id": "src/services/users.ts",
-        "label": "users.ts",
-        "kind": "file",
-        "blastRadius": 5
+        "kind": "source_file",
+        "subtitle": "src/api.ts",
+        "blastRadius": 2,
+        "metrics": {
+          "blastRadius": 2,
+          "dependentCount": 2,
+          "importCount": 6,
+          "testCount": 1,
+          "issueCount": 0,
+          "memoryCount": 0
+        },
+        "details": {
+          "path": "src/api.ts",
+          "imports": [
+            "src/lib/validate.ts",
+            "src/lib/format.ts",
+            "src/services/inventory.ts",
+            "src/services/orders.ts",
+            "src/services/pricing.ts",
+            "src/services/users.ts"
+          ],
+          "dependents": [
+            "src/server.ts",
+            "tests/api.test.ts"
+          ],
+          "relatedTests": [
+            "tests/api.test.ts"
+          ],
+          "blastRadius": 2
+        }
       },
       {
         "id": "src/auth/session.ts",
         "label": "session.ts",
-        "kind": "file",
-        "blastRadius": 0
+        "kind": "source_file",
+        "subtitle": "src/auth/session.ts",
+        "blastRadius": 0,
+        "metrics": {
+          "blastRadius": 0,
+          "dependentCount": 0,
+          "importCount": 0,
+          "testCount": 0,
+          "issueCount": 2,
+          "memoryCount": 0
+        },
+        "details": {
+          "path": "src/auth/session.ts",
+          "imports": [],
+          "dependents": [],
+          "relatedTests": [],
+          "blastRadius": 0
+        },
+        "status": "backlog"
       },
       {
         "id": "src/config.ts",
         "label": "config.ts",
-        "kind": "file",
-        "blastRadius": 2
+        "kind": "source_file",
+        "subtitle": "src/config.ts",
+        "blastRadius": 2,
+        "metrics": {
+          "blastRadius": 2,
+          "dependentCount": 2,
+          "importCount": 0,
+          "testCount": 1,
+          "issueCount": 0,
+          "memoryCount": 0
+        },
+        "details": {
+          "path": "src/config.ts",
+          "imports": [],
+          "dependents": [
+            "src/server.ts",
+            "tests/api.test.ts"
+          ],
+          "relatedTests": [
+            "tests/api.test.ts"
+          ],
+          "blastRadius": 2
+        }
+      },
+      {
+        "id": "src/lib/format.ts",
+        "label": "format.ts",
+        "kind": "source_file",
+        "subtitle": "src/lib/format.ts",
+        "blastRadius": 8,
+        "metrics": {
+          "blastRadius": 8,
+          "dependentCount": 4,
+          "importCount": 0,
+          "testCount": 1,
+          "issueCount": 0,
+          "memoryCount": 0
+        },
+        "details": {
+          "path": "src/lib/format.ts",
+          "imports": [],
+          "dependents": [
+            "src/api.ts",
+            "src/services/orders.ts",
+            "src/services/users.ts",
+            "tests/format.test.ts"
+          ],
+          "relatedTests": [
+            "tests/format.test.ts"
+          ],
+          "blastRadius": 8
+        }
+      },
+      {
+        "id": "src/lib/validate.ts",
+        "label": "validate.ts",
+        "kind": "source_file",
+        "subtitle": "src/lib/validate.ts",
+        "blastRadius": 12,
+        "metrics": {
+          "blastRadius": 12,
+          "dependentCount": 7,
+          "importCount": 0,
+          "testCount": 3,
+          "issueCount": 0,
+          "memoryCount": 0
+        },
+        "details": {
+          "path": "src/lib/validate.ts",
+          "imports": [],
+          "dependents": [
+            "src/api.ts",
+            "src/services/inventory.ts",
+            "src/services/pricing.ts",
+            "src/services/users.ts",
+            "tests/inventory.test.ts",
+            "tests/pricing.test.ts",
+            "tests/validate.test.ts"
+          ],
+          "relatedTests": [
+            "tests/inventory.test.ts",
+            "tests/pricing.test.ts",
+            "tests/validate.test.ts"
+          ],
+          "blastRadius": 12
+        }
       },
       {
         "id": "src/server.ts",
         "label": "server.ts",
-        "kind": "file",
-        "blastRadius": 0
+        "kind": "source_file",
+        "subtitle": "src/server.ts",
+        "blastRadius": 0,
+        "metrics": {
+          "blastRadius": 0,
+          "dependentCount": 0,
+          "importCount": 2,
+          "testCount": 0,
+          "issueCount": 0,
+          "memoryCount": 0
+        },
+        "details": {
+          "path": "src/server.ts",
+          "imports": [
+            "src/api.ts",
+            "src/config.ts"
+          ],
+          "dependents": [],
+          "relatedTests": [],
+          "blastRadius": 0
+        }
+      },
+      {
+        "id": "src/services/inventory.ts",
+        "label": "inventory.ts",
+        "kind": "source_file",
+        "subtitle": "src/services/inventory.ts",
+        "blastRadius": 6,
+        "metrics": {
+          "blastRadius": 6,
+          "dependentCount": 5,
+          "importCount": 1,
+          "testCount": 3,
+          "issueCount": 0,
+          "memoryCount": 0
+        },
+        "details": {
+          "path": "src/services/inventory.ts",
+          "imports": [
+            "src/lib/validate.ts"
+          ],
+          "dependents": [
+            "src/api.ts",
+            "src/services/orders.ts",
+            "tests/api.test.ts",
+            "tests/inventory.test.ts",
+            "tests/orders.test.ts"
+          ],
+          "relatedTests": [
+            "tests/api.test.ts",
+            "tests/inventory.test.ts",
+            "tests/orders.test.ts"
+          ],
+          "blastRadius": 6
+        }
       },
       {
         "id": "src/services/legacy.ts",
         "label": "legacy.ts",
-        "kind": "file",
-        "blastRadius": 1
+        "kind": "source_file",
+        "subtitle": "src/services/legacy.ts",
+        "blastRadius": 1,
+        "metrics": {
+          "blastRadius": 1,
+          "dependentCount": 1,
+          "importCount": 0,
+          "testCount": 1,
+          "issueCount": 14,
+          "memoryCount": 0
+        },
+        "details": {
+          "path": "src/services/legacy.ts",
+          "imports": [],
+          "dependents": [
+            "tests/legacy.test.ts"
+          ],
+          "relatedTests": [
+            "tests/legacy.test.ts"
+          ],
+          "blastRadius": 1
+        },
+        "status": "backlog"
+      },
+      {
+        "id": "src/services/orders.ts",
+        "label": "orders.ts",
+        "kind": "source_file",
+        "subtitle": "src/services/orders.ts",
+        "blastRadius": 4,
+        "metrics": {
+          "blastRadius": 4,
+          "dependentCount": 3,
+          "importCount": 4,
+          "testCount": 2,
+          "issueCount": 2,
+          "memoryCount": 0
+        },
+        "details": {
+          "path": "src/services/orders.ts",
+          "imports": [
+            "src/services/users.ts",
+            "src/services/pricing.ts",
+            "src/services/inventory.ts",
+            "src/lib/format.ts"
+          ],
+          "dependents": [
+            "src/api.ts",
+            "tests/api.test.ts",
+            "tests/orders.test.ts"
+          ],
+          "relatedTests": [
+            "tests/api.test.ts",
+            "tests/orders.test.ts"
+          ],
+          "blastRadius": 4
+        },
+        "status": "backlog"
+      },
+      {
+        "id": "src/services/pricing.ts",
+        "label": "pricing.ts",
+        "kind": "source_file",
+        "subtitle": "src/services/pricing.ts",
+        "blastRadius": 6,
+        "metrics": {
+          "blastRadius": 6,
+          "dependentCount": 4,
+          "importCount": 1,
+          "testCount": 2,
+          "issueCount": 0,
+          "memoryCount": 0
+        },
+        "details": {
+          "path": "src/services/pricing.ts",
+          "imports": [
+            "src/lib/validate.ts"
+          ],
+          "dependents": [
+            "src/api.ts",
+            "src/services/orders.ts",
+            "tests/orders.test.ts",
+            "tests/pricing.test.ts"
+          ],
+          "relatedTests": [
+            "tests/orders.test.ts",
+            "tests/pricing.test.ts"
+          ],
+          "blastRadius": 6
+        }
+      },
+      {
+        "id": "src/services/users.ts",
+        "label": "users.ts",
+        "kind": "source_file",
+        "subtitle": "src/services/users.ts",
+        "blastRadius": 6,
+        "metrics": {
+          "blastRadius": 6,
+          "dependentCount": 5,
+          "importCount": 2,
+          "testCount": 3,
+          "issueCount": 0,
+          "memoryCount": 0
+        },
+        "details": {
+          "path": "src/services/users.ts",
+          "imports": [
+            "src/lib/validate.ts",
+            "src/lib/format.ts"
+          ],
+          "dependents": [
+            "src/api.ts",
+            "src/services/orders.ts",
+            "tests/api.test.ts",
+            "tests/orders.test.ts",
+            "tests/users.test.ts"
+          ],
+          "relatedTests": [
+            "tests/api.test.ts",
+            "tests/orders.test.ts",
+            "tests/users.test.ts"
+          ],
+          "blastRadius": 6
+        }
       },
       {
         "id": "tests/api.test.ts",
         "label": "api.test.ts",
-        "kind": "test",
-        "blastRadius": 0
+        "kind": "test_file",
+        "subtitle": "tests/api.test.ts",
+        "blastRadius": 0,
+        "metrics": {
+          "blastRadius": 0,
+          "dependentCount": 0,
+          "importCount": 5,
+          "testCount": 0,
+          "issueCount": 0,
+          "memoryCount": 0
+        },
+        "details": {
+          "path": "tests/api.test.ts",
+          "imports": [
+            "src/api.ts",
+            "src/config.ts",
+            "src/services/inventory.ts",
+            "src/services/orders.ts",
+            "src/services/users.ts"
+          ],
+          "dependents": [],
+          "relatedTests": [],
+          "blastRadius": 0
+        }
       },
       {
         "id": "tests/format.test.ts",
         "label": "format.test.ts",
-        "kind": "test",
-        "blastRadius": 0
+        "kind": "test_file",
+        "subtitle": "tests/format.test.ts",
+        "blastRadius": 0,
+        "metrics": {
+          "blastRadius": 0,
+          "dependentCount": 0,
+          "importCount": 1,
+          "testCount": 0,
+          "issueCount": 0,
+          "memoryCount": 0
+        },
+        "details": {
+          "path": "tests/format.test.ts",
+          "imports": [
+            "src/lib/format.ts"
+          ],
+          "dependents": [],
+          "relatedTests": [],
+          "blastRadius": 0
+        }
       },
       {
         "id": "tests/inventory.test.ts",
         "label": "inventory.test.ts",
-        "kind": "test",
-        "blastRadius": 0
+        "kind": "test_file",
+        "subtitle": "tests/inventory.test.ts",
+        "blastRadius": 0,
+        "metrics": {
+          "blastRadius": 0,
+          "dependentCount": 0,
+          "importCount": 2,
+          "testCount": 0,
+          "issueCount": 0,
+          "memoryCount": 0
+        },
+        "details": {
+          "path": "tests/inventory.test.ts",
+          "imports": [
+            "src/lib/validate.ts",
+            "src/services/inventory.ts"
+          ],
+          "dependents": [],
+          "relatedTests": [],
+          "blastRadius": 0
+        }
       },
       {
         "id": "tests/legacy.test.ts",
         "label": "legacy.test.ts",
-        "kind": "test",
-        "blastRadius": 0
+        "kind": "test_file",
+        "subtitle": "tests/legacy.test.ts",
+        "blastRadius": 0,
+        "metrics": {
+          "blastRadius": 0,
+          "dependentCount": 0,
+          "importCount": 1,
+          "testCount": 0,
+          "issueCount": 0,
+          "memoryCount": 0
+        },
+        "details": {
+          "path": "tests/legacy.test.ts",
+          "imports": [
+            "src/services/legacy.ts"
+          ],
+          "dependents": [],
+          "relatedTests": [],
+          "blastRadius": 0
+        }
       },
       {
         "id": "tests/orders.test.ts",
         "label": "orders.test.ts",
-        "kind": "test",
-        "blastRadius": 0
+        "kind": "test_file",
+        "subtitle": "tests/orders.test.ts",
+        "blastRadius": 0,
+        "metrics": {
+          "blastRadius": 0,
+          "dependentCount": 0,
+          "importCount": 4,
+          "testCount": 0,
+          "issueCount": 0,
+          "memoryCount": 0
+        },
+        "details": {
+          "path": "tests/orders.test.ts",
+          "imports": [
+            "src/services/inventory.ts",
+            "src/services/orders.ts",
+            "src/services/pricing.ts",
+            "src/services/users.ts"
+          ],
+          "dependents": [],
+          "relatedTests": [],
+          "blastRadius": 0
+        }
       },
       {
         "id": "tests/pricing.test.ts",
         "label": "pricing.test.ts",
-        "kind": "test",
-        "blastRadius": 0
+        "kind": "test_file",
+        "subtitle": "tests/pricing.test.ts",
+        "blastRadius": 0,
+        "metrics": {
+          "blastRadius": 0,
+          "dependentCount": 0,
+          "importCount": 2,
+          "testCount": 0,
+          "issueCount": 0,
+          "memoryCount": 0
+        },
+        "details": {
+          "path": "tests/pricing.test.ts",
+          "imports": [
+            "src/lib/validate.ts",
+            "src/services/pricing.ts"
+          ],
+          "dependents": [],
+          "relatedTests": [],
+          "blastRadius": 0
+        }
       },
       {
         "id": "tests/users.test.ts",
         "label": "users.test.ts",
-        "kind": "test",
-        "blastRadius": 0
+        "kind": "test_file",
+        "subtitle": "tests/users.test.ts",
+        "blastRadius": 0,
+        "metrics": {
+          "blastRadius": 0,
+          "dependentCount": 0,
+          "importCount": 1,
+          "testCount": 0,
+          "issueCount": 0,
+          "memoryCount": 0
+        },
+        "details": {
+          "path": "tests/users.test.ts",
+          "imports": [
+            "src/services/users.ts"
+          ],
+          "dependents": [],
+          "relatedTests": [],
+          "blastRadius": 0
+        }
       },
       {
         "id": "tests/validate.test.ts",
         "label": "validate.test.ts",
-        "kind": "test",
-        "blastRadius": 0
+        "kind": "test_file",
+        "subtitle": "tests/validate.test.ts",
+        "blastRadius": 0,
+        "metrics": {
+          "blastRadius": 0,
+          "dependentCount": 0,
+          "importCount": 1,
+          "testCount": 0,
+          "issueCount": 0,
+          "memoryCount": 0
+        },
+        "details": {
+          "path": "tests/validate.test.ts",
+          "imports": [
+            "src/lib/validate.ts"
+          ],
+          "dependents": [],
+          "relatedTests": [],
+          "blastRadius": 0
+        }
       },
       {
-        "id": "githubactions:S6505",
-        "label": "githubactions:S6505",
-        "kind": "rule",
-        "status": "skipped"
+        "id": "rule:typescript:S1656",
+        "label": "typescript:S1656",
+        "kind": "sonar_rule",
+        "subtitle": "BUG · MAJOR",
+        "status": "backlog",
+        "metrics": {
+          "issueCount": 1,
+          "memoryCount": 0
+        },
+        "details": {
+          "rule": "typescript:S1656",
+          "type": "BUG",
+          "severity": "MAJOR",
+          "issues": [
+            {
+              "key": "AaKSomjIJ7EgO8WESUw4",
+              "file": "src/services/legacy.ts",
+              "line": 8,
+              "message": "'normalized' is assigned to itself.",
+              "severity": "MAJOR",
+              "step": "backlog"
+            }
+          ]
+        }
       },
       {
-        "id": "githubactions:S7637",
-        "label": "githubactions:S7637",
-        "kind": "rule",
-        "status": "skipped"
+        "id": "rule:typescript:S1143",
+        "label": "typescript:S1143",
+        "kind": "sonar_rule",
+        "subtitle": "BUG · CRITICAL",
+        "status": "backlog",
+        "metrics": {
+          "issueCount": 1,
+          "memoryCount": 0
+        },
+        "details": {
+          "rule": "typescript:S1143",
+          "type": "BUG",
+          "severity": "CRITICAL",
+          "issues": [
+            {
+              "key": "AaKSomjIJ7EgO8WESUw5",
+              "file": "src/services/legacy.ts",
+              "line": 19,
+              "message": "Unsafe usage of ReturnStatement.",
+              "severity": "CRITICAL",
+              "step": "backlog"
+            }
+          ]
+        }
       },
       {
-        "id": "typescript:S2245",
+        "id": "rule:typescript:S1862",
+        "label": "typescript:S1862",
+        "kind": "sonar_rule",
+        "subtitle": "BUG · MAJOR",
+        "status": "backlog",
+        "metrics": {
+          "issueCount": 1,
+          "memoryCount": 0
+        },
+        "details": {
+          "rule": "typescript:S1862",
+          "type": "BUG",
+          "severity": "MAJOR",
+          "issues": [
+            {
+              "key": "AaKSomjIJ7EgO8WESUw6",
+              "file": "src/services/legacy.ts",
+              "line": 28,
+              "message": "This condition is covered by the one on line 26",
+              "severity": "MAJOR",
+              "step": "backlog"
+            }
+          ]
+        }
+      },
+      {
+        "id": "rule:typescript:S128",
+        "label": "typescript:S128",
+        "kind": "sonar_rule",
+        "subtitle": "CODE_SMELL · BLOCKER",
+        "status": "backlog",
+        "metrics": {
+          "issueCount": 1,
+          "memoryCount": 0
+        },
+        "details": {
+          "rule": "typescript:S128",
+          "type": "CODE_SMELL",
+          "severity": "BLOCKER",
+          "issues": [
+            {
+              "key": "AaKSomjIJ7EgO8WESUw7",
+              "file": "src/services/legacy.ts",
+              "line": 37,
+              "message": "End this switch case with an unconditional break, continue, return or throw statement.",
+              "severity": "BLOCKER",
+              "step": "backlog"
+            }
+          ]
+        }
+      },
+      {
+        "id": "rule:typescript:S1848",
+        "label": "typescript:S1848",
+        "kind": "sonar_rule",
+        "subtitle": "BUG · MAJOR",
+        "status": "backlog",
+        "metrics": {
+          "issueCount": 1,
+          "memoryCount": 0
+        },
+        "details": {
+          "rule": "typescript:S1848",
+          "type": "BUG",
+          "severity": "MAJOR",
+          "issues": [
+            {
+              "key": "AaKSomjIJ7EgO8WESUw8",
+              "file": "src/services/legacy.ts",
+              "line": 51,
+              "message": "Either remove this useless object instantiation of \"Error\" or use it.",
+              "severity": "MAJOR",
+              "step": "backlog"
+            }
+          ]
+        }
+      },
+      {
+        "id": "rule:typescript:S3984",
+        "label": "typescript:S3984",
+        "kind": "sonar_rule",
+        "subtitle": "BUG · MAJOR",
+        "status": "backlog",
+        "metrics": {
+          "issueCount": 1,
+          "memoryCount": 0
+        },
+        "details": {
+          "rule": "typescript:S3984",
+          "type": "BUG",
+          "severity": "MAJOR",
+          "issues": [
+            {
+              "key": "AaKSomjIJ7EgO8WESUw9",
+              "file": "src/services/legacy.ts",
+              "line": 51,
+              "message": "Throw this error or remove this useless statement.",
+              "severity": "MAJOR",
+              "step": "backlog"
+            }
+          ]
+        }
+      },
+      {
+        "id": "rule:typescript:S7773",
+        "label": "typescript:S7773",
+        "kind": "sonar_rule",
+        "subtitle": "CODE_SMELL · MINOR",
+        "status": "backlog",
+        "metrics": {
+          "issueCount": 2,
+          "memoryCount": 0
+        },
+        "details": {
+          "rule": "typescript:S7773",
+          "type": "CODE_SMELL",
+          "severity": "MINOR",
+          "issues": [
+            {
+              "key": "AaKSomjIJ7EgO8WESUw-",
+              "file": "src/services/legacy.ts",
+              "line": 57,
+              "message": "Prefer `Number.parseInt` over `parseInt`.",
+              "severity": "MINOR",
+              "step": "backlog"
+            },
+            {
+              "key": "AaKSomjIJ7EgO8WESUxC",
+              "file": "src/services/legacy.ts",
+              "line": 70,
+              "message": "Prefer `Number.parseInt` over `parseInt`.",
+              "severity": "MINOR",
+              "step": "backlog"
+            }
+          ]
+        }
+      },
+      {
+        "id": "rule:typescript:S6959",
+        "label": "typescript:S6959",
+        "kind": "sonar_rule",
+        "subtitle": "BUG · MAJOR",
+        "status": "backlog",
+        "metrics": {
+          "issueCount": 1,
+          "memoryCount": 0
+        },
+        "details": {
+          "rule": "typescript:S6959",
+          "type": "BUG",
+          "severity": "MAJOR",
+          "issues": [
+            {
+              "key": "AaKSomjIJ7EgO8WESUw_",
+              "file": "src/services/legacy.ts",
+              "line": 62,
+              "message": "Add an initial value to this \"reduce()\" call.",
+              "severity": "MAJOR",
+              "step": "backlog"
+            }
+          ]
+        }
+      },
+      {
+        "id": "rule:typescript:S2871",
+        "label": "typescript:S2871",
+        "kind": "sonar_rule",
+        "subtitle": "BUG · CRITICAL",
+        "status": "backlog",
+        "metrics": {
+          "issueCount": 1,
+          "memoryCount": 0
+        },
+        "details": {
+          "rule": "typescript:S2871",
+          "type": "BUG",
+          "severity": "CRITICAL",
+          "issues": [
+            {
+              "key": "AaKSomjIJ7EgO8WESUxA",
+              "file": "src/services/legacy.ts",
+              "line": 66,
+              "message": "Provide a compare function that depends on \"String.localeCompare\", to reliably sort elements alphabetically.",
+              "severity": "CRITICAL",
+              "step": "backlog"
+            }
+          ]
+        }
+      },
+      {
+        "id": "rule:typescript:S7727",
+        "label": "typescript:S7727",
+        "kind": "sonar_rule",
+        "subtitle": "BUG · MAJOR",
+        "status": "backlog",
+        "metrics": {
+          "issueCount": 1,
+          "memoryCount": 0
+        },
+        "details": {
+          "rule": "typescript:S7727",
+          "type": "BUG",
+          "severity": "MAJOR",
+          "issues": [
+            {
+              "key": "AaKSomjIJ7EgO8WESUxB",
+              "file": "src/services/legacy.ts",
+              "line": 70,
+              "message": "Do not pass function `parseInt` directly to `.map(…)`.",
+              "severity": "MAJOR",
+              "step": "backlog"
+            }
+          ]
+        }
+      },
+      {
+        "id": "rule:typescript:S1764",
+        "label": "typescript:S1764",
+        "kind": "sonar_rule",
+        "subtitle": "BUG · MAJOR",
+        "status": "backlog",
+        "metrics": {
+          "issueCount": 1,
+          "memoryCount": 0
+        },
+        "details": {
+          "rule": "typescript:S1764",
+          "type": "BUG",
+          "severity": "MAJOR",
+          "issues": [
+            {
+              "key": "AaKSomjIJ7EgO8WESUxD",
+              "file": "src/services/legacy.ts",
+              "line": 74,
+              "message": "Correct one of the identical sub-expressions on both sides of operator \"<=\"",
+              "severity": "MAJOR",
+              "step": "backlog"
+            }
+          ]
+        }
+      },
+      {
+        "id": "rule:typescript:S3981",
+        "label": "typescript:S3981",
+        "kind": "sonar_rule",
+        "subtitle": "BUG · MAJOR",
+        "status": "backlog",
+        "metrics": {
+          "issueCount": 1,
+          "memoryCount": 0
+        },
+        "details": {
+          "rule": "typescript:S3981",
+          "type": "BUG",
+          "severity": "MAJOR",
+          "issues": [
+            {
+              "key": "AaKSomjIJ7EgO8WESUxE",
+              "file": "src/services/legacy.ts",
+              "line": 78,
+              "message": "Fix this expression; length of \"items\" is always greater or equal to zero.",
+              "severity": "MAJOR",
+              "step": "backlog"
+            }
+          ]
+        }
+      },
+      {
+        "id": "rule:typescript:S2688",
+        "label": "typescript:S2688",
+        "kind": "sonar_rule",
+        "subtitle": "BUG · MAJOR",
+        "status": "backlog",
+        "metrics": {
+          "issueCount": 1,
+          "memoryCount": 0
+        },
+        "details": {
+          "rule": "typescript:S2688",
+          "type": "BUG",
+          "severity": "MAJOR",
+          "issues": [
+            {
+              "key": "AaKSomjIJ7EgO8WESUxF",
+              "file": "src/services/legacy.ts",
+              "line": 82,
+              "message": "Use the isNaN function to compare with NaN.",
+              "severity": "MAJOR",
+              "step": "backlog"
+            }
+          ]
+        }
+      },
+      {
+        "id": "rule:typescript:S2245",
         "label": "typescript:S2245",
-        "kind": "rule",
-        "status": "skipped"
+        "kind": "sonar_rule",
+        "subtitle": "VULNERABILITY · MAJOR",
+        "status": "backlog",
+        "metrics": {
+          "issueCount": 1,
+          "memoryCount": 0
+        },
+        "details": {
+          "rule": "typescript:S2245",
+          "type": "VULNERABILITY",
+          "severity": "MAJOR",
+          "issues": [
+            {
+              "key": "AaKSktZmdFLeNZfj-7_X",
+              "file": "src/auth/session.ts",
+              "line": 18,
+              "message": "Make sure that using this pseudorandom number generator is safe here.",
+              "severity": "MAJOR",
+              "step": "backlog"
+            }
+          ]
+        }
       },
       {
-        "id": "typescript:S5852",
+        "id": "rule:typescript:S5852",
         "label": "typescript:S5852",
-        "kind": "rule",
-        "status": "skipped"
+        "kind": "sonar_rule",
+        "subtitle": "VULNERABILITY · CRITICAL",
+        "status": "backlog",
+        "metrics": {
+          "issueCount": 1,
+          "memoryCount": 0
+        },
+        "details": {
+          "rule": "typescript:S5852",
+          "type": "VULNERABILITY",
+          "severity": "CRITICAL",
+          "issues": [
+            {
+              "key": "AaKSktZmdFLeNZfj-7_Y",
+              "file": "src/auth/session.ts",
+              "line": 33,
+              "message": "Fix this regular expression that is vulnerable to exponential backtracking, as it can lead to denial of service.",
+              "severity": "CRITICAL",
+              "step": "backlog"
+            }
+          ]
+        }
       },
       {
-        "id": "typescript:S3516",
+        "id": "rule:typescript:S3516",
         "label": "typescript:S3516",
-        "kind": "rule",
-        "status": "triaged"
+        "kind": "sonar_rule",
+        "subtitle": "CODE_SMELL · BLOCKER",
+        "status": "backlog",
+        "metrics": {
+          "issueCount": 1,
+          "memoryCount": 0
+        },
+        "details": {
+          "rule": "typescript:S3516",
+          "type": "CODE_SMELL",
+          "severity": "BLOCKER",
+          "issues": [
+            {
+              "key": "AaKSktZldFLeNZfj-7_V",
+              "file": "src/services/orders.ts",
+              "line": 101,
+              "message": "Refactor this function to not always return the same value.",
+              "severity": "BLOCKER",
+              "step": "backlog"
+            }
+          ]
+        }
       },
       {
-        "id": "typescript:S3923",
+        "id": "rule:typescript:S3923",
         "label": "typescript:S3923",
-        "kind": "rule",
-        "status": "triaged"
+        "kind": "sonar_rule",
+        "subtitle": "BUG · MAJOR",
+        "status": "backlog",
+        "metrics": {
+          "issueCount": 1,
+          "memoryCount": 0
+        },
+        "details": {
+          "rule": "typescript:S3923",
+          "type": "BUG",
+          "severity": "MAJOR",
+          "issues": [
+            {
+              "key": "AaKSktZldFLeNZfj-7_W",
+              "file": "src/services/orders.ts",
+              "line": 102,
+              "message": "Remove this conditional structure or edit its code blocks so that they're not all the same.",
+              "severity": "MAJOR",
+              "step": "backlog"
+            }
+          ]
+        }
       }
     ],
     "edges": [
       {
+        "id": "src/api.ts|IMPORTS|src/lib/validate.ts",
         "from": "src/api.ts",
         "to": "src/lib/validate.ts",
+        "relation": "IMPORTS",
         "label": "imports"
       },
       {
+        "id": "src/api.ts|IMPORTS|src/lib/format.ts",
         "from": "src/api.ts",
         "to": "src/lib/format.ts",
+        "relation": "IMPORTS",
         "label": "imports"
       },
       {
+        "id": "src/api.ts|IMPORTS|src/services/inventory.ts",
         "from": "src/api.ts",
         "to": "src/services/inventory.ts",
+        "relation": "IMPORTS",
         "label": "imports"
       },
       {
+        "id": "src/api.ts|IMPORTS|src/services/orders.ts",
         "from": "src/api.ts",
         "to": "src/services/orders.ts",
+        "relation": "IMPORTS",
         "label": "imports"
       },
       {
+        "id": "src/api.ts|IMPORTS|src/services/pricing.ts",
         "from": "src/api.ts",
         "to": "src/services/pricing.ts",
+        "relation": "IMPORTS",
         "label": "imports"
       },
       {
+        "id": "src/api.ts|IMPORTS|src/services/users.ts",
         "from": "src/api.ts",
         "to": "src/services/users.ts",
+        "relation": "IMPORTS",
         "label": "imports"
       },
       {
+        "id": "src/server.ts|IMPORTS|src/api.ts",
         "from": "src/server.ts",
         "to": "src/api.ts",
+        "relation": "IMPORTS",
         "label": "imports"
       },
       {
+        "id": "src/server.ts|IMPORTS|src/config.ts",
         "from": "src/server.ts",
         "to": "src/config.ts",
+        "relation": "IMPORTS",
         "label": "imports"
       },
       {
+        "id": "src/services/inventory.ts|IMPORTS|src/lib/validate.ts",
         "from": "src/services/inventory.ts",
         "to": "src/lib/validate.ts",
+        "relation": "IMPORTS",
         "label": "imports"
       },
       {
+        "id": "src/services/orders.ts|IMPORTS|src/services/users.ts",
         "from": "src/services/orders.ts",
         "to": "src/services/users.ts",
+        "relation": "IMPORTS",
         "label": "imports"
       },
       {
+        "id": "src/services/orders.ts|IMPORTS|src/services/pricing.ts",
         "from": "src/services/orders.ts",
         "to": "src/services/pricing.ts",
+        "relation": "IMPORTS",
         "label": "imports"
       },
       {
+        "id": "src/services/orders.ts|IMPORTS|src/services/inventory.ts",
         "from": "src/services/orders.ts",
         "to": "src/services/inventory.ts",
+        "relation": "IMPORTS",
         "label": "imports"
       },
       {
+        "id": "src/services/orders.ts|IMPORTS|src/lib/format.ts",
         "from": "src/services/orders.ts",
         "to": "src/lib/format.ts",
+        "relation": "IMPORTS",
         "label": "imports"
       },
       {
+        "id": "src/services/pricing.ts|IMPORTS|src/lib/validate.ts",
         "from": "src/services/pricing.ts",
         "to": "src/lib/validate.ts",
+        "relation": "IMPORTS",
         "label": "imports"
       },
       {
+        "id": "src/services/users.ts|IMPORTS|src/lib/validate.ts",
         "from": "src/services/users.ts",
         "to": "src/lib/validate.ts",
+        "relation": "IMPORTS",
         "label": "imports"
       },
       {
+        "id": "src/services/users.ts|IMPORTS|src/lib/format.ts",
         "from": "src/services/users.ts",
         "to": "src/lib/format.ts",
+        "relation": "IMPORTS",
         "label": "imports"
       },
       {
+        "id": "tests/api.test.ts|TESTS|src/api.ts",
         "from": "tests/api.test.ts",
         "to": "src/api.ts",
-        "label": "imports"
+        "relation": "TESTS",
+        "label": "tests"
       },
       {
+        "id": "tests/api.test.ts|TESTS|src/config.ts",
         "from": "tests/api.test.ts",
         "to": "src/config.ts",
-        "label": "imports"
+        "relation": "TESTS",
+        "label": "tests"
       },
       {
+        "id": "tests/api.test.ts|TESTS|src/services/inventory.ts",
         "from": "tests/api.test.ts",
         "to": "src/services/inventory.ts",
-        "label": "imports"
+        "relation": "TESTS",
+        "label": "tests"
       },
       {
+        "id": "tests/api.test.ts|TESTS|src/services/orders.ts",
         "from": "tests/api.test.ts",
         "to": "src/services/orders.ts",
-        "label": "imports"
+        "relation": "TESTS",
+        "label": "tests"
       },
       {
+        "id": "tests/api.test.ts|TESTS|src/services/users.ts",
         "from": "tests/api.test.ts",
         "to": "src/services/users.ts",
-        "label": "imports"
+        "relation": "TESTS",
+        "label": "tests"
       },
       {
+        "id": "tests/format.test.ts|TESTS|src/lib/format.ts",
         "from": "tests/format.test.ts",
         "to": "src/lib/format.ts",
-        "label": "imports"
+        "relation": "TESTS",
+        "label": "tests"
       },
       {
+        "id": "tests/inventory.test.ts|TESTS|src/lib/validate.ts",
         "from": "tests/inventory.test.ts",
         "to": "src/lib/validate.ts",
-        "label": "imports"
+        "relation": "TESTS",
+        "label": "tests"
       },
       {
+        "id": "tests/inventory.test.ts|TESTS|src/services/inventory.ts",
         "from": "tests/inventory.test.ts",
         "to": "src/services/inventory.ts",
-        "label": "imports"
+        "relation": "TESTS",
+        "label": "tests"
       },
       {
+        "id": "tests/legacy.test.ts|TESTS|src/services/legacy.ts",
         "from": "tests/legacy.test.ts",
         "to": "src/services/legacy.ts",
-        "label": "imports"
+        "relation": "TESTS",
+        "label": "tests"
       },
       {
+        "id": "tests/orders.test.ts|TESTS|src/services/inventory.ts",
         "from": "tests/orders.test.ts",
         "to": "src/services/inventory.ts",
-        "label": "imports"
+        "relation": "TESTS",
+        "label": "tests"
       },
       {
+        "id": "tests/orders.test.ts|TESTS|src/services/orders.ts",
         "from": "tests/orders.test.ts",
         "to": "src/services/orders.ts",
-        "label": "imports"
+        "relation": "TESTS",
+        "label": "tests"
       },
       {
+        "id": "tests/orders.test.ts|TESTS|src/services/pricing.ts",
         "from": "tests/orders.test.ts",
         "to": "src/services/pricing.ts",
-        "label": "imports"
+        "relation": "TESTS",
+        "label": "tests"
       },
       {
+        "id": "tests/orders.test.ts|TESTS|src/services/users.ts",
         "from": "tests/orders.test.ts",
         "to": "src/services/users.ts",
-        "label": "imports"
+        "relation": "TESTS",
+        "label": "tests"
       },
       {
+        "id": "tests/pricing.test.ts|TESTS|src/lib/validate.ts",
         "from": "tests/pricing.test.ts",
         "to": "src/lib/validate.ts",
-        "label": "imports"
+        "relation": "TESTS",
+        "label": "tests"
       },
       {
+        "id": "tests/pricing.test.ts|TESTS|src/services/pricing.ts",
         "from": "tests/pricing.test.ts",
         "to": "src/services/pricing.ts",
-        "label": "imports"
+        "relation": "TESTS",
+        "label": "tests"
       },
       {
+        "id": "tests/users.test.ts|TESTS|src/services/users.ts",
         "from": "tests/users.test.ts",
         "to": "src/services/users.ts",
-        "label": "imports"
+        "relation": "TESTS",
+        "label": "tests"
       },
       {
+        "id": "tests/validate.test.ts|TESTS|src/lib/validate.ts",
         "from": "tests/validate.test.ts",
         "to": "src/lib/validate.ts",
-        "label": "imports"
+        "relation": "TESTS",
+        "label": "tests"
       },
       {
-        "from": "typescript:S2245",
-        "to": "src/auth/session.ts",
-        "label": "skipped"
+        "id": "src/services/legacy.ts|VIOLATES|rule:typescript:S1656",
+        "from": "src/services/legacy.ts",
+        "to": "rule:typescript:S1656",
+        "relation": "VIOLATES",
+        "label": "violates (backlog)",
+        "status": "backlog"
       },
       {
-        "from": "typescript:S5852",
-        "to": "src/auth/session.ts",
-        "label": "skipped"
+        "id": "src/services/legacy.ts|VIOLATES|rule:typescript:S1143",
+        "from": "src/services/legacy.ts",
+        "to": "rule:typescript:S1143",
+        "relation": "VIOLATES",
+        "label": "violates (backlog)",
+        "status": "backlog"
       },
       {
-        "from": "typescript:S3516",
-        "to": "src/services/orders.ts",
-        "label": "triaged"
+        "id": "src/services/legacy.ts|VIOLATES|rule:typescript:S1862",
+        "from": "src/services/legacy.ts",
+        "to": "rule:typescript:S1862",
+        "relation": "VIOLATES",
+        "label": "violates (backlog)",
+        "status": "backlog"
       },
       {
-        "from": "typescript:S3923",
-        "to": "src/services/orders.ts",
-        "label": "triaged"
+        "id": "src/services/legacy.ts|VIOLATES|rule:typescript:S128",
+        "from": "src/services/legacy.ts",
+        "to": "rule:typescript:S128",
+        "relation": "VIOLATES",
+        "label": "violates (backlog)",
+        "status": "backlog"
+      },
+      {
+        "id": "src/services/legacy.ts|VIOLATES|rule:typescript:S1848",
+        "from": "src/services/legacy.ts",
+        "to": "rule:typescript:S1848",
+        "relation": "VIOLATES",
+        "label": "violates (backlog)",
+        "status": "backlog"
+      },
+      {
+        "id": "src/services/legacy.ts|VIOLATES|rule:typescript:S3984",
+        "from": "src/services/legacy.ts",
+        "to": "rule:typescript:S3984",
+        "relation": "VIOLATES",
+        "label": "violates (backlog)",
+        "status": "backlog"
+      },
+      {
+        "id": "src/services/legacy.ts|VIOLATES|rule:typescript:S7773",
+        "from": "src/services/legacy.ts",
+        "to": "rule:typescript:S7773",
+        "relation": "VIOLATES",
+        "label": "violates (backlog)",
+        "status": "backlog"
+      },
+      {
+        "id": "src/services/legacy.ts|VIOLATES|rule:typescript:S6959",
+        "from": "src/services/legacy.ts",
+        "to": "rule:typescript:S6959",
+        "relation": "VIOLATES",
+        "label": "violates (backlog)",
+        "status": "backlog"
+      },
+      {
+        "id": "src/services/legacy.ts|VIOLATES|rule:typescript:S2871",
+        "from": "src/services/legacy.ts",
+        "to": "rule:typescript:S2871",
+        "relation": "VIOLATES",
+        "label": "violates (backlog)",
+        "status": "backlog"
+      },
+      {
+        "id": "src/services/legacy.ts|VIOLATES|rule:typescript:S7727",
+        "from": "src/services/legacy.ts",
+        "to": "rule:typescript:S7727",
+        "relation": "VIOLATES",
+        "label": "violates (backlog)",
+        "status": "backlog"
+      },
+      {
+        "id": "src/services/legacy.ts|VIOLATES|rule:typescript:S1764",
+        "from": "src/services/legacy.ts",
+        "to": "rule:typescript:S1764",
+        "relation": "VIOLATES",
+        "label": "violates (backlog)",
+        "status": "backlog"
+      },
+      {
+        "id": "src/services/legacy.ts|VIOLATES|rule:typescript:S3981",
+        "from": "src/services/legacy.ts",
+        "to": "rule:typescript:S3981",
+        "relation": "VIOLATES",
+        "label": "violates (backlog)",
+        "status": "backlog"
+      },
+      {
+        "id": "src/services/legacy.ts|VIOLATES|rule:typescript:S2688",
+        "from": "src/services/legacy.ts",
+        "to": "rule:typescript:S2688",
+        "relation": "VIOLATES",
+        "label": "violates (backlog)",
+        "status": "backlog"
+      },
+      {
+        "id": "src/auth/session.ts|VIOLATES|rule:typescript:S2245",
+        "from": "src/auth/session.ts",
+        "to": "rule:typescript:S2245",
+        "relation": "VIOLATES",
+        "label": "violates (backlog)",
+        "status": "backlog"
+      },
+      {
+        "id": "src/auth/session.ts|VIOLATES|rule:typescript:S5852",
+        "from": "src/auth/session.ts",
+        "to": "rule:typescript:S5852",
+        "relation": "VIOLATES",
+        "label": "violates (backlog)",
+        "status": "backlog"
+      },
+      {
+        "id": "src/services/orders.ts|VIOLATES|rule:typescript:S3516",
+        "from": "src/services/orders.ts",
+        "to": "rule:typescript:S3516",
+        "relation": "VIOLATES",
+        "label": "violates (backlog)",
+        "status": "backlog"
+      },
+      {
+        "id": "src/services/orders.ts|VIOLATES|rule:typescript:S3923",
+        "from": "src/services/orders.ts",
+        "to": "rule:typescript:S3923",
+        "relation": "VIOLATES",
+        "label": "violates (backlog)",
+        "status": "backlog"
       }
+    ],
+    "counts": {
+      "files": 11,
+      "tests": 8,
+      "rules": 17,
+      "memories": 0,
+      "edges": 50
+    },
+    "memorySummary": {
+      "entityCount": 0,
+      "relationCount": 0,
+      "eventCount": 0
+    },
+    "dataSources": [
+      "Target Repo (19 files)",
+      "SonarQube Cloud Backlog (18 issues)"
+    ],
+    "emptyReasons": [
+      "No Omega memory fix cards recorded in .memory/nightshift.db yet."
     ]
   }
 }

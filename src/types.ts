@@ -48,7 +48,13 @@ export interface IssueRecord {
 
 export interface RunStats {
   startedAt: string;
+  endedAt?: string;
   lastResumedAt?: string;
+  lastSuccessAt?: string;
+  lastError?: string;
+  lastErrorAt?: string;
+  pollsCompleted: number;
+  nextPollAt?: string;
   resumedCount: number;
   tirionRuns: number;
   tirionResumedSessions: number;
