@@ -4,6 +4,8 @@ An **Omega** agent crew that works a **SonarQube** tech-debt backlog overnight v
 
 Built for the Future AGI "Night Shift" hackathon (Omega + Tirion, solo build).
 
+- **Live Mission Control UI:** https://harsh-dayma.github.io/nightshift-gatekeeper/ (or run `npm run ui` locally at `http://localhost:4310`)
+
 ```
              ┌──────────────────────────── nightshift-gatekeeper ───────────────────────────┐
  SonarQube   │  SCOUT ──▶ FIXER ──▶ VERIFIER ──▶ CHRONICLER ──▶ PR (gh) / Morning Report   │

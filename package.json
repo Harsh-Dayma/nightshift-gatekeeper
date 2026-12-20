@@ -16,6 +16,7 @@
     "resume": "tsx src/cli.ts resume",
     "plan": "tsx src/cli.ts run --dry-run",
     "ui": "tsx src/cli.ts ui",
+    "ui:publish": "tsx src/ui/publish.ts",
     "status": "tsx src/cli.ts status",
     "report": "tsx src/cli.ts report",
     "memory:ask": "tsx src/cli.ts memory:ask",

@@ -30,6 +30,23 @@ function sendJson(res: http.ServerResponse, status: number, body: unknown): void
   res.end(payload);
 }
 
+function loadBestRunState(config: NightshiftConfig): {
+  state: StateStore["state"];
+  events: ReturnType<StateStore["readEvents"]>;
+  report: string;
+} {
+  const liveStore = new StateStore(config.runsDir);
+  const dryRunsDir = path.join(config.rootDir, ".work", "dry-run", "runs");
+  if (liveStore.state.queueOrder.length > 0 || !fs.existsSync(path.join(dryRunsDir, "state.json"))) {
+    const report = fs.existsSync(config.reportPath) ? fs.readFileSync(config.reportPath, "utf8") : "";
+    return { state: liveStore.state, events: liveStore.readEvents(160), report };
+  }
+  const dryStore = new StateStore(dryRunsDir);
+  const dryReportPath = path.join(path.dirname(dryRunsDir), "MORNING_REPORT.md");
+  const report = fs.existsSync(dryReportPath) ? fs.readFileSync(dryReportPath, "utf8") : "";
+  return { state: dryStore.state, events: dryStore.readEvents(160), report };
+}
+
 export function startUiServer(config: NightshiftConfig): http.Server {
   const htmlPath = resolvePublicHtml();
   let crewRunning = false;
@@ -45,32 +62,50 @@ export function startUiServer(config: NightshiftConfig): http.Server {
     }
 
     if (req.method === "GET" && url.pathname === "/api/state") {
-      const store = new StateStore(config.runsDir);
-      const events = store.readEvents(120);
-      const report = fs.existsSync(config.reportPath)
-        ? fs.readFileSync(config.reportPath, "utf8")
-        : "";
+      const { state, events, report } = loadBestRunState(config);
       const codeGraph = buildCodeGraph(config.targetRepoDir);
 
       let memoryCount = 0;
-      let embedderEnabled = Boolean(config.geminiApiKey);
+      const embedderEnabled = Boolean(config.geminiApiKey);
+      let recentMemories: Array<{ id: string; tags: string[]; content: string; createdAt: string }> = [];
       try {
-        const mem = await openNightshiftMemory(config);
-        memoryCount = (await mem.listAll()).length;
-        embedderEnabled = mem.embedderEnabled;
-        await mem.close();
+        const dbCandidates = [
+          config.memoryDbPath,
+          path.join(config.rootDir, ".work", "dry-run", "memory.db"),
+        ];
+        for (const dbPath of dbCandidates) {
+          if (!fs.existsSync(dbPath)) continue;
+          const mem = await openNightshiftMemory({ ...config, geminiApiKey: "", memoryDbPath: dbPath });
+          const all = await mem.listAll();
+          await mem.close();
+          if (all.length > 0) {
+            memoryCount = all.length;
+            recentMemories = all
+              .slice(-8)
+              .reverse()
+              .map((r) => ({
+                id: r.id,
+                tags: r.tags || [],
+                content: r.content,
+                createdAt: r.createdAt,
+              }));
+            break;
+          }
+        }
       } catch {
         // Non-fatal in UI poll
       }
 
       sendJson(res, 200, {
+        mode: "local",
         crewRunning,
         projectKey: config.sonarProjectKey,
         sonarMode: config.sonarToken ? "sonarcloud" : "local-static",
         embedderEnabled,
         memoryCount,
+        recentMemories,
         codeFilesCount: codeGraph.files.length,
-        state: store.state,
+        state,
         events,
         report,
       });
@@ -113,27 +148,43 @@ export function startUiServer(config: NightshiftConfig): http.Server {
 
     if (req.method === "GET" && url.pathname === "/api/graph") {
       const codeGraph = buildCodeGraph(config.targetRepoDir);
-      const store = new StateStore(config.runsDir);
-      const nodes: Array<{ id: string; label: string; kind: "file" | "test" | "rule" | "issue"; status?: string }> = [];
+      const { state } = loadBestRunState(config);
+      const nodes: Array<{
+        id: string;
+        label: string;
+        kind: "file" | "test" | "rule" | "issue";
+        status?: string;
+        blastRadius?: number;
+      }> = [];
       const edges: Array<{ from: string; to: string; label: string }> = [];
       const seen = new Set<string>();
 
-      for (const f of codeGraph.files.slice(0, 24)) {
+      for (const f of codeGraph.files.slice(0, 28)) {
         const isTest = /(^|\/)(test|tests)\/|\.(test|spec)\./.test(f);
         if (!seen.has(f)) {
           seen.add(f);
-          nodes.push({ id: f, label: path.posix.basename(f), kind: isTest ? "test" : "file" });
+          nodes.push({
+            id: f,
+            label: path.posix.basename(f),
+            kind: isTest ? "test" : "file",
+            blastRadius: (codeGraph.dependents[f] || []).length,
+          });
         }
         for (const imp of codeGraph.imports[f] || []) {
           if (!seen.has(imp)) {
             seen.add(imp);
-            nodes.push({ id: imp, label: path.posix.basename(imp), kind: "file" });
+            nodes.push({
+              id: imp,
+              label: path.posix.basename(imp),
+              kind: "file",
+              blastRadius: (codeGraph.dependents[imp] || []).length,
+            });
           }
           edges.push({ from: f, to: imp, label: "imports" });
         }
       }
 
-      for (const rec of Object.values(store.state.issues).slice(0, 12)) {
+      for (const rec of Object.values(state.issues).slice(0, 16)) {
         const ruleId = rec.issue.rule;
         if (!seen.has(ruleId)) {
           seen.add(ruleId);

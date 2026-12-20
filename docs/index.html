@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    try {
+      const saved = localStorage.getItem("ng-color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
+  <title>Nightshift Gatekeeper — Studio Control</title>
+  <style>
+    :root {
+      --bg-canvas-l: #f3f5f9;
+      --bg-canvas-d: #080a0f;
+      --bg-panel-l: #ffffff;
+      --bg-panel-d: #0e121a;
+      --bg-elevated-l: #f8fafc;
+      --bg-elevated-d: #141924;
+      --bg-hover-l: #eef2f7;
+      --bg-hover-d: #1b2232;
+
+      --border-l: rgba(15, 23, 42, 0.10);
+      --border-d: rgba(255, 255, 255, 0.08);
+      --border-strong-l: rgba(15, 23, 42, 0.18);
+      --border-strong-d: rgba(255, 255, 255, 0.16);
+      --rim-l: rgba(255, 255, 255, 0.95);
+      --rim-d: rgba(255, 255, 255, 0.07);
+
+      --text-l: #0f172a;
+      --text-d: #edf2f7;
+      --muted-l: #526075;
+      --muted-d: #8b98ad;
+
+      --accent-l: #3b5bdb;
+      --accent-d: #748ffc;
+      --accent-soft-l: rgba(59, 91, 219, 0.10);
+      --accent-soft-d: rgba(116, 143, 252, 0.14);
+
+      --ok-l: #15803d;
+      --ok-d: #34d399;
+      --ok-soft-l: rgba(21, 128, 61, 0.10);
+      --ok-soft-d: rgba(52, 211, 153, 0.12);
+
+      --warn-l: #b45309;
+      --warn-d: #fbbf24;
+      --warn-soft-l: rgba(180, 83, 9, 0.10);
+      --warn-soft-d: rgba(251, 191, 36, 0.12);
+
+      --err-l: #b91c1c;
+      --err-d: #f87171;
+      --err-soft-l: rgba(185, 28, 28, 0.10);
+      --err-soft-d: rgba(248, 113, 113, 0.13);
+
+      --dot-l: rgba(15, 23, 42, 0.09);
+      --dot-d: rgba(255, 255, 255, 0.07);
+
+      /* Default light values + media dark fallback */
+      --bg-canvas: var(--bg-canvas-l);
+      --bg-panel: var(--bg-panel-l);
+      --bg-elevated: var(--bg-elevated-l);
+      --bg-hover: var(--bg-hover-l);
+      --border: var(--border-l);
+      --border-strong: var(--border-strong-l);
+      --rim: var(--rim-l);
+      --text: var(--text-l);
+      --muted: var(--muted-l);
+      --accent: var(--accent-l);
+      --accent-soft: var(--accent-soft-l);
+      --ok: var(--ok-l);
+      --ok-soft: var(--ok-soft-l);
+      --warn: var(--warn-l);
+      --warn-soft: var(--warn-soft-l);
+      --err: var(--err-l);
+      --err-soft: var(--err-soft-l);
+      --dot: var(--dot-l);
+
+      @media (prefers-color-scheme: dark) {
+        --bg-canvas: var(--bg-canvas-d);
+        --bg-panel: var(--bg-panel-d);
+        --bg-elevated: var(--bg-elevated-d);
+        --bg-hover: var(--bg-hover-d);
+        --border: var(--border-d);
+        --border-strong: var(--border-strong-d);
+        --rim: var(--rim-d);
+        --text: var(--text-d);
+        --muted: var(--muted-d);
+        --accent: var(--accent-d);
+        --accent-soft: var(--accent-soft-d);
+        --ok: var(--ok-d);
+        --ok-soft: var(--ok-soft-d);
+        --warn: var(--warn-d);
+        --warn-soft: var(--warn-soft-d);
+        --err: var(--err-d);
+        --err-soft: var(--err-soft-d);
+        --dot: var(--dot-d);
+      }
+
+      @supports (color: light-dark(white, black)) {
+        --bg-canvas: light-dark(var(--bg-canvas-l), var(--bg-canvas-d));
+        --bg-panel: light-dark(var(--bg-panel-l), var(--bg-panel-d));
+        --bg-elevated: light-dark(var(--bg-elevated-l), var(--bg-elevated-d));
+        --bg-hover: light-dark(var(--bg-hover-l), var(--bg-hover-d));
+        --border: light-dark(var(--border-l), var(--border-d));
+        --border-strong: light-dark(var(--border-strong-l), var(--border-strong-d));
+        --rim: light-dark(var(--rim-l), var(--rim-d));
+        --text: light-dark(var(--text-l), var(--text-d));
+        --muted: light-dark(var(--muted-l), var(--muted-d));
+        --accent: light-dark(var(--accent-l), var(--accent-d));
+        --accent-soft: light-dark(var(--accent-soft-l), var(--accent-soft-d));
+        --ok: light-dark(var(--ok-l), var(--ok-d));
+        --ok-soft: light-dark(var(--ok-soft-l), var(--ok-soft-d));
+        --warn: light-dark(var(--warn-l), var(--warn-d));
+        --warn-soft: light-dark(var(--warn-soft-l), var(--warn-soft-d));
+        --err: light-dark(var(--err-l), var(--err-d));
+        --err-soft: light-dark(var(--err-soft-l), var(--err-soft-d));
+        --dot: light-dark(var(--dot-l), var(--dot-d));
+      }
+
+      color-scheme: light dark;
+      &:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; }
+      &:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; }
+
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --mono: "JetBrains Mono", "Cascadia Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --ease: cubic-bezier(0.2, 0, 0, 1);
+
+      scrollbar-color: var(--border-strong) transparent;
+      accent-color: var(--accent);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg-canvas);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 13px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
+
+    .mono {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 3-Pane Studio Workbench Layout */
+    .studio-shell {
+      display: grid;
+      min-block-size: 100dvh;
+      grid-template-columns: 268px minmax(0, 1fr) 360px;
+      grid-template-rows: 50px minmax(0, 1fr) 188px;
+      grid-template-areas:
+        "topbar   topbar   topbar"
+        "left     center   right"
+        "left     console  right";
+      background:
+        radial-gradient(60% 35% at 50% 0%, var(--accent-soft), transparent 70%),
+        var(--bg-canvas);
+    }
+
+    @media (max-width: 1180px) {
+      .studio-shell {
+        grid-template-columns: 240px minmax(0, 1fr);
+        grid-template-rows: 50px auto auto auto;
+        grid-template-areas:
+          "topbar  topbar"
+          "left    center"
+          "left    right"
+          "console console";
+      }
+    }
+
+    @media (max-width: 820px) {
+      .studio-shell {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto;
+        grid-template-areas:
+          "topbar"
+          "center"
+          "right"
+          "left"
+          "console";
+      }
+    }
+
+    /* Top Studio Bar */
+    .topbar {
+      grid-area: topbar;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-inline: 14px;
+      background: var(--bg-panel);
+      border-block-end: 1px solid var(--border);
+      box-shadow: inset 0 1px 0 var(--rim);
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-inline-size: 0;
+    }
+
+    .brand-mark {
+      inline-size: 26px;
+      block-size: 26px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 11.5px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      box-shadow: inset 0 1px 0 var(--rim), 0 0 18px var(--accent-soft);
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-weight: 600;
+      font-size: 13.5px;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+    }
+
+    .brand-sep { color: var(--border-strong); }
+
+    .brand-sub {
+      color: var(--muted);
+      font-size: 11.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons & Pills */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text);
+      box-shadow: inset 0 1px 0 var(--rim);
+      cursor: pointer;
+      transition: background 140ms var(--ease), border-color 140ms var(--ease), transform 100ms var(--ease);
+    }
+
+    .btn:hover { background: var(--bg-hover); }
+    .btn:active { transform: translateY(0.5px); }
+    .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 2px 12px var(--accent-soft);
+    }
+    .btn-primary:hover { filter: brightness(1.08); background: var(--accent); }
+
+    .kbd {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-panel);
+      color: var(--muted);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .pill.ok { color: var(--ok); background: var(--ok-soft); border-color: color-mix(in srgb, var(--ok) 30%, transparent); box-shadow: 0 0 14px var(--ok-soft); }
+    .pill.err { color: var(--err); background: var(--err-soft); border-color: color-mix(in srgb, var(--err) 30%, transparent); box-shadow: 0 0 14px var(--err-soft); }
+    .pill.warn { color: var(--warn); background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 30%, transparent); }
+    .pill.info { color: var(--accent); background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 32%, transparent); }
+
+    .dot-pulse {
+      inline-size: 6px;
+      block-size: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .is-live .dot-pulse {
+      animation: pulse 1.8s infinite ease-in-out;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.35); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .is-live .dot-pulse { animation: none; }
+      * { transition: none !important; }
+    }
+
+    /* Dock Panels */
+    .dock {
+      background: var(--bg-panel);
+      display: flex;
+      flex-direction: column;
+      min-block-size: 0;
+      min-inline-size: 0;
+    }
+    .left-dock {
+      grid-area: left;
+      border-inline-end: 1px solid var(--border);
+      overflow-y: auto;
+      scrollbar-gutter: stable;
+      overscroll-behavior: contain;
+    }
+    .right-dock {
+      grid-area: right;
+      border-inline-start: 1px solid var(--border);
+      overflow-y: auto;
+      scrollbar-gutter: stable;
+      overscroll-behavior: contain;
+    }
+
+    .dock-section {
+      padding: 12px 14px;
+      border-block-end: 1px solid var(--border);
+    }
+
+    .dock-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-block-end: 10px;
+    }
+
+    /* Vertical Agent Pipeline (Trigger.dev + Temporal style) */
+    .agent-rail {
+      display: grid;
+      gap: 6px;
+      position: relative;
+    }
+    .agent-node {
+      display: grid;
+      grid-template-columns: 20px 1fr auto;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      box-shadow: inset 0 1px 0 var(--rim);
+      transition: border-color 150ms var(--ease), box-shadow 150ms var(--ease);
+    }
+    .agent-node.active {
+      border-color: var(--accent);
+      box-shadow: inset 0 1px 0 var(--rim), 0 0 0 1px var(--accent-soft), 0 4px 16px var(--accent-soft);
+    }
+    .agent-idx {
+      inline-size: 20px;
+      block-size: 20px;
+      border-radius: 5px;
+      display: grid;
+      place-items: center;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      color: var(--muted);
+    }
+    .agent-node.active .agent-idx {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+    .agent-meta strong { display: block; font-size: 12.5px; font-weight: 600; }
+    .agent-meta span { display: block; font-size: 11px; color: var(--muted); }
+
+    /* Workspace Tree (Figma/Blender layer style) */
+    .file-tree {
+      display: grid;
+      gap: 2px;
+    }
+    .tree-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      text-align: left;
+      padding: 5px 8px;
+      border-radius: 5px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .tree-item:hover { background: var(--bg-hover); }
+    .tree-item.selected {
+      background: var(--accent-soft);
+      border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+      color: var(--accent);
+    }
+    .tree-path {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Center Studio Stage */
+    .center-stage {
+      grid-area: center;
+      display: flex;
+      flex-direction: column;
+      min-inline-size: 0;
+      min-block-size: 0;
+      overflow: hidden;
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      padding: 12px 16px;
+      border-block-end: 1px solid var(--border);
+      background: color-mix(in srgb, var(--bg-panel) 65%, transparent);
+    }
+    @media (max-width: 960px) {
+      .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .kpi-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      box-shadow: inset 0 1px 0 var(--rim);
+    }
+    .kpi-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .kpi-val {
+      margin-block-start: 4px;
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .kpi-sub {
+      margin-block-start: 2px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Stage Header & Tabs */
+    .stage-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 16px;
+      border-block-end: 1px solid var(--border);
+      background: var(--bg-panel);
+      flex-wrap: wrap;
+    }
+    .tab-group {
+      display: inline-flex;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 7px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 5px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .tab-btn[aria-selected="true"] {
+      background: var(--bg-panel);
+      color: var(--text);
+      box-shadow: inset 0 1px 0 var(--rim), 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .chip {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .chip[aria-pressed="true"] {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: color-mix(in srgb, var(--accent) 32%, transparent);
+    }
+
+    .stage-body {
+      flex: 1 1 auto;
+      min-block-size: 0;
+      overflow: auto;
+      scrollbar-gutter: stable;
+      position: relative;
+      background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    .stage-pane { display: none; block-size: 100%; }
+    .stage-pane.active { display: block; }
+
+    /* Responsive Sticky Table (per modern-web-guidance) */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      block-size: 100%;
+      container-type: inline-size;
+      background: var(--bg-panel);
+    }
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 12.5px;
+    }
+    thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background: var(--bg-elevated);
+    }
+    th {
+      text-align: left;
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      padding: 8px 12px;
+      border-block-end: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    tbody tr {
+      cursor: pointer;
+      transition: background 110ms var(--ease);
+    }
+    tbody tr:hover { background: var(--bg-hover); }
+    tbody tr.selected {
+      background: var(--accent-soft);
+    }
+    tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      background: var(--bg-panel);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text);
+      text-transform: none;
+      letter-spacing: 0;
+      border-block-end: 1px solid var(--border);
+      padding: 9px 12px;
+      z-index: 1;
+    }
+    tbody tr:hover th { background: var(--bg-hover); }
+    tbody tr.selected th { background: color-mix(in srgb, var(--bg-panel) 85%, var(--accent)); }
+    td {
+      padding: 9px 12px;
+      border-block-end: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    .cell-clip {
+      max-inline-size: 260px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    @container (width < 580px) {
+      table, thead, tbody, tr, th, td { display: block; }
+      thead { display: none; }
+      tbody tr {
+        margin: 10px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      tbody th {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 2;
+        background: var(--bg-elevated);
+      }
+      td::before {
+        content: attr(data-label) ": ";
+        font-weight: 600;
+        color: var(--muted);
+        font-size: 11px;
+        margin-inline-end: 6px;
+      }
+    }
+
+    /* Blender / Figma Interactive Node Graph Canvas */
+    .graph-stage {
+      position: relative;
+      inline-size: 100%;
+      block-size: 100%;
+      min-block-size: 380px;
+      overflow: hidden;
+      user-select: none;
+    }
+    .graph-hud {
+      position: absolute;
+      inset-block-start: 12px;
+      inset-inline-start: 12px;
+      display: flex;
+      gap: 6px;
+      z-index: 5;
+      background: color-mix(in srgb, var(--bg-panel) 88%, transparent);
+      backdrop-filter: blur(8px);
+      padding: 5px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      box-shadow: inset 0 1px 0 var(--rim);
+      font-size: 11px;
+      color: var(--muted);
+      align-items: center;
+    }
+    .graph-svg {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+    }
+
+    /* Right Inspector */
+    .timeline {
+      display: grid;
+      gap: 6px;
+    }
+    .t-step {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      font-size: 12px;
+    }
+    .t-step.done { border-color: color-mix(in srgb, var(--ok) 35%, transparent); }
+    .t-step.current {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent-soft);
+    }
+    .t-step.err { border-color: color-mix(in srgb, var(--err) 40%, transparent); }
+
+    .gate-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .gate-box {
+      padding: 7px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      font-size: 11.5px;
+    }
+    .gate-box strong { display: block; font-size: 11px; color: var(--muted); }
+
+    .search-row {
+      display: flex;
+      gap: 6px;
+      margin-block-end: 8px;
+    }
+    .input {
+      flex: 1;
+      min-inline-size: 0;
+      padding: 6px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-canvas);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    .mem-card {
+      padding: 8px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      margin-block-end: 6px;
+      font-size: 11.5px;
+    }
+
+    /* Bottom Console Drawer */
+    .console-drawer {
+      grid-area: console;
+      background: var(--bg-panel);
+      border-block-start: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-block-size: 0;
+    }
+    .console-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 14px;
+      border-block-end: 1px solid var(--border);
+      background: var(--bg-elevated);
+    }
+    .console-body {
+      flex: 1;
+      overflow-y: auto;
+      scrollbar-gutter: stable;
+      overscroll-behavior: contain;
+      padding: 6px 14px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+    }
+    .log-row {
+      display: grid;
+      grid-template-columns: 74px 92px 175px 1fr;
+      gap: 10px;
+      padding: 3px 0;
+      border-block-end: 1px dashed var(--border);
+      align-items: baseline;
+    }
+    .log-row:last-child { border-block-end: none; }
+
+    /* Report View */
+    .report-sheet {
+      max-inline-size: 820px;
+      margin: 20px auto;
+      padding: 20px 24px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      box-shadow: inset 0 1px 0 var(--rim), 0 8px 30px rgba(0, 0, 0, 0.08);
+    }
+    .report-pre {
+      margin: 0;
+      white-space: pre-wrap;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    /* Command Palette <dialog> (per modern-web-guidance light-dismiss-a-dialog) */
+    dialog {
+      inline-size: min(560px, 92vw);
+      padding: 0;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-panel);
+      color: var(--text);
+      box-shadow: inset 0 1px 0 var(--rim), 0 24px 64px rgba(0, 0, 0, 0.45);
+    }
+    dialog::backdrop {
+      background: rgba(6, 8, 14, 0.62);
+      backdrop-filter: blur(6px);
+    }
+    .cmd-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-block-end: 1px solid var(--border);
+    }
+    .cmd-list {
+      max-block-size: 320px;
+      overflow-y: auto;
+      padding: 6px;
+    }
+    .cmd-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .cmd-item:hover, .cmd-item:focus-visible {
+      background: var(--accent-soft);
+      color: var(--accent);
+      outline: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="studio-shell">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">NG</div>
+        <span class="brand-title">Nightshift Gatekeeper</span>
+        <span class="brand-sep">/</span>
+        <span class="brand-sub mono" id="projectMeta">Harsh-Dayma/nightshift-target</span>
+      </div>
+
+      <div class="toolbar">
+        <span class="pill" id="sourceModePill">CONNECTING</span>
+        <span class="pill" id="runStatusPill"><span class="dot-pulse"></span><span id="runStatusText">IDLE</span></span>
+        <span class="pill" id="gatePill">GATE: UNKNOWN</span>
+        <span class="pill mono" id="shiftTimerPill" title="Shift timer">00:00:00</span>
+
+        <button class="btn" id="cmdOpenBtn" type="button" title="Command Palette (Ctrl+K)">
+          <span>Jump</span><span class="kbd">Ctrl+K</span>
+        </button>
+
+        <button class="btn" id="themeBtn" type="button" title="Toggle color scheme">Theme: Auto</button>
+        <button class="btn" id="dryRunBtn" type="button">Dry Run</button>
+        <button class="btn" id="resumeBtn" type="button">Resume</button>
+        <button class="btn btn-primary" id="runBtn" type="button">Start Shift</button>
+      </div>
+    </header>
+
+    <!-- LEFT DOCK: AGENT PIPELINE + WORKSPACE TREE -->
+    <aside class="dock left-dock" aria-label="Crew and Workspace Explorer">
+      <div class="dock-section">
+        <div class="dock-title">
+          <span>Omega Crew Pipeline</span>
+          <span class="mono" id="activeAgentTag">standby</span>
+        </div>
+        <div class="agent-rail" id="agentRail">
+          <div class="agent-node" data-agent="scout">
+            <div class="agent-idx">1</div>
+            <div class="agent-meta"><strong>Scout</strong><span>SonarQube + Blast Radius</span></div>
+            <span class="pill mono" id="cntScout">0</span>
+          </div>
+          <div class="agent-node" data-agent="fixer">
+            <div class="agent-idx">2</div>
+            <div class="agent-meta"><strong>Fixer</strong><span>Tirion Headless + Memory</span></div>
+            <span class="pill mono" id="cntFixer">0</span>
+          </div>
+          <div class="agent-node" data-agent="verifier">
+            <div class="agent-idx">3</div>
+            <div class="agent-meta"><strong>Verifier</strong><span>4-Gate Enforcement</span></div>
+            <span class="pill mono" id="cntVerifier">0</span>
+          </div>
+          <div class="agent-node" data-agent="chronicler">
+            <div class="agent-idx">4</div>
+            <div class="agent-meta"><strong>Chronicler</strong><span>PR + Morning Report</span></div>
+            <span class="pill mono" id="cntChronicler">0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="dock-section" style="border-block-end:none; flex:1;">
+        <div class="dock-title">
+          <span>Target Files</span>
+          <span class="mono" id="fileCountTag">0 files</span>
+        </div>
+        <div class="file-tree" id="fileTree"></div>
+      </div>
+    </aside>
+
+    <!-- CENTER STAGE: KPIS + QUEUE TABLE + INTERACTIVE NODE GRAPH + REPORT -->
+    <main class="center-stage">
+      <section class="kpi-strip" aria-label="Shift Metrics">
+        <div class="kpi-card">
+          <div class="kpi-label">Issues Resolved</div>
+          <div class="kpi-val mono" id="kpiFixed">0 / 0</div>
+          <div class="kpi-sub mono" id="kpiSubCounts">0 skipped · 0 needs human</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Quality Gate</div>
+          <div class="kpi-val mono" id="kpiGate">UNKNOWN</div>
+          <div class="kpi-sub mono" id="kpiGateSub">base: UNKNOWN · branches OK: 0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Tirion &amp; Tokens</div>
+          <div class="kpi-val mono" id="kpiTirion">0 runs</div>
+          <div class="kpi-sub mono" id="kpiTokens">0 tokens · 0 drops</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Crash &amp; Memory</div>
+          <div class="kpi-val mono" id="kpiResumes">0 resumes</div>
+          <div class="kpi-sub mono" id="kpiMemorySub">0 cards · 0 recalled</div>
+        </div>
+      </section>
+
+      <div class="stage-bar">
+        <div class="tab-group" role="tablist" aria-label="Studio Views">
+          <button class="tab-btn" role="tab" aria-selected="true" data-tab="queue" type="button">Queue &amp; State Machine</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-tab="graph" type="button">Node &amp; Memory Graph</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-tab="report" type="button">Morning Report</button>
+        </div>
+        <div class="filter-group" id="queueFilters">
+          <button class="chip" aria-pressed="true" data-filter="all" type="button">All</button>
+          <button class="chip" aria-pressed="false" data-filter="fixable" type="button">Fixable</button>
+          <button class="chip" aria-pressed="false" data-filter="done" type="button">Done</button>
+          <button class="chip" aria-pressed="false" data-filter="skipped" type="button">Skipped</button>
+          <button class="chip" aria-pressed="false" data-filter="needs_human" type="button">Needs Human</button>
+        </div>
+      </div>
+
+      <div class="stage-body">
+        <!-- TAB 1: QUEUE TABLE -->
+        <div class="stage-pane active" data-pane="queue">
+          <div tabindex="0" role="region" aria-labelledby="queue-caption" class="table-wrapper">
+            <table>
+              <caption id="queue-caption" style="position:absolute;inline-size:1px;block-size:1px;overflow:hidden;">SonarQube Issue Queue and State Machine</caption>
+              <thead>
+                <tr>
+                  <th>Key</th>
+                  <th>Rule &amp; Type</th>
+                  <th>Location</th>
+                  <th>Blast</th>
+                  <th>State</th>
+                  <th>Retries</th>
+                  <th>Evidence / PR</th>
+                </tr>
+              </thead>
+              <tbody id="queueBody">
+                <tr><td colspan="7" style="color:var(--muted)">Loading Nightshift state...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 2: INTERACTIVE NODE GRAPH -->
+        <div class="stage-pane" data-pane="graph">
+          <div class="graph-stage">
+            <div class="graph-hud">
+              <span>Drag nodes to arrange · Click node to inspect</span>
+              <button class="btn" id="resetGraphBtn" type="button" style="padding:2px 8px;font-size:11px;">Reset Layout</button>
+            </div>
+            <svg class="graph-svg" id="graphSvg" viewBox="0 0 860 440"></svg>
+          </div>
+        </div>
+
+        <!-- TAB 3: MORNING REPORT -->
+        <div class="stage-pane" data-pane="report" style="padding:16px;">
+          <div class="report-sheet">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-block-end:12px;">
+              <strong class="mono" style="font-size:12px;">MORNING_REPORT.md</strong>
+              <button class="btn" id="copyReportBtn" type="button">Copy Markdown</button>
+            </div>
+            <pre class="report-pre" id="reportPre">No morning report generated yet.</pre>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- RIGHT INSPECTOR: EXECUTION TIMELINE + 4-GATE + OMEGA MEMORY -->
+    <aside class="dock right-dock" aria-label="Inspector">
+      <div class="dock-section">
+        <div class="dock-title">
+          <span>Issue Inspector</span>
+          <span class="mono" id="inspKey">none</span>
+        </div>
+        <div id="inspSummary" style="font-size:12px;color:var(--muted);margin-block-end:10px;">
+          Select an issue row or graph node to inspect its 8-step state timeline and 4-gate status.
+        </div>
+        <div class="gate-grid" id="gateGrid">
+          <div class="gate-box"><strong>1. npm test</strong><span class="mono" id="gTest">—</span></div>
+          <div class="gate-box"><strong>2. Sonar Scan</strong><span class="mono" id="gScan">—</span></div>
+          <div class="gate-box"><strong>3. Quality Gate</strong><span class="mono" id="gGate">—</span></div>
+          <div class="gate-box"><strong>4. Issue Gone</strong><span class="mono" id="gGone">—</span></div>
+        </div>
+      </div>
+
+      <div class="dock-section">
+        <div class="dock-title">
+          <span>Execution Timeline</span>
+          <span class="mono" id="inspBranch">no branch</span>
+        </div>
+        <div class="timeline" id="timelineBox"></div>
+      </div>
+
+      <div class="dock-section" style="border-block-end:none;">
+        <div class="dock-title">
+          <span>Omega Vector + Graph Memory</span>
+          <span class="mono" id="embedderTag">SQLite</span>
+        </div>
+        <div class="search-row">
+          <input class="input" id="memInput" placeholder="Search rule, file, or fix..." />
+          <button class="btn" id="memAskBtn" type="button">Ask</button>
+        </div>
+        <div id="memList"></div>
+      </div>
+    </aside>
+
+    <!-- BOTTOM CONSOLE DRAWER -->
+    <section class="console-drawer" aria-label="Execution Event Stream">
+      <div class="console-head">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <strong class="mono" style="font-size:11px;text-transform:uppercase;letter-spacing:0.05em;">runs/nightshift.jsonl</strong>
+          <span class="pill mono" id="eventCountPill">0 events</span>
+        </div>
+        <div class="filter-group" id="logFilters">
+          <button class="chip" aria-pressed="true" data-agent="all" type="button">all</button>
+          <button class="chip" aria-pressed="false" data-agent="scout" type="button">scout</button>
+          <button class="chip" aria-pressed="false" data-agent="fixer" type="button">fixer</button>
+          <button class="chip" aria-pressed="false" data-agent="verifier" type="button">verifier</button>
+          <button class="chip" aria-pressed="false" data-agent="chronicler" type="button">chronicler</button>
+          <button class="chip" aria-pressed="false" data-agent="system" type="button">system</button>
+        </div>
+      </div>
+      <div class="console-body" id="consoleBody"></div>
+    </section>
+  </div>
+
+  <!-- COMMAND PALETTE DIALOG (per modern-web-guidance light-dismiss-a-dialog) -->
+  <dialog id="cmdDialog" closedby="any" aria-labelledby="cmdTitle">
+    <div class="cmd-head">
+      <span id="cmdTitle" class="mono" style="font-size:11px;color:var(--muted);">CMD</span>
+      <input class="input" id="cmdSearch" placeholder="Jump to issue, file, or tab..." autofocus />
+      <button class="btn" id="cmdCloseBtn" type="button">Close</button>
+    </div>
+    <div class="cmd-list" id="cmdList"></div>
+  </dialog>
+
+  <script>
+    const STEPS = [
+      "discovered",
+      "triaged",
+      "branch_created",
+      "fix_attempted",
+      "tests_passed",
+      "scan_passed",
+      "pr_opened",
+      "done",
+    ];
+
+    const state = {
+      data: null,
+      graph: { nodes: [], edges: [] },
+      graphPos: {},
+      selectedIssueKey: null,
+      selectedFile: null,
+      queueFilter: "all",
+      logFilter: "all",
+      isRemoteMirror: false,
+    };
+
+    // Theme Toggle (Light / Dark / System with localStorage & storage sync)
+    const metaTheme = document.querySelector('meta[name="color-scheme"]');
+    const themeBtn = document.getElementById("themeBtn");
+
+    function updateThemeLabel() {
+      let stored = null;
+      try { stored = localStorage.getItem("ng-color-scheme"); } catch {}
+      themeBtn.textContent = stored === "dark" ? "Theme: Dark" : stored === "light" ? "Theme: Light" : "Theme: Auto";
+    }
+
+    themeBtn.addEventListener("click", () => {
+      const sysDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      let stored = null;
+      try { stored = localStorage.getItem("ng-color-scheme"); } catch {}
+      const renderedDark = stored ? stored === "dark" : sysDark;
+      const target = renderedDark ? "light" : "dark";
+      try {
+        if ((target === "dark") === sysDark && stored) {
+          localStorage.removeItem("ng-color-scheme");
+          metaTheme.content = "light dark";
+        } else {
+          localStorage.setItem("ng-color-scheme", target);
+          metaTheme.content = target;
+        }
+      } catch {
+        metaTheme.content = target;
+      }
+      updateThemeLabel();
+    });
+    window.addEventListener("storage", (e) => {
+      if (e.key === "ng-color-scheme") {
+        metaTheme.content = e.newValue || "light dark";
+        updateThemeLabel();
+      }
+    });
+    updateThemeLabel();
+
+    // Command Palette <dialog> with closedby fallback
+    const cmdDialog = document.getElementById("cmdDialog");
+    if (!("closedBy" in HTMLDialogElement.prototype)) {
+      cmdDialog.addEventListener("click", (event) => {
+        if (event.target !== cmdDialog) return;
+        const rect = cmdDialog.getBoundingClientRect();
+        const inside =
+          rect.top <= event.clientY && event.clientY <= rect.top + rect.height &&
+          rect.left <= event.clientX && event.clientX <= rect.left + rect.width;
+        if (!inside) cmdDialog.close();
+      });
+    }
+    document.getElementById("cmdOpenBtn").addEventListener("click", () => openCommandPalette());
+    document.getElementById("cmdCloseBtn").addEventListener("click", () => cmdDialog.close());
+    window.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openCommandPalette();
+      }
+    });
+
+    function openCommandPalette() {
+      renderCommandItems("");
+      cmdDialog.showModal();
+      document.getElementById("cmdSearch").value = "";
+      document.getElementById("cmdSearch").focus();
+    }
+
+    document.getElementById("cmdSearch").addEventListener("input", (e) => {
+      renderCommandItems(e.target.value.trim().toLowerCase());
+    });
+
+    function renderCommandItems(q) {
+      const box = document.getElementById("cmdList");
+      const items = [
+        { label: "View: Queue & State Machine", hint: "Tab", action: () => switchTab("queue") },
+        { label: "View: Node & Memory Graph", hint: "Tab", action: () => switchTab("graph") },
+        { label: "View: Morning Report", hint: "Tab", action: () => switchTab("report") },
+      ];
+      if (state.data?.state?.issues) {
+        for (const rec of Object.values(state.data.state.issues)) {
+          items.push({
+            label: `${rec.issue.key} · ${rec.issue.rule} (${rec.issue.file}:${rec.issue.line})`,
+            hint: rec.step,
+            action: () => {
+              state.selectedIssueKey = rec.issue.key;
+              switchTab("queue");
+              renderAll();
+            },
+          });
+        }
+      }
+      const filtered = items.filter((it) => !q || it.label.toLowerCase().includes(q));
+      box.innerHTML = "";
+      for (const it of filtered.slice(0, 14)) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cmd-item";
+        btn.innerHTML = `<span>${escapeHtml(it.label)}</span><span class="pill mono">${escapeHtml(it.hint)}</span>`;
+        btn.addEventListener("click", () => {
+          cmdDialog.close();
+          it.action();
+        });
+        box.appendChild(btn);
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function stepClass(step) {
+      if (step === "done") return "ok";
+      if (step === "needs_human" || step === "fix_failed") return "err";
+      if (step === "skipped") return "warn";
+      return "info";
+    }
+
+    // Tabs
+    function switchTab(name) {
+      document.querySelectorAll(".tab-btn").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
+      document.querySelectorAll(".stage-pane").forEach((p) => p.classList.toggle("active", p.dataset.pane === name));
+      if (name === "graph") renderGraph();
+    }
+    document.querySelectorAll(".tab-btn").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+    // Queue filters
+    document.querySelectorAll("#queueFilters .chip").forEach((c) => {
+      c.addEventListener("click", () => {
+        state.queueFilter = c.dataset.filter;
+        document.querySelectorAll("#queueFilters .chip").forEach((x) => x.setAttribute("aria-pressed", String(x === c)));
+        renderQueue();
+      });
+    });
+
+    // Log filters
+    document.querySelectorAll("#logFilters .chip").forEach((c) => {
+      c.addEventListener("click", () => {
+        state.logFilter = c.dataset.agent;
+        document.querySelectorAll("#logFilters .chip").forEach((x) => x.setAttribute("aria-pressed", String(x === c)));
+        renderLogs();
+      });
+    });
+
+    // Data fetching (Local Server OR Live GitHub Mirror + SonarCloud Public API)
+    async function loadData() {
+      try {
+        const res = await fetch("/api/state", { cache: "no-store" });
+        if (res.ok && res.headers.get("content-type")?.includes("application/json")) {
+          state.isRemoteMirror = false;
+          state.data = await res.json();
+          const gRes = await fetch("/api/graph", { cache: "no-store" });
+          if (gRes.ok) state.graph = await gRes.json();
+          renderAll();
+          return;
+        }
+      } catch {}
+
+      // Fallback / Live GitHub Pages Mode
+      state.isRemoteMirror = true;
+      try {
+        const snapRes = await fetch("./data/snapshot.json", { cache: "no-store" });
+        if (snapRes.ok) {
+          const snap = await snapRes.json();
+          state.data = snap.statePayload;
+          state.graph = snap.graphPayload || { nodes: [], edges: [] };
+        }
+        // Attempt live refresh from GitHub raw main + SonarCloud public API
+        const rawBase = "https://raw.githubusercontent.com/Harsh-Dayma/nightshift-gatekeeper/main";
+        const [stRes, logRes, repRes] = await Promise.allSettled([
+          fetch(`${rawBase}/runs/state.json`),
+          fetch(`${rawBase}/runs/nightshift.jsonl`),
+          fetch(`${rawBase}/MORNING_REPORT.md`),
+        ]);
+        if (state.data && stRes.status === "fulfilled" && stRes.value.ok) {
+          const liveState = await stRes.value.json();
+          if (liveState?.queueOrder?.length) state.data.state = liveState;
+        }
+        if (state.data && logRes.status === "fulfilled" && logRes.value.ok) {
+          const txt = await logRes.value.text();
+          const parsed = txt.split(/\r?\n/).filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
+          if (parsed.length) state.data.events = parsed.slice(-160);
+        }
+        if (state.data && repRes.status === "fulfilled" && repRes.value.ok) {
+          state.data.report = await repRes.value.text();
+        }
+      } catch (err) {
+        console.error(err);
+      }
+      renderAll();
+    }
+
+    function renderAll() {
+      if (!state.data) return;
+      const d = state.data;
+      const st = d.state;
+      const allIssues = (st.queueOrder || []).map((k) => st.issues[k]).filter(Boolean);
+      if (!state.selectedIssueKey && allIssues.length > 0) {
+        state.selectedIssueKey = allIssues[0].issue.key;
+      }
+
+      // Header pills
+      const srcPill = document.getElementById("sourceModePill");
+      srcPill.textContent = state.isRemoteMirror ? "GITHUB LIVE MIRROR" : `LOCAL · ${String(d.sonarMode || "sonar").toUpperCase()}`;
+      srcPill.className = "pill " + (state.isRemoteMirror ? "info" : "ok");
+
+      const statusPill = document.getElementById("runStatusPill");
+      const statusStr = (d.crewRunning ? "RUNNING" : st.status || "IDLE").toUpperCase();
+      document.getElementById("runStatusText").textContent = statusStr;
+      statusPill.className = "pill " + (d.crewRunning ? "info is-live" : st.status === "completed" ? "ok" : "warn");
+
+      const gate = st.stats.gateAfter !== "UNKNOWN" ? st.stats.gateAfter : st.stats.gateBefore;
+      const gatePill = document.getElementById("gatePill");
+      gatePill.textContent = `GATE: ${gate}`;
+      gatePill.className = "pill " + (gate === "OK" ? "ok" : gate === "ERROR" ? "err" : "warn");
+
+      // Disable local-only run buttons on static GitHub Pages
+      ["dryRunBtn", "resumeBtn", "runBtn"].forEach((id) => {
+        const btn = document.getElementById(id);
+        btn.style.display = state.isRemoteMirror ? "none" : "inline-flex";
+      });
+
+      // Shift timer
+      const started = st.stats.startedAt ? new Date(st.stats.startedAt).getTime() : Date.now();
+      const diffSec = Math.max(0, Math.floor((Date.now() - started) / 1000));
+      const hh = String(Math.floor(diffSec / 3600)).padStart(2, "0");
+      const mm = String(Math.floor((diffSec % 3600) / 60)).padStart(2, "0");
+      const ss = String(diffSec % 60).padStart(2, "0");
+      document.getElementById("shiftTimerPill").textContent = st.status === "running" ? `${hh}:${mm}:${ss}` : `${st.mode?.toUpperCase() || "READY"}`;
+
+      // KPIs
+      const fixed = allIssues.filter((r) => r.step === "done").length;
+      const skipped = allIssues.filter((r) => r.step === "skipped").length;
+      const human = allIssues.filter((r) => r.step === "needs_human").length;
+
+      document.getElementById("kpiFixed").textContent = `${fixed} / ${allIssues.length}`;
+      document.getElementById("kpiSubCounts").textContent = `${skipped} skipped · ${human} needs human`;
+      document.getElementById("kpiGate").textContent = gate;
+      document.getElementById("kpiGateSub").textContent = `base: ${st.stats.gateBefore} · branches OK: ${st.stats.branchesGateOk || 0}`;
+      document.getElementById("kpiTirion").textContent = `${st.stats.tirionRuns || 0} runs`;
+      document.getElementById("kpiTokens").textContent = `${(st.stats.totalTokens || 0).toLocaleString()} tok · ${st.stats.providerDrops || 0} drops`;
+      document.getElementById("kpiResumes").textContent = `${st.stats.resumedCount || 0} resumes`;
+      document.getElementById("kpiMemorySub").textContent = `${d.memoryCount || 0} cards · ${st.stats.memoriesRecalled || 0} recalled`;
+
+      // Left Dock Agents
+      document.getElementById("activeAgentTag").textContent = st.activeAgent || "standby";
+      document.querySelectorAll(".agent-node").forEach((el) => {
+        el.classList.toggle("active", el.dataset.agent === st.activeAgent);
+      });
+      document.getElementById("cntScout").textContent = String(allIssues.length);
+      document.getElementById("cntFixer").textContent = String(allIssues.filter((r) => ["branch_created", "fix_attempted", "fix_failed"].includes(r.step)).length);
+      document.getElementById("cntVerifier").textContent = String(allIssues.filter((r) => ["tests_passed", "scan_passed"].includes(r.step)).length);
+      document.getElementById("cntChronicler").textContent = String(fixed);
+
+      // Left Dock File Tree
+      renderFileTree(allIssues);
+
+      // Queue, Inspector, Logs, Report
+      renderQueue();
+      renderInspector();
+      renderLogs();
+      document.getElementById("reportPre").textContent = d.report || "No morning report generated yet.";
+      document.getElementById("embedderTag").textContent = d.embedderEnabled ? "Gemini + Graph" : "SQLite + Graph";
+      if (!document.getElementById("memInput").value.trim()) {
+        renderMemories(d.recentMemories || []);
+      }
+      if (document.querySelector('.stage-pane[data-pane="graph"]').classList.contains("active")) {
+        renderGraph();
+      }
+    }
+
+    function renderFileTree(allIssues) {
+      const files = new Map();
+      for (const n of (state.graph.nodes || [])) {
+        if (n.kind === "file" || n.kind === "test") files.set(n.id, []);
+      }
+      for (const r of allIssues) {
+        if (!files.has(r.issue.file)) files.set(r.issue.file, []);
+        files.get(r.issue.file).push(r);
+      }
+      document.getElementById("fileCountTag").textContent = `${files.size} files`;
+      const tree = document.getElementById("fileTree");
+      tree.innerHTML = "";
+
+      const allBtn = document.createElement("button");
+      allBtn.type = "button";
+      allBtn.className = "tree-item" + (!state.selectedFile ? " selected" : "");
+      allBtn.innerHTML = `<span class="tree-path">All files</span><span class="pill mono">${allIssues.length}</span>`;
+      allBtn.addEventListener("click", () => { state.selectedFile = null; renderFileTree(allIssues); renderQueue(); });
+      tree.appendChild(allBtn);
+
+      for (const [f, list] of files.entries()) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tree-item" + (state.selectedFile === f ? " selected" : "");
+        const countBadge = list.length ? `<span class="pill mono ${list.some((x) => x.step === "skipped") ? "warn" : "info"}">${list.length}</span>` : "";
+        btn.innerHTML = `<span class="tree-path" title="${escapeHtml(f)}">${escapeHtml(f)}</span>${countBadge}`;
+        btn.addEventListener("click", () => {
+          state.selectedFile = state.selectedFile === f ? null : f;
+          renderFileTree(allIssues);
+          renderQueue();
+        });
+        tree.appendChild(btn);
+      }
+    }
+
+    function renderQueue() {
+      const st = state.data?.state;
+      const tbody = document.getElementById("queueBody");
+      if (!st) return;
+      let rows = (st.queueOrder || []).map((k) => st.issues[k]).filter(Boolean);
+      if (state.selectedFile) rows = rows.filter((r) => r.issue.file === state.selectedFile);
+      if (state.queueFilter === "fixable") {
+        rows = rows.filter((r) => !["skipped", "needs_human", "done"].includes(r.step));
+      } else if (state.queueFilter !== "all") {
+        rows = rows.filter((r) => r.step === state.queueFilter);
+      }
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="color:var(--muted);padding:18px 12px;">No matching issues in queue.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows
+        .map((r) => {
+          const sel = r.issue.key === state.selectedIssueKey ? "selected" : "";
+          const evText = r.prNumber ? `PR #${r.prNumber}` : r.skipReason ? r.skipReason : r.lastError ? r.lastError : r.issue.message;
+          return `
+            <tr class="${sel}" data-key="${escapeHtml(r.issue.key)}">
+              <th scope="row">${escapeHtml(r.issue.key)}</th>
+              <td data-label="Rule" class="mono"><div>${escapeHtml(r.issue.rule)}</div><div style="font-size:10.5px;color:var(--muted)">${escapeHtml(r.issue.type)} · ${escapeHtml(r.issue.severity)}</div></td>
+              <td data-label="Location" class="mono">${escapeHtml(r.issue.file)}:${r.issue.line}</td>
+              <td data-label="Blast" class="mono">${r.blastRadius ?? "-"}</td>
+              <td data-label="State"><span class="pill ${stepClass(r.step)}">${escapeHtml(r.step)}</span></td>
+              <td data-label="Retries" class="mono">${r.retries}</td>
+              <td data-label="Evidence"><div class="cell-clip" title="${escapeHtml(evText)}">${escapeHtml(evText)}</div></td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      tbody.querySelectorAll("tr[data-key]").forEach((tr) => {
+        tr.addEventListener("click", () => {
+          state.selectedIssueKey = tr.dataset.key;
+          renderQueue();
+          renderInspector();
+        });
+      });
+    }
+
+    function renderInspector() {
+      const rec = state.data?.state?.issues?.[state.selectedIssueKey];
+      if (!rec) return;
+      document.getElementById("inspKey").textContent = rec.issue.key;
+      document.getElementById("inspBranch").textContent = rec.branch || "no branch";
+      document.getElementById("inspSummary").innerHTML = `
+        <strong style="color:var(--text)">${escapeHtml(rec.issue.rule)}</strong> · ${escapeHtml(rec.issue.file)}:${rec.issue.line}<br/>
+        <span>${escapeHtml(rec.skipReason || rec.lastError || rec.issue.message)}</span>
+      `;
+
+      // 4-gate boxes
+      document.getElementById("gTest").textContent = rec.testsSummary || (STEPS.indexOf(rec.step) >= 4 ? "PASSED" : "PENDING");
+      document.getElementById("gScan").textContent = rec.scanEvidence ? "CHECKED" : STEPS.indexOf(rec.step) >= 5 ? "OK" : "PENDING";
+      document.getElementById("gGate").textContent = rec.gateStatus || (STEPS.indexOf(rec.step) >= 5 ? "OK" : "PENDING");
+      document.getElementById("gGone").textContent = STEPS.indexOf(rec.step) >= 5 ? "RESOLVED" : "OPEN";
+
+      // 8-step timeline
+      const idx = STEPS.indexOf(rec.step);
+      const box = document.getElementById("timelineBox");
+      box.innerHTML = STEPS.map((step, i) => {
+        const cls = idx > i ? "done" : idx === i ? "current" : "";
+        const badge = idx > i ? "ok" : idx === i ? "info" : "";
+        const label = idx > i ? "OK" : idx === i ? "ACTIVE" : "WAIT";
+        return `<div class="t-step ${cls}"><span class="mono">${i + 1}. ${step}</span><span class="pill ${badge}">${label}</span></div>`;
+      }).join("");
+
+      if (rec.step === "skipped" || rec.step === "needs_human" || rec.step === "fix_failed") {
+        box.innerHTML += `<div class="t-step err"><span class="mono">${escapeHtml(rec.step)}</span><span class="pill err">HALTED</span></div>`;
+      }
+    }
+
+    function renderMemories(records) {
+      const list = document.getElementById("memList");
+      if (!records || records.length === 0) {
+        list.innerHTML = `<div class="mono" style="color:var(--muted);font-size:11.5px;">No memory cards recorded yet.</div>`;
+        return;
+      }
+      list.innerHTML = records
+        .slice(0, 5)
+        .map((m) => `
+          <div class="mem-card">
+            <div class="mono" style="font-size:10.5px;color:var(--accent);margin-block-end:3px;">
+              ${m.score !== undefined ? `score ${m.score} · ` : ""}${escapeHtml((m.tags || []).slice(0, 3).join(" "))}
+            </div>
+            <div>${escapeHtml(String(m.content || "").split("\n")[0])}</div>
+          </div>
+        `)
+        .join("");
+    }
+
+    function renderLogs() {
+      const events = (state.data?.events || [])
+        .filter((e) => state.logFilter === "all" || e.agent === state.logFilter)
+        .slice()
+        .reverse();
+      document.getElementById("eventCountPill").textContent = `${events.length} events`;
+      const body = document.getElementById("consoleBody");
+      body.innerHTML = events
+        .map((e) => `
+          <div class="log-row">
+            <span style="color:var(--muted)">${escapeHtml(e.ts.slice(11, 19))}</span>
+            <span style="color:var(--accent);font-weight:600">${escapeHtml(e.agent)}</span>
+            <span>${escapeHtml(e.event)}</span>
+            <span style="color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(e.issueKey || "")} ${escapeHtml(e.detail ? JSON.stringify(e.detail) : "")}</span>
+          </div>
+        `)
+        .join("");
+    }
+
+    // Blender/Figma Style Interactive Node Graph
+    function initGraphPositions(nodes) {
+      const W = 860, H = 440;
+      const groups = { rule: [], file: [], test: [] };
+      nodes.forEach((n) => (groups[n.kind] || groups.file).push(n));
+
+      const placeCol = (arr, x) => {
+        arr.forEach((n, i) => {
+          if (state.graphPos[n.id]) return;
+          const y = ((i + 1) / (arr.length + 1)) * (H - 60) + 30;
+          state.graphPos[n.id] = { x, y };
+        });
+      };
+      placeCol(groups.rule, 150);
+      placeCol(groups.file, 440);
+      placeCol(groups.test, 710);
+    }
+
+    document.getElementById("resetGraphBtn").addEventListener("click", () => {
+      state.graphPos = {};
+      renderGraph();
+    });
+
+    function renderGraph() {
+      const svg = document.getElementById("graphSvg");
+      const { nodes, edges } = state.graph || { nodes: [], edges: [] };
+      if (!nodes.length) {
+        svg.innerHTML = `<text x="40" y="60" fill="currentColor" font-size="13">No code or memory graph nodes available.</text>`;
+        return;
+      }
+      initGraphPositions(nodes);
+
+      let edgesSvg = "";
+      for (const e of edges) {
+        const a = state.graphPos[e.from], b = state.graphPos[e.to];
+        if (!a || !b) continue;
+        const dx = Math.abs(b.x - a.x) * 0.45;
+        const d = `M ${a.x + 68} ${a.y} C ${a.x + 68 + dx} ${a.y}, ${b.x - 68 - dx} ${b.y}, ${b.x - 68} ${b.y}`;
+        const stroke = e.label === "skipped" ? "var(--warn)" : e.label === "done" ? "var(--ok)" : e.label === "imports" ? "var(--border-strong)" : "var(--accent)";
+        edgesSvg += `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="1.5" stroke-opacity="0.75" />`;
+      }
+
+      let nodesSvg = "";
+      for (const n of nodes) {
+        const p = state.graphPos[n.id];
+        if (!p) continue;
+        const color = n.kind === "rule" ? "var(--warn)" : n.kind === "test" ? "var(--ok)" : "var(--accent)";
+        nodesSvg += `
+          <g class="g-node" data-id="${escapeHtml(n.id)}" transform="translate(${p.x - 68}, ${p.y - 18})" style="cursor:grab;">
+            <rect width="136" height="36" rx="6" fill="var(--bg-panel)" stroke="${color}" stroke-width="1.2" />
+            <circle cx="0" cy="18" r="3.5" fill="${color}" />
+            <circle cx="136" cy="18" r="3.5" fill="${color}" />
+            <text x="10" y="15" fill="var(--muted)" font-size="9" font-family="monospace">${escapeHtml(n.kind.toUpperCase())}</text>
+            <text x="10" y="28" fill="var(--text)" font-size="11" font-family="monospace">${escapeHtml(n.label.slice(0, 17))}</text>
+          </g>
+        `;
+      }
+      svg.innerHTML = edgesSvg + nodesSvg;
+
+      // Dragging support
+      let dragging = null;
+      svg.querySelectorAll(".g-node").forEach((g) => {
+        g.addEventListener("pointerdown", (ev) => {
+          dragging = g.dataset.id;
+          g.setPointerCapture(ev.pointerId);
+        });
+        g.addEventListener("pointermove", (ev) => {
+          if (!dragging) return;
+          const rect = svg.getBoundingClientRect();
+          const x = ((ev.clientX - rect.left) / rect.width) * 860;
+          const y = ((ev.clientY - rect.top) / rect.height) * 440;
+          state.graphPos[dragging] = { x, y };
+          renderGraph();
+        });
+        g.addEventListener("pointerup", () => { dragging = null; });
+        g.addEventListener("click", () => {
+          document.getElementById("memInput").value = g.dataset.id;
+          askMemory();
+        });
+      });
+    }
+
+    async function askMemory() {
+      const q = document.getElementById("memInput").value.trim();
+      if (!q) {
+        renderMemories(state.data?.recentMemories || []);
+        return;
+      }
+      if (!state.isRemoteMirror) {
+        const res = await fetch(`/api/memory/ask?q=${encodeURIComponent(q)}`);
+        if (res.ok) {
+          const data = await res.json();
+          renderMemories(data.hits || []);
+          return;
+        }
+      }
+      // Client-side filter fallback for GitHub Pages static mode
+      const all = state.data?.recentMemories || [];
+      const ql = q.toLowerCase();
+      renderMemories(all.filter((m) => m.content.toLowerCase().includes(ql) || (m.tags || []).some((t) => t.toLowerCase().includes(ql))));
+    }
+
+    document.getElementById("memAskBtn").addEventListener("click", askMemory);
+    document.getElementById("memInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") askMemory();
+    });
+    document.getElementById("copyReportBtn").addEventListener("click", async () => {
+      await navigator.clipboard?.writeText(document.getElementById("reportPre").textContent || "");
+    });
+    document.getElementById("dryRunBtn").addEventListener("click", () => fetch("/api/run?dryRun=true", { method: "POST" }).then(loadData));
+    document.getElementById("resumeBtn").addEventListener("click", () => fetch("/api/run?resume=true", { method: "POST" }).then(loadData));
+    document.getElementById("runBtn").addEventListener("click", () => fetch("/api/run", { method: "POST" }).then(loadData));
+
+    loadData();
+    setInterval(() => { if (!state.isRemoteMirror) loadData(); }, 3000);
+  </script>
+</body>
+</html>
