@@ -171,12 +171,21 @@ export async function runNightshiftCrew(
     },
   });
 
-  // Timed shift bookkeeping. A resumed shift keeps its original deadline.
+  // Timed shift bookkeeping. A resumed shift keeps its original deadline unless
+  // an explicit new duration was passed.
   let shiftMs = options.minDurationMs ?? options.maxDurationMs ?? 0;
-  if (options.resume && options.minDurationMs === undefined && store.state.shiftEndsAt) {
-    const remaining = Date.parse(store.state.shiftEndsAt) - Date.now();
-    shiftMs = remaining > 0 ? remaining : 0;
-  } else if (!options.resume && shiftMs > 0) {
+  if (options.resume) {
+    if (
+      options.minDurationMs === undefined &&
+      options.maxDurationMs === undefined &&
+      store.state.shiftEndsAt
+    ) {
+      const remaining = Date.parse(store.state.shiftEndsAt) - Date.now();
+      shiftMs = remaining > 0 ? remaining : 0;
+    } else if (shiftMs > 0) {
+      store.setShift(new Date(Date.now() + shiftMs).toISOString(), options.mode ?? "night");
+    }
+  } else if (shiftMs > 0) {
     store.setShift(new Date(Date.now() + shiftMs).toISOString(), options.mode ?? "night");
   }
   const hardCapMs = Math.max(shiftMs, options.maxDurationMs ?? shiftMs);
@@ -219,7 +228,7 @@ export async function runNightshiftCrew(
 
         if (rec.step === "triaged" || rec.step === "branch_created" || rec.step === "fix_failed") {
           store.setRunStatus("running", "fixer", key);
-          await runFixer(rec, cfg, store, memory);
+          await runFixer(rec, cfg, store, memory, { isStopping: () => stopping });
           continue;
         }
         if (rec.step === "fix_attempted" || rec.step === "tests_passed") {
@@ -272,8 +281,10 @@ export async function runNightshiftCrew(
     if (finalRec?.step === "needs_human") {
       await cleanupAfterFailure(key);
     }
-    // One batched embedding call per finished issue (minimum Gemini requests).
-    if (!plan) await memory.flushVectors();
+    // One batched embedding call per finished non-skipped issue (skipped cards
+    // are embedded together with the next real flush or at shift end). This
+    // keeps Gemini usage to the minimum needed for intra-night recall.
+    if (!plan && finalRec?.step !== "skipped") await memory.flushVectors();
   };
 
   const processQueue = async (keys: string[]): Promise<void> => {
@@ -366,11 +377,18 @@ export async function runNightshiftCrew(
       if (freshKeys.length > 0) await processQueue(freshKeys);
     }
 
-    // Measure the base branch gate honestly at the end of the shift. For the local
-    // fallback the scan reads the working tree, so put it back on the base branch.
-    if (sonar.mode === "local-static" && !store.state.queueOrder.some((k) => !store.isTerminal(store.state.issues[k].step))) {
+    // Leave the sandbox clean on the base branch and measure the base-branch
+    // gate honestly at the end of the shift (the local fallback scans the
+    // working tree; for SonarQube Cloud the API always reports the base branch).
+    const hasOpenIssues = store.state.queueOrder.some(
+      (k) => !store.isTerminal(store.state.issues[k].step)
+    );
+    if (!hasOpenIssues) {
       try {
-        await resetToBase(cfg.targetRepoDir, cfg.targetBaseBranch);
+        const reset = await resetToBase(cfg.targetRepoDir, cfg.targetBaseBranch);
+        store.appendEvent("system", "repo.base_restored", {
+          detail: { branch: cfg.targetBaseBranch, ok: reset.ok, stderr: reset.stderr.slice(0, 200) },
+        });
       } catch {
         // best-effort
       }

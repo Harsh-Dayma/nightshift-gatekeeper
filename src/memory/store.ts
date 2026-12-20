@@ -28,6 +28,8 @@ export interface NightshiftMemory {
   flushVectors(): Promise<number>;
   recallSimilarFixes(query: string, limit?: number): Promise<MemorySearchResult[]>;
   countPriorFailures(rule: string, file: string, excludeRunId?: string): Promise<number>;
+  /** Fixed cards from PRIOR runs for the same rule+file (PR still awaiting merge). */
+  countPriorFixes(rule: string, file: string, excludeRunId?: string): Promise<number>;
   expandGraph(query: string): Promise<{
     entities: Array<{ name: string; kind: string; score: number }>;
     hits: Array<{ sourceId: string; viaEntity: string; score: number }>;
@@ -90,6 +92,24 @@ export async function openNightshiftMemory(
   if (existing.length > 0) {
     await graph.ingest(memoryRecordGraphSources(existing));
   }
+
+  const countCards = async (
+    outcomeTag: string,
+    rule: string,
+    file: string,
+    excludeRunId?: string
+  ): Promise<number> => {
+    const all = await listWorkspace();
+    return all.filter((r) => {
+      if (!r.tags?.includes(outcomeTag)) return false;
+      if (!r.tags?.includes(`rule:${rule}`) || !r.tags?.includes(`file:${file}`)) return false;
+      if (excludeRunId) {
+        const runId = (r.metadata as Record<string, unknown> | undefined)?.runId;
+        if (runId === excludeRunId) return false;
+      }
+      return true;
+    }).length;
+  };
 
   return {
     store,
@@ -155,16 +175,11 @@ export async function openNightshiftMemory(
     },
 
     async countPriorFailures(rule: string, file: string, excludeRunId?: string): Promise<number> {
-      const all = await listWorkspace();
-      return all.filter((r) => {
-        if (!r.tags?.includes("outcome:failed")) return false;
-        if (!r.tags?.includes(`rule:${rule}`) || !r.tags?.includes(`file:${file}`)) return false;
-        if (excludeRunId) {
-          const runId = (r.metadata as Record<string, unknown> | undefined)?.runId;
-          if (runId === excludeRunId) return false;
-        }
-        return true;
-      }).length;
+      return countCards("outcome:failed", rule, file, excludeRunId);
+    },
+
+    async countPriorFixes(rule: string, file: string, excludeRunId?: string): Promise<number> {
+      return countCards("outcome:fixed", rule, file, excludeRunId);
     },
 
     async expandGraph(query: string) {

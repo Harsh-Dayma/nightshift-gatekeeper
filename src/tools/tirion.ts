@@ -60,6 +60,18 @@ function quoteForCmd(arg: string): string {
   return `"${arg.replace(/"/g, '\\"')}"`;
 }
 
+/**
+ * On Windows, `.cmd`/`.bat` shims (npm global installs, fake test binaries) must
+ * go through cmd.exe. Build one fixed command string and pass it to
+ * `cmd.exe /d /s /c "<line>"` instead of spawn(shell: true), which avoids
+ * Node's shell-args deprecation warning and keeps quoting explicit.
+ */
+export function windowsShellCommand(bin: string, args: string[]): { cmd: string; args: string[] } {
+  const comspec = process.env.ComSpec || "cmd.exe";
+  const line = [quoteForCmd(bin), ...args.map(quoteForCmd)].join(" ");
+  return { cmd: comspec, args: ["/d", "/s", "/c", `"${line}"`] };
+}
+
 function buildArgs(opts: TirionRunOptions, resumeId?: string): string[] {
   const promptArg =
     opts.promptMode === "@path" && opts.promptFile ? `@${opts.promptFile}` : opts.prompt;
@@ -86,17 +98,17 @@ function spawnTirionOnce(bin: string, args: string[], cwd: string, timeoutSec: n
     let stdout = "";
     let stderr = "";
     const isWin = process.platform === "win32";
-    // .cmd/.bat shims (npm global installs) need a shell on Windows; real .exe files do not.
+    // .cmd/.bat shims (npm global installs) need cmd.exe on Windows; real .exe files do not.
     const needsShell = isWin && !/\.(exe|com)$/i.test(bin);
-    const command = needsShell ? quoteForCmd(bin) : bin;
-    const spawnArgs = needsShell ? args.map(quoteForCmd) : args;
+    const cmdSpec = needsShell ? windowsShellCommand(bin, args) : { cmd: bin, args };
 
     let child: ReturnType<typeof spawn>;
     try {
-      child = spawn(command, spawnArgs, {
+      child = spawn(cmdSpec.cmd, cmdSpec.args, {
         cwd,
-        shell: needsShell,
+        shell: false,
         windowsVerbatimArguments: needsShell,
+        windowsHide: true,
         stdio: ["ignore", "pipe", "pipe"],
       });
     } catch (err) {

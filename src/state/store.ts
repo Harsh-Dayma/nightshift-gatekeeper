@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import type {
@@ -32,9 +33,9 @@ export class StateStore {
     this.statePath = path.join(runsDir, "state.json");
     this.logPath = path.join(runsDir, "nightshift.jsonl");
     this.archiveDir = path.join(runsDir, "archive");
-    fs.mkdirSync(runsDir, { recursive: true });
 
     if (opts.fresh) {
+      fs.mkdirSync(runsDir, { recursive: true });
       this.archivePreviousState();
       this.state = this.createFresh(opts.runId, opts.mode ?? "once");
       this.saveState();
@@ -50,7 +51,7 @@ export class StateStore {
     const now = new Date().toISOString();
     return {
       version: 1,
-      runId: runId || `run-${now.replace(/[:.]/g, "-")}`,
+      runId: runId || `run-${now.replace(/[:.]/g, "-")}-${randomUUID().slice(0, 4)}`,
       mode,
       status: "idle",
       activeAgent: null,
@@ -77,15 +78,24 @@ export class StateStore {
 
   private archivePreviousState(): void {
     if (!fs.existsSync(this.statePath)) return;
+    fs.mkdirSync(this.archiveDir, { recursive: true });
+    let safeId = `corrupt-${Date.now()}`;
     try {
       const prev = JSON.parse(fs.readFileSync(this.statePath, "utf8")) as { runId?: string };
-      fs.mkdirSync(this.archiveDir, { recursive: true });
-      const safeId = (prev.runId || "unknown").replace(/[^a-zA-Z0-9._-]/g, "-");
+      safeId = (prev.runId || "unknown").replace(/[^a-zA-Z0-9._-]/g, "-");
       fs.copyFileSync(this.statePath, path.join(this.archiveDir, `${safeId}.state.json`));
     } catch {
       // A corrupt previous state must never block a fresh run.
-      fs.mkdirSync(this.archiveDir, { recursive: true });
-      fs.copyFileSync(this.statePath, path.join(this.archiveDir, `corrupt-${Date.now()}.state.json`));
+      fs.copyFileSync(this.statePath, path.join(this.archiveDir, `${safeId}.state.json`));
+    }
+    // Keep the previous morning report alongside its state for an honest history.
+    const prevReport = path.join(this.runsDir, "MORNING_REPORT.md");
+    if (fs.existsSync(prevReport)) {
+      try {
+        fs.copyFileSync(prevReport, path.join(this.archiveDir, `${safeId}.MORNING_REPORT.md`));
+      } catch {
+        // best-effort
+      }
     }
   }
 

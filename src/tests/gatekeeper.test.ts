@@ -8,7 +8,7 @@ import { isRiskyIssue } from "../agents/scout.js";
 import { buildNightshiftOntology } from "../memory/ontology.js";
 import { openNightshiftMemory } from "../memory/store.js";
 import { buildCodeGraph, getBlastRadius } from "../memory/codegraph.js";
-import { getConfig } from "../config.js";
+import { getConfig, withDryRunPaths } from "../config.js";
 import { buildOmegaCrewApp } from "../crew.js";
 import type { SonarIssue } from "../types.js";
 
@@ -174,5 +174,80 @@ describe("Omega Memory, Ontology, CodeGraph & Crew", () => {
     assert.equal(getBlastRadius(cg, "src/core.ts"), 2);
     assert.equal(getBlastRadius(cg, "src/service.ts"), 1);
     assert.equal(getBlastRadius(cg, "src/routes.ts"), 0);
+  });
+});
+
+describe("StateStore fresh runs & archives", () => {
+  it("archives the previous state + report and starts a brand new runId", () => {
+    const dir = makeTempDir("ng-archive-");
+    const first = new StateStore(dir, { fresh: true, mode: "night" });
+    assert.equal(first.state.mode, "night");
+    const issue: SonarIssue = {
+      key: "AZ-50",
+      rule: "typescript:S1440",
+      severity: "MAJOR",
+      type: "CODE_SMELL",
+      component: "target:src/a.ts",
+      file: "src/a.ts",
+      line: 3,
+      message: "Use ===",
+    };
+    first.upsertIssue(issue);
+    first.transition(issue.key, "scout", "triaged");
+    first.transition(issue.key, "chronicler", "done");
+    first.setRunStatus("completed");
+    fs.writeFileSync(path.join(dir, "MORNING_REPORT.md"), "# old report");
+
+    const second = new StateStore(dir, { fresh: true, mode: "once" });
+    assert.notEqual(second.state.runId, first.state.runId);
+    assert.equal(second.state.status, "idle");
+    assert.deepEqual(second.state.queueOrder, []);
+    assert.equal(second.state.stats.gateBefore, "UNKNOWN");
+    const archive = path.join(dir, "archive");
+    assert.ok(fs.existsSync(path.join(archive, `${first.state.runId}.state.json`)));
+    assert.ok(fs.existsSync(path.join(archive, `${first.state.runId}.MORNING_REPORT.md`)));
+
+    // Reopening WITHOUT `fresh` resumes the latest state instead of archiving it.
+    const reopened = new StateStore(dir);
+    assert.equal(reopened.state.runId, second.state.runId);
+  });
+
+  it("gives fresh runs distinct run ids even when created in the same millisecond", () => {
+    const dir = makeTempDir("ng-runid-");
+    const a = new StateStore(dir, { fresh: true });
+    const b = new StateStore(dir, { fresh: true });
+    assert.notEqual(a.state.runId, b.state.runId);
+  });
+});
+
+describe("Config", () => {
+  it("isolates dry-run artifacts under .work/dry-run and accepts env aliases", () => {
+    const dir = makeTempDir("ng-cfg-");
+    const saved = { ...process.env };
+    try {
+      process.env.SONAR_ORGANIZATION = "my-org";
+      process.env.SONAR_ORG = "legacy-org";
+      process.env.MAX_FIX_RETRIES = "4";
+      delete process.env.MAX_RETRIES;
+      delete process.env.TIRION_PROMPT_MODE;
+      const cfg = getConfig(dir);
+      assert.equal(cfg.sonarOrg, "my-org");
+      assert.equal(cfg.maxRetries, 4);
+      assert.equal(cfg.tirionPromptMode, "@path");
+      assert.equal(cfg.minRunHours, 6);
+      assert.equal(cfg.targetBaseBranch, "main");
+      const dry = withDryRunPaths(cfg);
+      const dryRoot = path.join(dir, ".work", "dry-run");
+      assert.ok(dry.runsDir.startsWith(dryRoot));
+      assert.ok(dry.memoryDbPath.startsWith(dryRoot));
+      assert.ok(dry.reportPath.startsWith(dryRoot));
+      assert.notEqual(dry.runsDir, cfg.runsDir);
+      assert.notEqual(dry.memoryDbPath, cfg.memoryDbPath);
+    } finally {
+      for (const k of Object.keys(process.env)) {
+        if (!(k in saved)) delete process.env[k];
+      }
+      Object.assign(process.env, saved);
+    }
   });
 });

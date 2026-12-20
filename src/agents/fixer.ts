@@ -3,7 +3,7 @@ import path from "node:path";
 import type { NightshiftConfig } from "../config.js";
 import type { NightshiftMemory } from "../memory/store.js";
 import type { StateStore } from "../state/store.js";
-import { branchExists, ensureBranch } from "../tools/git.js";
+import { branchExists, ensureBranch, workingTreeSnapshot } from "../tools/git.js";
 import { runTirion } from "../tools/tirion.js";
 import type { IssueRecord } from "../types.js";
 
@@ -19,18 +19,25 @@ export interface FixerOutcome {
   shouldRetry: boolean;
 }
 
+export interface FixerRunOptions {
+  /** Lets an intentional SIGINT/SIGTERM leave the issue resumable without burning a retry. */
+  isStopping?: () => boolean;
+}
+
 /**
  * Fixer: one issue per branch, every code change made by headless Tirion.
  * - idempotent branch creation (never creates the same branch twice)
  * - recalls similar successful fixes from Omega memory and puts them in the prompt
  * - maps Tirion exit codes to the state machine (75 retried inside runTirion,
- *   3 restarts fresh, 2 / missing binary → needs_human, others count as a retry)
+ *   3 restarts fresh, 2 / missing binary → needs_human, interrupted → resumable,
+ *   others count as a retry)
  */
 export async function runFixer(
   rec: IssueRecord,
   config: NightshiftConfig,
   store: StateStore,
-  memory: NightshiftMemory
+  memory: NightshiftMemory,
+  options: FixerRunOptions = {}
 ): Promise<FixerOutcome> {
   const { issue } = rec;
   const branch = rec.branch || sanitizeBranchName(issue.key, issue.rule);
@@ -48,7 +55,8 @@ export async function runFixer(
     await ensureBranch(config.targetRepoDir, branch, config.targetBaseBranch);
   }
 
-  // Recall top-3 similar successful fixes from Omega vector+graph memory.
+  // Recall top-3 similar successful fixes from Omega vector+graph memory
+  // (no embedding request is made until at least one fix has been recorded).
   const similar = await memory.recallSimilarFixes(
     `${issue.rule} ${issue.file} ${issue.message}`,
     3
@@ -63,7 +71,9 @@ export async function runFixer(
   const promptParts = [
     `Fix SonarQube rule ${issue.rule} at ${issue.file}:${issue.line}.`,
     `Issue message: ${issue.message}`,
-    `Requirements: make the smallest safe diff that resolves exactly this issue, preserve existing behaviour, do not weaken or edit tests to make them pass, and run npm test before finishing.`,
+    `Requirements: make the smallest safe diff that resolves exactly this issue and preserve existing behaviour. ` +
+      `Edit the files directly in the working tree; do not commit, push, or switch branches — the Verifier commits ` +
+      `and the Chronicler opens the PR. Do not edit or weaken tests to make them pass, and run npm test before finishing.`,
   ];
   if (rec.lastError) {
     promptParts.push(`Previous attempt failed with: ${rec.lastError}`);
@@ -76,13 +86,15 @@ export async function runFixer(
   const promptDir = path.join(config.runsDir, "prompts");
   fs.mkdirSync(promptDir, { recursive: true });
   const safeKey = issue.key.replace(/[^a-zA-Z0-9._-]/g, "-");
-  const promptFile = path.join(promptDir, `${safeKey}-attempt${rec.retries + 1}.md`);
+  const attempt = rec.retries + 1;
+  const promptFile = path.join(promptDir, `${safeKey}-attempt${attempt}.md`);
   fs.writeFileSync(promptFile, prompt, "utf8");
 
   if (config.tirionPromptMode === "inline") {
     fs.rmSync(promptFile, { force: true });
   }
 
+  const before = await workingTreeSnapshot(config.targetRepoDir);
   const isResume = Boolean(rec.tirionSessionId);
   const res = await runTirion({
     prompt,
@@ -136,6 +148,17 @@ export async function runFixer(
     return { ok: false, summary: "Tirion could not be invoked", shouldRetry: false };
   }
 
+  // An intentional stop (SIGINT/SIGTERM) leaves the issue resumable at
+  // fix_failed without consuming one of its retries.
+  if (res.outcome === "interrupted" && options.isStopping?.()) {
+    store.transition(issue.key, "fixer", "fix_failed", {
+      branch,
+      tirionSessionId: res.sessionId ?? rec.tirionSessionId,
+      lastError: `Interrupted (exit ${res.exitCode}); resumable with the same session.`,
+    });
+    return { ok: false, summary: "Interrupted — resumable", shouldRetry: true };
+  }
+
   if (res.outcome !== "completed") {
     const nextRetries = rec.retries + 1;
     const step = nextRetries > config.maxRetries ? "needs_human" : "fix_failed";
@@ -169,6 +192,35 @@ export async function runFixer(
       summary: res.finalText || `Exit ${res.exitCode}`,
       shouldRetry: step === "fix_failed",
     };
+  }
+
+  // Tirion reported success but changed nothing in a clean tree. Do not spend a
+  // SonarQube scan on an empty diff — count it as a failed attempt instead.
+  const after = await workingTreeSnapshot(config.targetRepoDir);
+  if (before === "" && after === "") {
+    const nextRetries = rec.retries + 1;
+    const step = nextRetries > config.maxRetries ? "needs_human" : "fix_failed";
+    const lastError = "Tirion exited 0 but left the working tree unchanged — nothing to verify.";
+    store.transition(issue.key, "fixer", step, {
+      branch,
+      retries: nextRetries,
+      tirionSessionId: res.sessionId ?? rec.tirionSessionId,
+      lastError,
+    });
+    if (step === "needs_human") {
+      await memory.recordFixCard({
+        issueKey: issue.key,
+        rule: issue.rule,
+        file: issue.file,
+        line: issue.line,
+        message: issue.message,
+        outcome: "failed",
+        runId: store.state.runId,
+        summary: "Tirion made no changes",
+        error: lastError,
+      });
+    }
+    return { ok: false, summary: lastError, shouldRetry: step === "fix_failed" };
   }
 
   store.transition(issue.key, "fixer", "fix_attempted", {

@@ -1,8 +1,9 @@
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import type { NightshiftConfig } from "../config.js";
+import { windowsShellCommand } from "../tools/tirion.js";
 import type { SonarIssue } from "../types.js";
 
 export type QualityGateStatus = "OK" | "ERROR" | "NONE" | "UNKNOWN";
@@ -188,11 +189,12 @@ export function createSonarCloudClient(config: NightshiftConfig): SonarClient {
       const logDir = path.join(config.runsDir, "sonar");
       fs.mkdirSync(logDir, { recursive: true });
       const logPath = path.join(logDir, `${safeBranch}.log`);
+      // The token is passed via the SONAR_TOKEN env var (read natively by
+      // sonar-scanner) so it never appears on the command line.
       const args = [
         `-Dsonar.projectKey=${config.sonarProjectKey}`,
         `-Dsonar.host.url=${config.sonarHostUrl}`,
         `-Dsonar.branch.name=${branch}`,
-        `-Dsonar.token=${config.sonarToken}`,
       ];
       if (config.sonarOrg) args.push(`-Dsonar.organization=${config.sonarOrg}`);
 
@@ -205,9 +207,14 @@ export function createSonarCloudClient(config: NightshiftConfig): SonarClient {
         let stderr = "";
         let settled = false;
         const started = Date.now();
-        const child = spawn(bin, args, {
+        const cmdSpec = needsShell
+          ? windowsShellCommand(bin, args)
+          : { cmd: bin, args };
+        const child = spawn(cmdSpec.cmd, cmdSpec.args, {
           cwd: config.targetRepoDir,
-          shell: needsShell,
+          shell: false,
+          windowsVerbatimArguments: needsShell,
+          windowsHide: true,
           env: { ...process.env, SONAR_TOKEN: config.sonarToken },
           stdio: ["ignore", "pipe", "pipe"],
         });
@@ -631,63 +638,131 @@ function stableKey(seed: string): string {
  * so a rescan after a fix drops exactly the fixed issue and leaves the others
  * untouched.
  */
-export function scanLocalStaticIssues(
-  targetDir: string,
-  projectKey = "nightshift-target"
-): SonarIssue[] {
-  const files = walkTsFiles(path.join(targetDir, "src"), targetDir);
+function scanTextForFile(rel: string, text: string, projectKey: string): SonarIssue[] {
+  const drafts = detectFileIssues(rel, text);
   const issues: SonarIssue[] = [];
-
-  for (const rel of files) {
-    const full = path.join(targetDir, rel);
-    let text: string;
-    try {
-      text = fs.readFileSync(full, "utf8");
-    } catch {
-      continue;
-    }
-    const drafts = detectFileIssues(rel, text);
-    const seen = new Map<string, number>();
-    for (const d of drafts) {
-      const id = `${d.rule}|${d.anchor}`;
-      const occ = seen.get(id) ?? 0;
-      seen.set(id, occ + 1);
-      const key = stableKey(`${projectKey}|${rel}|${id}|${occ}`);
-      issues.push({
-        key,
-        rule: d.rule,
-        severity: d.severity,
-        type: d.type,
-        component: `${projectKey}:${rel}`,
-        file: d.file,
-        line: d.line,
-        message: d.message,
-        effort: d.effort,
-      });
-    }
+  const seen = new Map<string, number>();
+  for (const d of drafts) {
+    const id = `${d.rule}|${d.anchor}`;
+    const occ = seen.get(id) ?? 0;
+    seen.set(id, occ + 1);
+    issues.push({
+      key: stableKey(`${projectKey}|${rel}|${id}|${occ}`),
+      rule: d.rule,
+      severity: d.severity,
+      type: d.type,
+      component: `${projectKey}:${rel}`,
+      file: d.file,
+      line: d.line,
+      message: d.message,
+      effort: d.effort,
+    });
   }
+  return issues;
+}
 
+function sortIssues(issues: SonarIssue[]): SonarIssue[] {
   // Deterministic order: file, line, rule, key.
-  issues.sort(
+  return issues.sort(
     (a, b) =>
       a.file.localeCompare(b.file) ||
       a.line - b.line ||
       a.rule.localeCompare(b.rule) ||
       a.key.localeCompare(b.key)
   );
-  return issues;
 }
 
-/** Non-INCOME style actionable count for the offline gate: code smells & bugs. */
+export function scanLocalStaticIssues(
+  targetDir: string,
+  projectKey = "nightshift-target"
+): SonarIssue[] {
+  const files = walkTsFiles(path.join(targetDir, "src"), targetDir);
+  const issues: SonarIssue[] = [];
+  for (const rel of files) {
+    let text: string;
+    try {
+      text = fs.readFileSync(path.join(targetDir, rel), "utf8");
+    } catch {
+      continue;
+    }
+    issues.push(...scanTextForFile(rel, text, projectKey));
+  }
+  return sortIssues(issues);
+}
+
+function gitShow(cwd: string, args: string[]): string | null {
+  try {
+    return execFileSync("git", args, {
+      cwd,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+      maxBuffer: 16 * 1024 * 1024,
+    });
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Scan the `src/` tree of a git ref (the base branch) without touching the
+ * working tree. Used by the local fallback to tell "new" issues on a branch
+ * apart from pre-existing tech debt, mirroring SonarQube's Clean-as-You-Code
+ * gate on branches. Returns null when the ref cannot be read.
+ */
+export function scanLocalStaticRef(
+  targetDir: string,
+  ref: string,
+  projectKey = "nightshift-target"
+): SonarIssue[] | null {
+  const listing = gitShow(targetDir, ["ls-tree", "-r", "--name-only", ref, "--", "src"]);
+  if (listing === null) return null;
+  const files = listing
+    .split(/\r?\n/)
+    .map((s) => s.trim())
+    .filter((f) => f.startsWith("src/") && /\.(ts|js|mjs|cjs)$/.test(f) && !f.endsWith(".d.ts"))
+    .sort();
+  const issues: SonarIssue[] = [];
+  for (const rel of files) {
+    const content = gitShow(targetDir, ["show", `${ref}:${rel}`]);
+    if (content === null) continue;
+    issues.push(...scanTextForFile(rel, content, projectKey));
+  }
+  return sortIssues(issues);
+}
+
+function isBlockingOnMain(issue: SonarIssue): boolean {
+  return (issue.type === "CODE_SMELL" || issue.type === "BUG") && issue.severity !== "INFO";
+}
+
+/** Full-project gate used on the base branch: RED while any non-INFO smell/bug remains. */
 export function localGateStatus(issues: SonarIssue[]): QualityGateStatus {
-  const blocking = issues.filter(
-    (i) => (i.type === "CODE_SMELL" || i.type === "BUG") && i.severity !== "INFO"
-  );
-  return blocking.length === 0 ? "OK" : "ERROR";
+  return issues.some(isBlockingOnMain) ? "ERROR" : "OK";
+}
+
+/**
+ * Branch gate used by the local fallback (Clean-as-You-Code semantics): OK when
+ * the branch introduces no new non-INFO issue compared with the base ref.
+ * Pre-existing debt does not block a single-issue branch, exactly like the
+ * SonarQube "Sonar way" gate that judges new code on branches.
+ */
+export function localBranchGateStatus(
+  current: SonarIssue[],
+  base: SonarIssue[]
+): QualityGateStatus {
+  const baseKeys = new Set(base.map((i) => i.key));
+  const introduced = current.filter((i) => i.severity !== "INFO" && !baseKeys.has(i.key));
+  return introduced.length === 0 ? "OK" : "ERROR";
 }
 
 export function createLocalSonarClient(config: NightshiftConfig): SonarClient {
   const scan = () => scanLocalStaticIssues(config.targetRepoDir, config.sonarProjectKey);
+  const baseScan = (): SonarIssue[] | null => {
+    for (const ref of [config.targetBaseBranch, `origin/${config.targetBaseBranch}`]) {
+      const res = scanLocalStaticRef(config.targetRepoDir, ref, config.sonarProjectKey);
+      if (res !== null) return res;
+    }
+    return null;
+  };
   return {
     mode: "local-static",
     async listIssues() {
@@ -699,17 +774,28 @@ export function createLocalSonarClient(config: NightshiftConfig): SonarClient {
     async findMatchingIssues(issue: SonarIssue) {
       return scan().filter((x) => x.rule === issue.rule && x.file === issue.file);
     },
-    async getQualityGateStatus() {
-      return localGateStatus(scan());
+    async getQualityGateStatus(opts: SonarIssueQuery = {}) {
+      const current = scan();
+      if (!opts.branch) return localGateStatus(current);
+      const base = baseScan();
+      if (base === null) return localGateStatus(current);
+      return localBranchGateStatus(current, base);
     },
     async runAnalysis({ branch }) {
-      const all = scan();
-      const gate = localGateStatus(all);
+      const current = scan();
+      const base = baseScan();
+      const gate =
+        base === null ? localGateStatus(current) : localBranchGateStatus(current, base);
+      const introduced =
+        base === null
+          ? 0
+          : current.filter((i) => i.severity !== "INFO" && !new Set(base.map((b) => b.key)).has(i.key))
+              .length;
       return {
         ok: true,
         mode: "local-static",
         exitCode: 0,
-        summary: `local-static rescan on ${branch}: ${all.length} issue(s), gate ${gate}`,
+        summary: `local-static rescan on ${branch}: ${current.length} issue(s) in tree, ${introduced} new vs ${config.targetBaseBranch}, branch gate ${gate}`,
       };
     },
   };

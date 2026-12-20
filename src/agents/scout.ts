@@ -104,6 +104,16 @@ export async function runScout(
       continue;
     }
 
+    // A fix from a previous night may still be waiting to be merged; the base
+    // branch would list the same issue again. Do not burn tokens re-fixing it.
+    const priorFixes = await memory.countPriorFixes(issue.rule, issue.file, store.state.runId);
+    if (priorFixes >= 1) {
+      store.transition(issue.key, "scout", "needs_human", {
+        lastError: `Already fixed in a prior run (${priorFixes} fix card(s) in memory, PR awaiting merge) — not re-opened`,
+      });
+      continue;
+    }
+
     const blastRadius = getBlastRadius(codeGraph, issue.file);
     const relatedTests = getTestsForFile(codeGraph, issue.file);
     const rankScore =

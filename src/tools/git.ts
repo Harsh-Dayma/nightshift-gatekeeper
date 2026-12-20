@@ -1,4 +1,5 @@
 import { execFile } from "node:child_process";
+import fs from "node:fs";
 import { promisify } from "node:util";
 
 const execFileAsync = promisify(execFile);
@@ -16,18 +17,22 @@ export interface CommitResult {
   error?: string;
 }
 
+interface CmdOptions {
+  timeoutMs?: number;
+}
+
 async function runCmd(
   cmd: string,
   args: string[],
   cwd: string,
-  opts: { timeoutMs?: number } = {}
+  opts: CmdOptions = {}
 ): Promise<ExecResult> {
   try {
     const { stdout, stderr } = await execFileAsync(cmd, args, {
       cwd,
-      shell: process.platform === "win32",
-      maxBuffer: 10 * 1024 * 1024,
+      maxBuffer: 16 * 1024 * 1024,
       timeout: opts.timeoutMs ?? 300_000,
+      windowsHide: true,
     });
     return { ok: true, code: 0, stdout: stdout.trim(), stderr: stderr.trim() };
   } catch (err: unknown) {
@@ -46,6 +51,34 @@ async function runCmd(
       stderr: (e.stderr || e.message || "").trim(),
     };
   }
+}
+
+const WINDOWS_GH_FALLBACK = "C:\\Program Files\\GitHub CLI\\gh.exe";
+
+/** Run `gh`, falling back to its default Windows install path if PATH is stale. */
+async function runGh(args: string[], cwd: string, opts: CmdOptions = {}): Promise<ExecResult> {
+  const res = await runCmd("gh", args, cwd, opts);
+  if (
+    !res.ok &&
+    process.platform === "win32" &&
+    /ENOENT/.test(res.stderr) &&
+    fs.existsSync(WINDOWS_GH_FALLBACK)
+  ) {
+    return runCmd(WINDOWS_GH_FALLBACK, args, cwd, opts);
+  }
+  return res;
+}
+
+/**
+ * Run an npm script without the shell-args deprecation warning: on Windows npm
+ * is a `.cmd` shim, so hand one fixed command string to cmd.exe explicitly.
+ */
+async function runNpmScript(cwd: string, scriptArgs: string[], timeoutMs: number): Promise<ExecResult> {
+  if (process.platform === "win32") {
+    const comspec = process.env.ComSpec || "cmd.exe";
+    return runCmd(comspec, ["/d", "/s", "/c", `npm ${scriptArgs.join(" ")}`], cwd, { timeoutMs });
+  }
+  return runCmd("npm", scriptArgs, cwd, { timeoutMs });
 }
 
 export async function branchExists(cwd: string, branch: string): Promise<boolean> {
@@ -79,23 +112,24 @@ export async function ensureBranch(cwd: string, branch: string, baseBranch = "ma
 }
 
 /**
- * Force the sandbox back to a clean base branch (used at the start of a fresh run
- * and after an issue is abandoned, so a later branch never inherits leftovers).
+ * Force the sandbox back to a clean base branch (used at the start of a fresh run,
+ * after an issue is abandoned, and before measuring the base gate at shift end).
  */
 export async function resetToBase(cwd: string, baseBranch = "main"): Promise<ExecResult> {
   const co = await runCmd("git", ["checkout", "-f", baseBranch], cwd);
   if (!co.ok) return co;
-  const clean = await runCmd("git", ["clean", "-fd"], cwd);
-  if (!clean.ok) {
-    // Clean is best-effort; a clean failure is reported via stderr.
-    return clean;
-  }
-  return co;
+  return runCmd("git", ["clean", "-fd"], cwd);
 }
 
 export async function hasWorkingTreeChanges(cwd: string): Promise<boolean> {
   const res = await runCmd("git", ["status", "--porcelain"], cwd);
   return res.ok && res.stdout.length > 0;
+}
+
+/** Snapshot of the working tree (tracked + untracked); equal snapshots mean no edits. */
+export async function workingTreeSnapshot(cwd: string): Promise<string | null> {
+  const res = await runCmd("git", ["status", "--porcelain"], cwd);
+  return res.ok ? res.stdout : null;
 }
 
 /** Stage and commit everything. Returns committed=false when there was nothing to commit. */
@@ -113,20 +147,19 @@ export async function commitAll(cwd: string, message: string): Promise<CommitRes
 }
 
 export async function runTargetTests(cwd: string): Promise<ExecResult> {
-  return runCmd("npm", ["test"], cwd, { timeoutMs: 600_000 });
+  return runNpmScript(cwd, ["test"], 600_000);
 }
 
 /** Best-effort coverage run so SonarQube has an LCOV report for the branch scan. */
 export async function runTargetCoverage(cwd: string): Promise<ExecResult> {
-  return runCmd("npm", ["run", "test:coverage"], cwd, { timeoutMs: 600_000 });
+  return runNpmScript(cwd, ["run", "test:coverage"], 600_000);
 }
 
 export async function findOpenPrForBranch(
   cwd: string,
   branch: string
 ): Promise<{ number: number; url: string } | null> {
-  const res = await runCmd(
-    "gh",
+  const res = await runGh(
     ["pr", "list", "--head", branch, "--state", "open", "--json", "number,url"],
     cwd,
     { timeoutMs: 60_000 }
@@ -154,8 +187,7 @@ export async function createPrForBranch(
   if (!push.ok) {
     throw new Error(`git push origin ${branch} failed: ${push.stderr || push.stdout}`);
   }
-  const res = await runCmd(
-    "gh",
+  const res = await runGh(
     ["pr", "create", "--base", base, "--head", branch, "--title", title, "--body", body],
     cwd,
     { timeoutMs: 120_000 }

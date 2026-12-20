@@ -5,6 +5,10 @@ dist/
 !.env.example
 .work/
 *.log
+# Scanner logs under runs/ are evidence and stay committable.
+!runs/sonar/*.log
+.memory/*.db-wal
+.memory/*.db-shm
 
 # A dry-run/plan writes only under .work/dry-run/ — never into runs/.
 .runs-dry/

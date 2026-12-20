@@ -1,59 +1,177 @@
 # Nightshift Gatekeeper
 
-An **Omega** agent crew that works a **SonarQube** tech-debt backlog overnight via **Tirion**, refuses to open a PR until tests and the quality gate pass, remembers every attempt in **Omega vector + graph memory**, and serves a crisp **Mission Control UI** + honest **Morning Report**.
+An **Omega** agent crew that works a **SonarQube** tech-debt backlog overnight via **Tirion**, refuses to open a PR until every test and the quality gate pass, remembers every attempt in **Omega vector + graph memory**, and hands you an honest **Morning Report** + **Mission Control UI**.
 
-## Architecture
+Built for the Future AGI "Night Shift" hackathon (Omega + Tirion, solo build).
 
 ```
-SCOUT (Planner) ──▶ FIXER (Tirion) ──▶ VERIFIER (4-Gate Check) ──▶ CHRONICLER (PR + Report)
-      │                    ▲                       │
-      │                    └─── retry (<= 2) ──────┘
-      ▼                                            ▼
-  [skip risky]                              [needs_human]
+             ┌──────────────────────────── nightshift-gatekeeper ───────────────────────────┐
+ SonarQube   │  SCOUT ──▶ FIXER ──▶ VERIFIER ──▶ CHRONICLER ──▶ PR (gh) / Morning Report   │
+ (or local   │    │          │           │                                             │
+  fallback)  │    │          │           ├─ fail → fix_failed (≤ MAX_FIX_RETRIES) ──┐   │
+             │    ▼          ▼           │                └─ still failing ──▶ needs_human
+             │  skip risky  Tirion       └─ all 4 gates OK → scan_passed              │   │
+             │  issues      (headless)                                                   │
+             └───────────────────────────────┬───────────────────────────────────────────┘
+                                             ▼
+                       Omega memory: SQLite vector store + knowledge graph
 ```
 
-### The 4 Agents (`@future-agi/omega-sdk`)
-1. **Scout** — Queries SonarQube Cloud (or local static scanner fallback), filters out security hotspots / `auth` / `crypto` paths, checks Omega memory for prior repeated failures, and ranks issues by severity and AST import blast radius.
-2. **Fixer** — Recalls top-3 similar past fixes from `@future-agi/omega-memory` (`SqliteVectorMemoryStore` + `createGeminiEmbedder`), creates an isolated branch, and invokes headless **Tirion** (`--format result-json --prompt-permission-mode fail-on-ask`, with exit-75 retry and `--resume <session_id>`).
-3. **Verifier** — Enforces all four gates before any PR can open:
-   - `npm test` green in the target repo
-   - SonarQube scan checked
-   - `GET /api/qualitygates/project_status` === `OK`
-   - Targeted issue key is resolved
-4. **Chronicler** — Opens PR via `gh` (idempotent check to prevent duplicates), appends to `runs/nightshift.jsonl`, writes `MORNING_REPORT.md`, and optionally notifies Discord.
+## The crew (`@future-agi/omega-sdk`)
 
-### Pull-the-Plug Crash Recovery
-Every state transition is checkpointed atomically to `runs/state.json` and appended to `runs/nightshift.jsonl`. Killing the process mid-issue and running `npm run resume` picks up from the exact saved step without repeating completed work or opening duplicate PRs.
+The four agents are registered on Omega with `createOmega` + `agent` + `tool`, shared workspace memory, and handoffs (`scout → fixer → verifier → chronicler`). Orchestration is deterministic and uses Omega's keyless `echo` model, so **zero LLM tokens are spent on agent chatter**.
+
+| Agent | What it actually does |
+|---|---|
+| **Scout** | Pulls unresolved SonarQube issues (+ security hotspots). Skips risky work (security hotspots, vulnerabilities, `auth`/`crypto`/`session` paths, security rules) for human review. Consults Omega memory: skips rules that already failed ≥2 times in prior runs, and issues already fixed in a prior run whose PR is still awaiting merge. Ranks the rest by severity + import blast radius + test coverage. |
+| **Fixer** | Creates one idempotent branch per issue (`nightshift/<issue>-<rule>`), recalls similar successful fixes from Omega memory into the prompt, writes the prompt to `runs/prompts/`, and invokes **headless Tirion**: `--prompt @file --cd <target> --format result-json --timeout <s> --prompt-permission-mode fail-on-ask`. Exit `75` (provider drop) retries the exact same command; exit `3` drops the stale session and restarts once; retries resume with `--resume <session_id>`. Every raw result is archived under `runs/tirion/`. |
+| **Verifier** | Enforces **all four gates** before any PR can exist: (1) `npm test` is green, (2) a SonarQube analysis of the branch was triggered and succeeded, (3) the branch's quality gate is `OK` (polled until decided, never weakened or skipped), (4) the targeted issue is gone on the branch (re-queried by key, and checked for an equivalent issue re-minted at the same line). Failure records evidence and sends the issue back for a retry (`fix_failed`) or to `needs_human`. |
+| **Chronicler** | Refuses to act unless the issue reached `scan_passed` with gate `OK`. Opens a PR via `gh` (checks for an existing PR first, so restarts never duplicate PRs), records the outcome as a fix card in Omega memory, appends to `runs/nightshift.jsonl`, writes `MORNING_REPORT.md` (base-branch gate, tokens, provider drops, crash recoveries, skipped, needs-you), and optionally posts to a Discord webhook. |
+
+### State machine
+
+`discovered → triaged → branch_created → fix_attempted → tests_passed → scan_passed → pr_opened → done`
+
+Plus `fix_failed` (retried up to `MAX_FIX_RETRIES`, then `needs_human`), `needs_human`, and `skipped`.
+
+Every transition is written atomically to `runs/state.json` and appended to `runs/nightshift.jsonl` **before** the next action, so a kill at any point loses at most the in-flight command.
+
+### Pull-the-plug crash recovery
+
+- `npm run resume` reloads `runs/state.json`, logs a `resumed` event for each non-terminal issue and continues from the saved step: `branch_created` → Fixer (reusing the branch and `--resume <session>`), `fix_attempted`/`tests_passed` → Verifier (no duplicate edits), `scan_passed`/`pr_opened` → Chronicler (idempotent PR check).
+- An intentional `SIGINT`/`SIGTERM` during Tirion leaves the issue at `fix_failed` without consuming a retry.
+- `npm run once` / `npm run night` always start a **fresh** run: the previous `state.json` (and morning report) is archived under `runs/archive/`, a new `runId` is minted, and the SQLite memory DB is kept across nights.
+
+## Memory (`@future-agi/omega-memory` 1.8.0)
+
+- **Vector store:** `SqliteVectorMemoryStore` + `createGeminiEmbedder` (`gemini-embedding-001`, 1536 dims, key from `GEMINI_API_KEY` in `.env` only — never hardcoded, never a local Ollama server).
+- **Knowledge graph:** `createMemoryGraphIndex` + `memoryRecordGraphSources` over the same records (issue, rule, file, outcome, run), exposed via `expandGraph`.
+- **Ontology:** compiled with `compileMemoryOntology` (`src/memory/ontology.ts`).
+- **Fix cards:** every attempt writes a card with tags `fix-attempt`, `rule:<rule>`, `file:<file>`, `issue:<key>`, `outcome:fixed|failed|skipped` and metadata (`runId`, `prNumber`, …). Importance 0.85 fixed / 0.95 failed / 0.6 skipped.
+- **How it is recalled:** before each fix, the Fixer asks for the top-3 similar *fixed* cards; Scout counts prior failures (skip after 2) and prior fixes (skip re-fixing an unmerged PR); the UI and `npm run memory:ask` query the same store.
+
+### Token frugality
+
+The project is designed to stay free/near-free:
+
+- Omega agents run on the keyless `echo` model — **no chat tokens** for orchestration.
+- Without `GEMINI_API_KEY` everything still works: memory falls back to Omega's lexical + graph legs with **zero API calls**.
+- With a key, embeddings are deferred and batched: `flushVectors()` makes **one batched embedding request per finished non-skipped issue** and one at shift end; skipped cards ride along in the next batch. Recall makes **no embedding request at all until a fixed card exists**, so a first clean night spends ≈ one tiny embedding request per fixed issue.
+- Tirion uses your flat-rate Copilot sign-in, one run per issue attempt (plus retries only on failure).
+
+## Quality gate & the offline fallback
+
+When `SONAR_TOKEN` is configured, the crew talks to **SonarQube Cloud**: `/api/issues/search`, `/api/hotspots/search`, `/api/qualitygates/project_status`, and triggers `sonar-scanner` on each fix branch (token passed via `SONAR_TOKEN` env, never on argv; raw log archived under `runs/sonar/`). The gate condition is SonarQube's own verdict — the crew never edits `sonar-project.properties` or weakens the gate.
+
+When `SONAR_TOKEN` is empty, the crew uses a clearly-labelled **local static scanner fallback** (`mode: "local-static"`) so the whole loop, UI and tests can run offline. It detects the rules seeded in the target repo (loose equality, `var`, unused locals/imports, nested ternaries, nested template literals, `.replace(/ /g, …)`, duplicated literals, empty catch blocks, identical branches, `console.log`, TODO/FIXME → code smells; hardcoded credentials → VULNERABILITY; `Math.random`, regex backtracking → SECURITY_HOTSPOT). Issue keys are content-addressed (`LOCAL-<sha1>`), so a rescan drops exactly the fixed issue. On the base branch, the offline gate is `ERROR` while any non-INFO code smell/bug remains; on a fix branch it follows **Clean-as-You-Code** semantics (OK when the branch introduces no new non-INFO issue vs the base ref). **This fallback is not SonarQube** — evidence, state and reports always show which mode was used.
 
 ## Quickstart
 
+Requirements: Node ≥ 22.18 (tested on 24), git. For the real overnight run also: `gh` (authenticated), Tirion (signed in with your Copilot account), SonarQube Cloud project + token, and the SonarScanner CLI.
+
 ```bash
 npm install
-cp .env.example .env
-npm test
+cp .env.example .env          # then fill in what you have; everything except real-run creds is optional
+npm test                      # 21 tests, fully offline (local scanner + fake Tirion in temp repos)
+npm run typecheck
+
+npm run plan                  # dry-run: triage + rank only, writes under .work/dry-run/, never touches the target repo
+npm run once                  # real run: drain the queue once, opening PRs for verified fixes
+npm run night                 # unattended shift: polls for MIN_RUN_HOURS (default 6), hard cap MAX_RUN_HOURS (8)
+npm run resume                # continue from runs/state.json after a crash / Ctrl+C
+npm run ui                    # Mission Control at http://localhost:4310
+npm run status                # print runs/state.json
+npm run report                # regenerate MORNING_REPORT.md from current state + memory
+npm run memory:ask -- "S1440 src/lib/format.ts"
 ```
 
-### Launch the Mission Control UI
-```bash
-npm run ui
-# Open http://localhost:4310
+Useful flags: `run [--dry-run|--plan] [--no-pr] [--hours N] [--minutes N] [--poll-sec N]`, `resume [--no-pr] [--hours N] [--poll-sec N]`, `night [--no-pr]`.
+`--no-pr` is for offline demos: verified branches are marked `done` with `prSkipped: true` instead of pretending a PR exists.
+
+### Real-run setup checklist
+
+1. **GitHub:** `gh auth login` with your main account; push `nightshift-gatekeeper` and `nightshift-target` (MIT licensed, no secrets committed — `.env` is git-ignored).
+2. **SonarQube Cloud:** import `nightshift-target`, disable *Automatic Analysis* (the crew and the target's CI workflow both run `sonar-scanner` explicitly), set `SONAR_ORGANIZATION` in `.env` and `sonar.organization` in `nightshift-target/sonar-project.properties`, generate a token → `SONAR_TOKEN`.
+3. **Tirion:** install the CLI and sign in with the Copilot account. If it is not on `PATH`, set `TIRION_BIN` to its full path.
+4. **SonarScanner CLI:** install it and make sure `sonar-scanner` is on `PATH` (or set `SONAR_SCANNER_BIN`). The Verifier runs it on each fix branch after committing the fix and before polling the gate.
+5. **Optional:** `GEMINI_API_KEY` for Gemini embeddings (a free-tier Google AI Studio key is enough), `DISCORD_WEBHOOK_URL` for morning delivery.
+6. Verify with `npm run plan`, then start the shift: `npm run night` (or `npm run once` for a single pass). Keep the process alive unattended; `Ctrl+C` is safe and `npm run resume` continues.
+
+## Configuration (`.env`)
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `SONAR_HOST_URL` | `https://sonarcloud.io` | SonarQube Cloud URL |
+| `SONAR_TOKEN` | empty | Enables the real SonarQube client/scanner; empty → local-static fallback |
+| `SONAR_PROJECT_KEY` | `nightshift-target` | Project key (also the memory workspace id) |
+| `SONAR_ORGANIZATION` (or `SONAR_ORG`) | empty | SonarQube Cloud organization key |
+| `SONAR_SCANNER_BIN` | `sonar-scanner` | Scanner binary used by the Verifier |
+| `SONAR_SCANNER_TIMEOUT_SEC` | `900` | Scanner timeout |
+| `TARGET_REPO_URL` | empty | Target repo remote (informational) |
+| `TARGET_REPO_DIR` | `../nightshift-target` | Local target repo the crew edits |
+| `TARGET_BASE_BRANCH` | `main` | Branch the gate lives on and PRs target |
+| `MAX_ISSUES_PER_NIGHT` | `12` | Queue cap per Scout pass |
+| `MAX_FIX_RETRIES` (or `MAX_RETRIES`) | `2` | Retries per issue before `needs_human` |
+| `TIRION_BIN` | `tirion` | Tirion binary (or test fake) |
+| `TIRION_PROMPT_MODE` | `@path` | `@path` writes prompts to `runs/prompts/`; `inline` passes text on argv |
+| `TIRION_TIMEOUT_SEC` | `900` | Per-run Tirion timeout |
+| `GATE_POLL_TIMEOUT_SEC` / `GATE_POLL_INTERVAL_SEC` | `1200` / `20` | Branch gate polling window |
+| `MIN_RUN_HOURS` / `MAX_RUN_HOURS` | `6` / `8` | Night shift minimum duration and hard cap |
+| `WATCH_POLL_SEC` | `300` | Poll interval for new work during a night shift |
+| `SCOUT_SKIP_RISKY` | `true` | Skip hotspots/vulnerabilities/auth paths |
+| `SCOUT_EXTRA_SKIP_RULES` | empty | Comma-separated extra rule ids to skip |
+| `GEMINI_API_KEY` | empty | Optional Gemini embeddings for Omega memory |
+| `EMBED_MODEL` / `EMBED_DIMENSIONS` | `gemini-embedding-001` / `1536` | Embedding model/length |
+| `MEMORY_DB` | `.memory/nightshift.db` | SQLite memory DB (kept across nights) |
+| `OMEGA_MODEL` | `echo` | Omega agents' model (keyless by default) |
+| `UI_PORT` | `4310` | Mission Control port |
+| `DISCORD_WEBHOOK_URL` | empty | Optional morning report delivery |
+
+## Evidence & artifacts
+
+```
+runs/
+  state.json                 current run checkpoint (atomic writes)
+  nightshift.jsonl           append-only event log (every step, gate, scan, resume, heartbeat)
+  MORNING_REPORT.md          latest honest morning report
+  archive/                   previous runs' state + report (fresh runs archive, never delete history)
+  prompts/<issue>-attemptN.md   exact prompt sent to Tirion
+  tirion/<issue>-<ts>.json   raw result-json + exit code + outcome
+  sonar/<branch>.log         raw sonar-scanner output (token redacted)
+.memory/nightshift.db        Omega SQLite memory (fix cards + vectors + graph sources)
 ```
 
-### Run the Crew
-```bash
-# Dry run (exercises Scout, Memory, CodeGraph, Verifier, Report)
-node dist/cli.js run --dry-run
+The Morning Report states the base-branch gate honestly (`gateBefore → gateAfter`): opening PRs does not change the base branch, so it stays `ERROR` until PRs are merged (the report says so). It lists fixed issues with PR links, tests + gate evidence, skipped risky issues, what needs a human, provider drops, degraded embeddings and every crash recovery.
 
-# Full unattended run (e.g. 6-hour shift)
-node dist/cli.js run --hours 6
+## Tests
 
-# Resume after crash / pull-the-plug
-npm run resume
+`npm test` runs 21 offline tests (`node:test` via `tsx`):
 
-# Query Omega vector + graph memory
-npm run memory:ask -- "S1440"
+- **State & config:** checkpoint persistence, mid-issue resume without repeats, fresh-run archiving + unique run ids, dry-run path isolation.
+- **Scout & memory:** risky filtering, Omega memory/ontology/graph/code-graph construction, recall + prior-failure counting.
+- **Verifier:** gate `ERROR` blocks + failed card written + commit-before-scan; polling `NONE → OK`; re-keyed issue at same line fails; sibling issue at another line passes; retry exhaustion → `needs_human`; red tests never scan; Chronicler refuses PR without gate `OK`.
+- **Scanner fallback:** stable content-addressed keys, fix removes exactly one key, Clean-as-You-Code branch gate, seeded backlog coverage.
+- **End-to-end (fake Tirion + temp git repo):** two issues fixed through all gates with a simulated exit-75 provider drop retried identically; repo left clean on `main` with one commit per branch; memory cards + report verified; second fresh night archives state and skips already-fixed issues without invoking Tirion; crash-resume at `branch_created` uses `--resume <session>` with no duplicate branch/commit; crash-resume at `fix_attempted` goes straight to Verifier; repeated Tirion failures end at `needs_human` after `MAX_FIX_RETRIES` with failed cards and a clean repo.
+
+## Repo layout
+
 ```
+src/
+  cli.ts                 run / night / resume / ui / status / report / memory:ask
+  crew.ts                Omega crew registration + state machine loop + night shift polling
+  config.ts              .env loader, config, dry-run path isolation
+  types.ts               state machine + domain types
+  agents/{scout,fixer,verifier,chronicler}.ts
+  sources/sonarqube.ts   SonarCloud client + scanner runner + local-static fallback
+  tools/{tirion,git}.ts  headless Tirion invocation, git/gh/npm helpers
+  memory/{store,ontology,codegraph}.ts
+  state/store.ts         atomic checkpoint + append-only event log + archives
+  ui/server.ts, ui/public/index.html   Mission Control
+  tests/*.test.ts        offline unit + E2E tests
+```
+
+Companion repo `nightshift-target` is the seeded TypeScript API sandbox (52 passing tests, ~21 seeded SonarQube-style issues including fake hardcoded secrets that Scout skips).
 
 ## License
 
-MIT
+MIT — see [LICENSE](LICENSE).

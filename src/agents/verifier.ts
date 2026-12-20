@@ -26,22 +26,19 @@ async function waitForGate(
   config: NightshiftConfig
 ): Promise<QualityGateStatus> {
   const timeoutMs = Math.max(0, config.gatePollTimeoutSec) * 1000;
-  const intervalMs = Math.max(0, config.gatePollIntervalSec) * 1000;
+  const intervalMs = Math.max(100, config.gatePollIntervalSec * 1000);
   const deadline = Date.now() + timeoutMs;
-  let fingerprint = "";
+  let last: QualityGateStatus = "UNKNOWN";
   for (;;) {
-    let status: QualityGateStatus = "UNKNOWN";
     try {
-      status = await sonar.getQualityGateStatus({ branch });
+      last = await sonar.getQualityGateStatus({ branch });
     } catch {
-      status = "UNKNOWN";
+      last = "UNKNOWN";
     }
-    if (status === "OK" || status === "ERROR") return status;
+    if (last === "OK" || last === "ERROR") return last;
     const now = Date.now();
-    // Do not re-poll a gate that has not changed for the whole timeout window.
-    fingerprint = `${status}:${now > deadline}`;
-    if (now >= deadline) return fingerprint.startsWith("NONE") ? "NONE" : status;
-    await sleep(Math.min(Math.max(intervalMs, 1000), Math.max(0, deadline - now)));
+    if (now >= deadline) return last;
+    await sleep(Math.min(intervalMs, Math.max(0, deadline - now)));
   }
 }
 
@@ -157,8 +154,9 @@ export async function runVerifier(
   }
 
   // ---- Gate 3: quality gate OK on the branch (never weakened) --------------
+  // NB: `stats.gateAfter` is reserved for the BASE branch gate at the end of
+  // the shift; a branch gate result is recorded per issue, never as the base.
   const gateStatus = await waitForGate(sonar, branch, config);
-  store.updateStats({ gateAfter: gateStatus });
   store.appendEvent("verifier", "gate.quality", {
     issueKey: issue.key,
     detail: { branch, status: gateStatus },
@@ -172,14 +170,23 @@ export async function runVerifier(
   }
 
   // ---- Gate 4: the targeted issue is gone on the branch -------------------
+  // Re-query by key first. If the key is gone, also check for an equivalent
+  // issue of the same rule re-minted at the SAME line (SonarQube can re-key an
+  // issue when a line's content hash changes). Sibling issues at other lines
+  // of the same file are intentionally NOT treated as a failure.
   const byKey = await sonar.getIssue(issue.key, { branch });
   const sameRuleAndFile = await sonar.findMatchingIssues(issue, { branch });
+  const stillAtLine = sameRuleAndFile.filter((m) => m.line === issue.line);
   store.appendEvent("verifier", "gate.issue_gone", {
     issueKey: issue.key,
-    detail: { stillByKey: Boolean(byKey), stillByRuleAndFile: sameRuleAndFile.map((i) => i.key) },
+    detail: {
+      stillByKey: Boolean(byKey),
+      stillAtLine: stillAtLine.map((i) => i.key),
+      sameRuleElsewhere: sameRuleAndFile.filter((i) => i.line !== issue.line).map((i) => i.key),
+    },
   });
-  if (byKey || sameRuleAndFile.length > 0) {
-    const where = byKey || sameRuleAndFile[0];
+  if (byKey || stillAtLine.length > 0) {
+    const where = byKey || stillAtLine[0];
     return fail(
       `Issue ${issue.rule} is still present on branch ${branch} at ${where.file}:${where.line} (${where.key})`,
       "PASSED",
