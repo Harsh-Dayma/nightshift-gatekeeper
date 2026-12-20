@@ -105,7 +105,9 @@ export async function checkSystemHealth(config: NightshiftConfig): Promise<Syste
       label: "GitHub CLI (gh)",
       detail: ghAuthed
         ? "Authenticated for PR creation"
-        : ghRes.out.split(/\r?\n/)[0] || "Not logged in — run `gh auth login`",
+        : !ghRes.out || /not recognized|not found|ENOENT/i.test(ghRes.out)
+          ? "Not found on PATH — install GitHub CLI or run `gh auth login`"
+          : ghRes.out.split(/\r?\n/)[0].replace(/[,:\s]+$/, "") || "Not logged in — run `gh auth login`",
     },
     memoryDb: {
       ok: true,
