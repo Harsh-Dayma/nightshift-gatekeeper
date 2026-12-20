@@ -203,6 +203,26 @@ export function startUiServer(config: NightshiftConfig): http.Server {
       return;
     }
 
+    if (req.method === "POST" && url.pathname === "/api/crash") {
+      const store = new StateStore(config.runsDir);
+      const targetKey = store.state.activeIssueKey || store.state.queueOrder[0];
+      if (targetKey && store.state.issues[targetKey] && !store.isTerminal(store.state.issues[targetKey].step)) {
+        store.appendEvent("system", "crash.simulated", {
+          issueKey: targetKey,
+          step: store.state.issues[targetKey].step,
+          detail: { reason: "Pull-the-plug test triggered from Studio UI" },
+        });
+      } else {
+        store.appendEvent("system", "crash.simulated", {
+          detail: { reason: "Pull-the-plug test triggered from Studio UI" },
+        });
+      }
+      store.setRunStatus("stopped", store.state.activeAgent, store.state.activeIssueKey);
+      crewRunning = false;
+      sendJson(res, 200, { ok: true, status: "stopped" });
+      return;
+    }
+
     if (req.method === "POST" && url.pathname === "/api/run") {
       if (crewRunning) {
         sendJson(res, 409, { error: "Crew is already running" });
