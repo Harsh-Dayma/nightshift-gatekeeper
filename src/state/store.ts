@@ -11,32 +11,53 @@ import type {
 
 const TERMINAL_STEPS = new Set<IssueStep>(["done", "needs_human", "skipped"]);
 
+export interface StateStoreOptions {
+  /** Explicit run id for a brand new state. */
+  runId?: string;
+  /** Archive any previous state.json and start a new run. */
+  fresh?: boolean;
+  /** "night" (timed shift) or "once" (drain the queue and exit). */
+  mode?: GatekeeperState["mode"];
+}
+
 export class StateStore {
+  readonly runsDir: string;
   readonly statePath: string;
   readonly logPath: string;
+  readonly archiveDir: string;
   state: GatekeeperState;
 
-  constructor(readonly runsDir: string, runId?: string) {
-    fs.mkdirSync(runsDir, { recursive: true });
+  constructor(runsDir: string, opts: StateStoreOptions = {}) {
+    this.runsDir = runsDir;
     this.statePath = path.join(runsDir, "state.json");
     this.logPath = path.join(runsDir, "nightshift.jsonl");
-    this.state = this.loadOrCreate(runId);
+    this.archiveDir = path.join(runsDir, "archive");
+    fs.mkdirSync(runsDir, { recursive: true });
+
+    if (opts.fresh) {
+      this.archivePreviousState();
+      this.state = this.createFresh(opts.runId, opts.mode ?? "once");
+      this.saveState();
+    } else if (fs.existsSync(this.statePath)) {
+      this.state = JSON.parse(fs.readFileSync(this.statePath, "utf8")) as GatekeeperState;
+    } else {
+      // Read-only viewers (UI, `status`) must not create a run file just by looking.
+      this.state = this.createFresh(opts.runId, opts.mode ?? "once");
+    }
   }
 
-  private loadOrCreate(runId?: string): GatekeeperState {
-    if (fs.existsSync(this.statePath)) {
-      const raw = fs.readFileSync(this.statePath, "utf8");
-      const parsed = JSON.parse(raw) as GatekeeperState;
-      return parsed;
-    }
-    const fresh: GatekeeperState = {
+  private createFresh(runId?: string, mode: GatekeeperState["mode"] = "once"): GatekeeperState {
+    const now = new Date().toISOString();
+    return {
       version: 1,
-      runId: runId || `run-${new Date().toISOString().replace(/[:.]/g, "-")}`,
+      runId: runId || `run-${now.replace(/[:.]/g, "-")}`,
+      mode,
       status: "idle",
       activeAgent: null,
       activeIssueKey: null,
+      shiftEndsAt: null,
       stats: {
-        startedAt: new Date().toISOString(),
+        startedAt: now,
         resumedCount: 0,
         tirionRuns: 0,
         tirionResumedSessions: 0,
@@ -44,17 +65,32 @@ export class StateStore {
         totalTokens: 0,
         gateBefore: "UNKNOWN",
         gateAfter: "UNKNOWN",
+        branchesGateOk: 0,
         memoriesRecalled: 0,
+        priorFailureSkips: 0,
         embeddingDegradedCount: 0,
       },
       issues: {},
       queueOrder: [],
     };
-    this.saveState(fresh);
-    return fresh;
+  }
+
+  private archivePreviousState(): void {
+    if (!fs.existsSync(this.statePath)) return;
+    try {
+      const prev = JSON.parse(fs.readFileSync(this.statePath, "utf8")) as { runId?: string };
+      fs.mkdirSync(this.archiveDir, { recursive: true });
+      const safeId = (prev.runId || "unknown").replace(/[^a-zA-Z0-9._-]/g, "-");
+      fs.copyFileSync(this.statePath, path.join(this.archiveDir, `${safeId}.state.json`));
+    } catch {
+      // A corrupt previous state must never block a fresh run.
+      fs.mkdirSync(this.archiveDir, { recursive: true });
+      fs.copyFileSync(this.statePath, path.join(this.archiveDir, `corrupt-${Date.now()}.state.json`));
+    }
   }
 
   private saveState(next: GatekeeperState = this.state): void {
+    fs.mkdirSync(this.runsDir, { recursive: true });
     const tmp = `${this.statePath}.tmp`;
     fs.writeFileSync(tmp, JSON.stringify(next, null, 2), "utf8");
     fs.renameSync(tmp, this.statePath);
@@ -72,17 +108,29 @@ export class StateStore {
       event,
       ...extra,
     };
+    fs.mkdirSync(this.runsDir, { recursive: true });
     fs.appendFileSync(this.logPath, JSON.stringify(entry) + "\n", "utf8");
     return entry;
   }
 
-  setRunStatus(status: GatekeeperState["status"], activeAgent: AgentName | null = null, activeIssueKey: string | null = null): void {
+  setRunStatus(
+    status: GatekeeperState["status"],
+    activeAgent: AgentName | null = null,
+    activeIssueKey: string | null = null
+  ): void {
     this.state.status = status;
     this.state.activeAgent = activeAgent;
     this.state.activeIssueKey = activeIssueKey;
     this.saveState();
   }
 
+  setShift(shiftEndsAt: string | null, mode: GatekeeperState["mode"]): void {
+    this.state.mode = mode;
+    this.state.shiftEndsAt = shiftEndsAt;
+    this.saveState();
+  }
+
+  /** Marks the run as resumable after a restart and returns non-terminal issues. */
   recordResume(): IssueRecord[] {
     const resumable: IssueRecord[] = [];
     this.state.stats.resumedCount += 1;
@@ -124,7 +172,7 @@ export class StateStore {
     this.appendEvent("scout", "issue.discovered", {
       issueKey: issue.key,
       step: initialStep,
-      detail: { rule: issue.rule, file: issue.file, line: issue.line },
+      detail: { rule: issue.rule, file: issue.file, line: issue.line, type: issue.type },
     });
     return rec;
   }
@@ -160,31 +208,26 @@ export class StateStore {
     this.saveState();
   }
 
-  readEvents(limit = 200): RunEvent[] {
+  readEvents(limit = 200, runId?: string): RunEvent[] {
     if (!fs.existsSync(this.logPath)) return [];
     const lines = fs
       .readFileSync(this.logPath, "utf8")
       .split(/\r?\n/)
       .filter(Boolean);
-    return lines
-      .slice(-limit)
-      .map((l) => {
-        try {
-          return JSON.parse(l) as RunEvent;
-        } catch {
-          return null;
-        }
-      })
-      .filter((x): x is RunEvent => x !== null);
+    const events: RunEvent[] = [];
+    for (const line of lines) {
+      try {
+        const ev = JSON.parse(line) as RunEvent;
+        if (runId && ev.runId !== runId) continue;
+        events.push(ev);
+      } catch {
+        // Skip a torn last line from a hard kill.
+      }
+    }
+    return events.slice(-limit);
   }
 
   isTerminal(step: IssueStep): boolean {
     return TERMINAL_STEPS.has(step);
-  }
-
-  reset(): void {
-    if (fs.existsSync(this.statePath)) fs.unlinkSync(this.statePath);
-    if (fs.existsSync(this.logPath)) fs.unlinkSync(this.logPath);
-    this.state = this.loadOrCreate();
   }
 }

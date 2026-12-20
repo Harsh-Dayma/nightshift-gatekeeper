@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "runId": "run-2026-12-20T08-16-03-869Z",
+  "status": "idle",
+  "activeAgent": null,
+  "activeIssueKey": null,
+  "stats": {
+    "startedAt": "2026-12-20T08:16:03.869Z",
+    "resumedCount": 0,
+    "tirionRuns": 0,
+    "tirionResumedSessions": 0,
+    "providerDrops": 0,
+    "totalTokens": 0,
+    "gateBefore": "UNKNOWN",
+    "gateAfter": "UNKNOWN",
+    "memoriesRecalled": 0,
+    "embeddingDegradedCount": 0
+  },
+  "issues": {},
+  "queueOrder": []
+}

@@ -20,8 +20,14 @@ export interface NightshiftMemory {
   embedderEnabled: boolean;
   ontologyId: string;
   recordFixCard(card: FixCardInput): Promise<MemoryRecord>;
+  /**
+   * Embed every record that has no vector yet in ONE batched call (when Gemini is
+   * configured). Deferred instead of per-card so a shift spends the minimum number
+   * of embedding requests. No-op without an embedder (lexical + graph stay active).
+   */
+  flushVectors(): Promise<number>;
   recallSimilarFixes(query: string, limit?: number): Promise<MemorySearchResult[]>;
-  countPriorFailures(rule: string, file: string): Promise<number>;
+  countPriorFailures(rule: string, file: string, excludeRunId?: string): Promise<number>;
   expandGraph(query: string): Promise<{
     entities: Array<{ name: string; kind: string; score: number }>;
     hits: Array<{ sourceId: string; viaEntity: string; score: number }>;
@@ -76,8 +82,11 @@ export async function openNightshiftMemory(
     store = await SqliteVectorMemoryStore.open(config.memoryDbPath);
   }
 
+  const listWorkspace = async (): Promise<MemoryRecord[]> =>
+    (await store.list("workspace")).filter((r) => r.workspaceId === workspaceId);
+
   const graph = createMemoryGraphIndex();
-  const existing = (await store.list("workspace")).filter((r) => r.workspaceId === workspaceId);
+  const existing = await listWorkspace();
   if (existing.length > 0) {
     await graph.ingest(memoryRecordGraphSources(existing));
   }
@@ -111,41 +120,51 @@ export async function openNightshiftMemory(
           file: card.file,
           line: card.line,
           outcome: card.outcome,
+          runId: card.runId ?? null,
           prNumber: card.prNumber ?? null,
           ontology: ontology.id,
         },
       });
-      if (embedderEnabled) {
-        try {
-          await store.indexVectors();
-        } catch (err) {
-          onDegraded?.(`indexVectors degraded: ${String(err)}`);
-        }
-      }
       await graph.ingest(memoryRecordGraphSources([rec]));
       return rec;
     },
 
+    async flushVectors(): Promise<number> {
+      if (!embedderEnabled) return 0;
+      try {
+        return await store.indexVectors();
+      } catch (err) {
+        onDegraded?.(`indexVectors degraded: ${String(err)}`);
+        return 0;
+      }
+    },
+
     async recallSimilarFixes(query: string, limit = 3): Promise<MemorySearchResult[]> {
+      const all = await listWorkspace();
+      const fixed = all.filter((r) => r.tags?.includes("outcome:fixed"));
+      // Nothing has ever been fixed yet → no need to spend an embedding call.
+      if (fixed.length === 0) return [];
+      const fixedIds = new Set(fixed.map((r) => r.id));
       const hits = await store.search({
         text: query,
         scopes: ["workspace"],
         workspaceId,
-        limit: limit * 3,
+        limit: Math.max(limit * 3, fixed.length),
       });
-      return hits
-        .filter((h) => h.record.tags?.includes("outcome:fixed"))
-        .slice(0, limit);
+      return hits.filter((h) => fixedIds.has(h.record.id)).slice(0, limit);
     },
 
-    async countPriorFailures(rule: string, file: string): Promise<number> {
-      const all = (await store.list("workspace")).filter((r) => r.workspaceId === workspaceId);
-      return all.filter(
-        (r) =>
-          r.tags?.includes("outcome:failed") &&
-          r.tags?.includes(`rule:${rule}`) &&
-          r.tags?.includes(`file:${file}`)
-      ).length;
+    async countPriorFailures(rule: string, file: string, excludeRunId?: string): Promise<number> {
+      const all = await listWorkspace();
+      return all.filter((r) => {
+        if (!r.tags?.includes("outcome:failed")) return false;
+        if (!r.tags?.includes(`rule:${rule}`) || !r.tags?.includes(`file:${file}`)) return false;
+        if (excludeRunId) {
+          const runId = (r.metadata as Record<string, unknown> | undefined)?.runId;
+          if (runId === excludeRunId) return false;
+        }
+        return true;
+      }).length;
     },
 
     async expandGraph(query: string) {
@@ -169,7 +188,7 @@ export async function openNightshiftMemory(
     },
 
     async listAll(): Promise<MemoryRecord[]> {
-      return (await store.list("workspace")).filter((r) => r.workspaceId === workspaceId);
+      return listWorkspace();
     },
 
     async close(): Promise<void> {

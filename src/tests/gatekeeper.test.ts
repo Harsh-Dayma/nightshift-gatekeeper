@@ -19,7 +19,7 @@ function makeTempDir(prefix: string): string {
 describe("StateStore & pull-the-plug resume", () => {
   it("persists checkpoints and resumes mid-issue without repeating terminal steps", () => {
     const dir = makeTempDir("ng-state-");
-    const store1 = new StateStore(dir, "test-run-1");
+    const store1 = new StateStore(dir, { runId: "test-run-1", fresh: true });
 
     const doneIssue: SonarIssue = {
       key: "AZ-1",

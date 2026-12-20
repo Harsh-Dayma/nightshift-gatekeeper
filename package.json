@@ -1,31 +1,35 @@
 {
   "name": "nightshift-gatekeeper",
-  "version": "0.1.0",
-  "description": "An Omega agent crew that fixes SonarQube tech-debt overnight via Tirion, gates every PR on tests + quality gate, and remembers every attempt.",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Omega agent crew that fixes SonarQube tech-debt overnight through Tirion, refuses to open a PR until tests and the quality gate pass, and remembers every attempt.",
   "type": "module",
   "license": "MIT",
-  "bin": {
-    "nightshift": "./dist/cli.js"
+  "engines": {
+    "node": ">=22.18.0"
   },
   "scripts": {
-    "build": "tsc",
-    "start": "node dist/cli.js run",
-    "resume": "node dist/cli.js resume",
-    "ui": "node dist/cli.js ui",
-    "report": "node dist/cli.js report",
-    "memory:ask": "node dist/cli.js memory:ask",
-    "test": "npm run build && node --test dist/tests/*.test.js"
+    "start": "tsx src/cli.ts",
+    "run": "tsx src/cli.ts run",
+    "once": "tsx src/cli.ts run",
+    "night": "tsx src/cli.ts night",
+    "resume": "tsx src/cli.ts resume",
+    "plan": "tsx src/cli.ts run --dry-run",
+    "ui": "tsx src/cli.ts ui",
+    "status": "tsx src/cli.ts status",
+    "report": "tsx src/cli.ts report",
+    "memory:ask": "tsx src/cli.ts memory:ask",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test src/tests/*.test.ts"
   },
   "dependencies": {
-    "@future-agi/omega-core": "^1.8.0",
-    "@future-agi/omega-memory": "^1.8.0",
-    "@future-agi/omega-sdk": "^1.8.0"
+    "@future-agi/omega-core": "1.8.0",
+    "@future-agi/omega-memory": "1.8.0",
+    "@future-agi/omega-sdk": "1.8.0"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
+    "tsx": "^4.19.2",
     "typescript": "^5.7.2"
-  },
-  "engines": {
-    "node": ">=22.18.0"
   }
 }

@@ -29,7 +29,7 @@ export function buildNightshiftOntology(): MemoryOntology {
         id: "issue_key",
         label: "Issue Key",
         description: "A SonarQube or local static issue key.",
-        patterns: ["^(AZ-[A-Za-z0-9_-]+|LOCAL-\\d+)$"],
+        patterns: ["^(AZ-[A-Za-z0-9_-]+|[A-Za-z0-9]{2,}-[A-Za-z0-9_-]+)$"],
         cues: ["issue", "key"],
       },
       {

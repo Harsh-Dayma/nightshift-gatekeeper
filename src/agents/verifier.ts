@@ -1,9 +1,9 @@
 import type { NightshiftConfig } from "../config.js";
 import type { NightshiftMemory } from "../memory/store.js";
-import type { SonarClient } from "../sources/sonarqube.js";
+import type { QualityGateStatus, SonarClient } from "../sources/sonarqube.js";
 import type { StateStore } from "../state/store.js";
-import { runTargetTests } from "../tools/git.js";
-import type { IssueRecord } from "../types.js";
+import { commitAll, runTargetCoverage, runTargetTests } from "../tools/git.js";
+import type { IssueRecord, IssueStep } from "../types.js";
 
 export interface VerifierOutcome {
   passed: boolean;
@@ -12,12 +12,47 @@ export interface VerifierOutcome {
   error?: string;
 }
 
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 /**
- * Enforces all four gates before Chronicler is allowed to open a PR:
- * 1. Target repo `npm test` passes
- * 2. SonarQube scan / status checked
- * 3. Quality gate is OK (or no blocker regressions)
- * 4. The targeted issue key is gone
+ * Poll the branch quality gate until it is decided (OK / ERROR). "NONE" or
+ * "UNKNOWN" means SonarQube has not finished processing the scan yet.
+ */
+async function waitForGate(
+  sonar: SonarClient,
+  branch: string,
+  config: NightshiftConfig
+): Promise<QualityGateStatus> {
+  const timeoutMs = Math.max(0, config.gatePollTimeoutSec) * 1000;
+  const intervalMs = Math.max(0, config.gatePollIntervalSec) * 1000;
+  const deadline = Date.now() + timeoutMs;
+  let fingerprint = "";
+  for (;;) {
+    let status: QualityGateStatus = "UNKNOWN";
+    try {
+      status = await sonar.getQualityGateStatus({ branch });
+    } catch {
+      status = "UNKNOWN";
+    }
+    if (status === "OK" || status === "ERROR") return status;
+    const now = Date.now();
+    // Do not re-poll a gate that has not changed for the whole timeout window.
+    fingerprint = `${status}:${now > deadline}`;
+    if (now >= deadline) return fingerprint.startsWith("NONE") ? "NONE" : status;
+    await sleep(Math.min(Math.max(intervalMs, 1000), Math.max(0, deadline - now)));
+  }
+}
+
+/**
+ * Verifier: ALL FOUR gates must pass before Chronicler may open a PR.
+ *   1. `npm test` is green in the target repo
+ *   2. a SonarQube analysis for the branch was triggered and succeeded
+ *   3. the branch's quality gate is OK (never weakened, never skipped)
+ *   4. the issue is gone on that branch (re-queried by key and by rule+file)
+ * Any failure records evidence and sends the issue back for a retry (≤ maxRetries)
+ * or to needs_human.
  */
 export async function runVerifier(
   rec: IssueRecord,
@@ -28,61 +63,136 @@ export async function runVerifier(
   fixSummary: string
 ): Promise<VerifierOutcome> {
   const { issue } = rec;
+  const branch = rec.branch || "";
 
-  // Gate 1: Tests
-  const testRes = await runTargetTests(config.targetRepoDir);
-  if (!testRes.ok) {
-    const err = `Tests failed: ${testRes.stderr || testRes.stdout}`.slice(0, 600);
+  const fail = async (
+    err: string,
+    testsSummary: string,
+    gateStatus: string,
+    forceNeedsHuman = false
+  ): Promise<VerifierOutcome> => {
+    const clipped = err.slice(0, 800);
     const nextRetries = rec.retries + 1;
-    const nextStep = nextRetries > config.maxRetries ? "needs_human" : "fix_failed";
+    const nextStep: IssueStep =
+      forceNeedsHuman || nextRetries > config.maxRetries ? "needs_human" : "fix_failed";
     store.transition(issue.key, "verifier", nextStep, {
       retries: nextRetries,
-      lastError: err,
-    });
-    await memory.recordFixCard({
-      issueKey: issue.key,
-      rule: issue.rule,
-      file: issue.file,
-      line: issue.line,
-      message: issue.message,
-      outcome: "failed",
-      summary: fixSummary,
-      testsSummary: "FAILED",
-      error: err,
-    });
-    return { passed: false, testsSummary: "FAILED", gateStatus: "UNKNOWN", error: err };
-  }
-
-  store.transition(issue.key, "verifier", "tests_passed");
-
-  // Gate 2 & 3: SonarQube quality gate + Gate 4: Issue gone
-  const remainingIssue = await sonar.getIssue(issue.key);
-  const gateStatus = await sonar.getQualityGateStatus();
-  store.updateStats({ gateAfter: gateStatus });
-
-  if (remainingIssue) {
-    const err = `Issue ${issue.key} still present at ${remainingIssue.file}:${remainingIssue.line}`;
-    const nextRetries = rec.retries + 1;
-    const nextStep = nextRetries > config.maxRetries ? "needs_human" : "fix_failed";
-    store.transition(issue.key, "verifier", nextStep, {
-      retries: nextRetries,
-      lastError: err,
-    });
-    await memory.recordFixCard({
-      issueKey: issue.key,
-      rule: issue.rule,
-      file: issue.file,
-      line: issue.line,
-      message: issue.message,
-      outcome: "failed",
-      summary: fixSummary,
-      testsSummary: "PASSED",
+      lastError: clipped,
+      testsSummary,
       gateStatus,
-      error: err,
     });
-    return { passed: false, testsSummary: "PASSED", gateStatus, error: err };
+    await memory.recordFixCard({
+      issueKey: issue.key,
+      rule: issue.rule,
+      file: issue.file,
+      line: issue.line,
+      message: issue.message,
+      outcome: "failed",
+      runId: store.state.runId,
+      summary: fixSummary,
+      testsSummary,
+      gateStatus,
+      error: clipped,
+    });
+    return { passed: false, testsSummary, gateStatus, error: clipped };
+  };
+
+  if (!branch) {
+    return fail("No branch recorded for this issue", "NOT_RUN", "UNKNOWN", true);
   }
 
-  store.transition(issue.key, "verifier", "scan_passed");
+  // ---- Gate 1: tests -------------------------------------------------------
+  const testRes = await runTargetTests(config.targetRepoDir);
+  store.appendEvent("verifier", "gate.tests", {
+    issueKey: issue.key,
+    detail: { ok: testRes.ok, code: testRes.code },
+  });
+  if (!testRes.ok) {
+    const err = `Tests failed: ${testRes.stderr || testRes.stdout || `exit ${testRes.code}`}`;
+    return fail(err, "FAILED", "NOT_CHECKED");
+  }
+
+  store.transition(issue.key, "verifier", "tests_passed", { testsSummary: "PASSED" });
+
+  // Commit the verified working tree on the branch before analysis, so the scan
+  // measures exactly what a PR would contain.
+  const commit = await commitAll(
+    config.targetRepoDir,
+    `fix(${issue.rule}): resolve ${issue.key} in ${issue.file}`
+  );
+  store.appendEvent("verifier", "change.committed", {
+    issueKey: issue.key,
+    detail: { branch, committed: commit.committed, error: commit.error },
+  });
+  if (!commit.ok) {
+    return fail(`Could not commit the fix: ${commit.error || "git error"}`, "PASSED", "NOT_CHECKED");
+  }
+
+  // ---- Gate 2: trigger SonarQube analysis ----------------------------------
+  if (sonar.mode === "sonarcloud") {
+    // Best-effort coverage report so the scanner can send LCOV data.
+    const cov = await runTargetCoverage(config.targetRepoDir);
+    store.appendEvent("verifier", "coverage.generated", {
+      issueKey: issue.key,
+      detail: { ok: cov.ok, code: cov.code },
+    });
+  }
+  const scan = await sonar.runAnalysis({ branch });
+  store.appendEvent("verifier", "scan.triggered", {
+    issueKey: issue.key,
+    detail: {
+      ok: scan.ok,
+      mode: scan.mode,
+      exitCode: scan.exitCode,
+      summary: scan.summary,
+      logPath: scan.logPath,
+    },
+  });
+  if (!scan.ok) {
+    return fail(
+      `SonarQube scan failed (exit ${scan.exitCode}): ${scan.summary}`,
+      "PASSED",
+      "NOT_CHECKED"
+    );
+  }
+
+  // ---- Gate 3: quality gate OK on the branch (never weakened) --------------
+  const gateStatus = await waitForGate(sonar, branch, config);
+  store.updateStats({ gateAfter: gateStatus });
+  store.appendEvent("verifier", "gate.quality", {
+    issueKey: issue.key,
+    detail: { branch, status: gateStatus },
+  });
+  if (gateStatus !== "OK") {
+    return fail(
+      `Quality gate is ${gateStatus} on branch ${branch} (scanner evidence: ${scan.logPath || scan.summary})`,
+      "PASSED",
+      gateStatus
+    );
+  }
+
+  // ---- Gate 4: the targeted issue is gone on the branch -------------------
+  const byKey = await sonar.getIssue(issue.key, { branch });
+  const sameRuleAndFile = await sonar.findMatchingIssues(issue, { branch });
+  store.appendEvent("verifier", "gate.issue_gone", {
+    issueKey: issue.key,
+    detail: { stillByKey: Boolean(byKey), stillByRuleAndFile: sameRuleAndFile.map((i) => i.key) },
+  });
+  if (byKey || sameRuleAndFile.length > 0) {
+    const where = byKey || sameRuleAndFile[0];
+    return fail(
+      `Issue ${issue.rule} is still present on branch ${branch} at ${where.file}:${where.line} (${where.key})`,
+      "PASSED",
+      gateStatus
+    );
+  }
+
+  store.updateStats({ branchesGateOk: store.state.stats.branchesGateOk + 1 });
+  store.transition(issue.key, "verifier", "scan_passed", {
+    testsSummary: "PASSED",
+    gateStatus,
+    scanEvidence: scan.logPath || scan.summary,
+    lastError: undefined,
+  });
   return { passed: true, testsSummary: "PASSED", gateStatus };
 }

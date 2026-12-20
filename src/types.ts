@@ -39,6 +39,10 @@ export interface IssueRecord {
   relatedTests?: string[];
   recalledHints?: string[];
   tokensUsed?: number;
+  testsSummary?: string;
+  gateStatus?: string;
+  scanEvidence?: string;
+  prSkipped?: boolean;
   updatedAt: string;
 }
 
@@ -50,18 +54,26 @@ export interface RunStats {
   tirionResumedSessions: number;
   providerDrops: number;
   totalTokens: number;
+  /** Quality gate on the base branch when the shift started. */
   gateBefore: "OK" | "ERROR" | "NONE" | "UNKNOWN";
+  /** Quality gate on the base branch when the shift ended. */
   gateAfter: "OK" | "ERROR" | "NONE" | "UNKNOWN";
+  /** Number of branches whose own SonarQube gate passed OK. */
+  branchesGateOk: number;
   memoriesRecalled: number;
+  priorFailureSkips: number;
   embeddingDegradedCount: number;
 }
 
 export interface GatekeeperState {
   version: 1;
   runId: string;
+  mode: "once" | "night";
   status: "idle" | "running" | "completed" | "stopped";
   activeAgent: AgentName | null;
   activeIssueKey: string | null;
+  /** ISO timestamp when a timed shift (night / --hours) is scheduled to end. */
+  shiftEndsAt: string | null;
   stats: RunStats;
   issues: Record<string, IssueRecord>;
   queueOrder: string[];
@@ -85,6 +97,7 @@ export interface FixCardInput {
   message: string;
   outcome: "fixed" | "failed" | "skipped";
   summary: string;
+  runId?: string;
   testsSummary?: string;
   gateStatus?: string;
   prNumber?: number;
