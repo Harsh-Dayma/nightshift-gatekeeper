@@ -433,7 +433,7 @@
       flex-wrap: wrap;
     }
 
-    .section { padding-block: 4.25rem; border-block-start: 1px solid var(--border); }
+    .section { padding-block: 4.25rem; border-block-start: 1px solid var(--border); scroll-margin-top: 5rem; }
     .eyebrow {
       font-family: var(--mono);
       font-size: 0.7rem;
@@ -533,6 +533,7 @@
     @media (max-width: 640px) {
       .wb-shell { padding: 0.9rem 0.9rem 2.25rem; }
       .header-inner { padding: 0.5rem 0.85rem; gap: 0.45rem; }
+      .nav-links { inline-size: 100%; justify-content: center; order: 3; }
       .nav-tab { padding: 0.28rem 0.62rem; font-size: 0.76rem; }
       #cmdOpenBtn, #openWorkbenchBtn { display: none; }
     }
@@ -593,11 +594,13 @@
       display: grid;
       grid-template-columns: minmax(0, 1fr) 23.5rem;
       gap: 1.2rem;
-      align-items: start;
+      align-items: stretch;
     }
     @media (max-width: 1060px) { .wb-grid { grid-template-columns: minmax(0, 1fr); } }
 
     .wb-main-card {
+      display: flex;
+      flex-direction: column;
       border: 1px solid var(--border);
       border-radius: 12px;
       background: var(--surface);
@@ -647,10 +650,10 @@
     }
 
     .wb-pane { display: none; }
-    .wb-pane.active { display: block; }
+    .wb-pane.active { display: flex; flex-direction: column; flex: 1 1 auto; min-block-size: 0; }
 
-    /* Accessible Responsive Table */
-    .table-wrapper { overflow: auto; max-inline-size: 100%; max-block-size: 33rem; container-type: inline-size; scrollbar-gutter: stable; }
+    /* Accessible Responsive Table (no cramped vertical scroll box on desktop) */
+    .table-wrapper { flex: 1 1 auto; overflow-x: auto; overflow-y: visible; max-inline-size: 100%; container-type: inline-size; }
     table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.8125rem; }
     thead { position: sticky; inset-block-start: 0; z-index: 2; background: var(--elevated); }
     th {
@@ -727,6 +730,7 @@
       gap: 1rem;
       align-items: stretch;
       margin-block-start: 0.9rem;
+      min-block-size: clamp(34rem, 70vh, 46rem);
     }
     @media (max-width: 1080px) { .kg-workspace-grid { grid-template-columns: minmax(0, 1fr); } }
 
@@ -738,7 +742,7 @@
       border: 1px solid rgba(121, 155, 255, 0.22);
       border-radius: 14px;
       overflow: hidden;
-      min-block-size: 40rem;
+      min-block-size: clamp(34rem, 70vh, 46rem);
       box-shadow: 0 24px 60px rgba(4, 8, 18, 0.42);
       scroll-margin-top: 4.5rem;
     }
@@ -885,7 +889,7 @@
       display: grid;
       gap: 0.85rem;
       overflow-y: auto;
-      max-block-size: 38.5rem;
+      flex: 1 1 auto;
       align-content: start;
     }
     .kg-meta-grid {
@@ -929,7 +933,7 @@
     .kg-rel-btn:hover { border-color: #22d3ee; background: #16233d; }
 
     /* Event Stream & Report */
-    .log-stream { max-block-size: 30rem; overflow-y: auto; padding: 0.75rem 1rem; font-family: var(--mono); font-size: 0.74rem; }
+    .log-stream { flex: 1 1 auto; overflow-y: auto; padding: 0.75rem 1rem; font-family: var(--mono); font-size: 0.74rem; }
     .log-row {
       display: grid; grid-template-columns: 4.5rem 5.5rem 11rem 1fr; gap: 0.65rem;
       padding: 0.34rem 0; border-block-end: 1px dashed var(--border); align-items: baseline;
@@ -2184,7 +2188,7 @@
             <span style="color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(e.issueKey || "")} ${escapeHtml(e.detail ? JSON.stringify(e.detail) : "")}</span>
           </div>
         `).join("")
-        : `<div class="mono" style="padding:0.75rem;color:var(--muted);">No logged events in <code>runs/nightshift.jsonl</code> yet.</div>`;
+        : `<div style="display:grid;place-items:center;min-block-size:18rem;padding:2rem;text-align:center;color:var(--muted);"><div><strong style="color:var(--text);display:block;margin-bottom:0.35rem;">No logged events yet</strong><span>Events from <code>runs/nightshift.jsonl</code> appear here in real time once you start a Dry Run, Single Pass, or 6-Hour Shift.</span></div></div>`;
     }
 
     // =========================================================================
@@ -2331,6 +2335,7 @@
         }
       }
       applyGraphSearchHighlight();
+      if (!app.kgSelectedId) renderDefaultKgHubs();
     }
 
     function runCyLayout() {
@@ -2431,22 +2436,51 @@
       });
     }
 
+    function renderDefaultKgHubs() {
+      const g = activeGraph();
+      const linksBox = document.getElementById("kgSelLinks");
+      if (!g?.nodes?.length) { linksBox.innerHTML = ""; return; }
+      const deg = new Map();
+      for (const e of g.edges || []) {
+        deg.set(e.from, (deg.get(e.from) || 0) + 1);
+        deg.set(e.to, (deg.get(e.to) || 0) + 1);
+      }
+      const top = g.nodes.slice().sort((a, b) => (deg.get(b.id) || 0) - (deg.get(a.id) || 0)).slice(0, 6);
+      linksBox.innerHTML = top.map((n) => `
+        <button class="kg-rel-btn" type="button" data-nav="${escapeHtml(n.id)}">
+          <span class="mono" style="color:#8ea1c0;">${escapeHtml(n.kind)} · ${deg.get(n.id) || 0} links</span>
+          <strong>${escapeHtml(n.label)}</strong>
+        </button>
+      `).join("");
+      linksBox.querySelectorAll("button[data-nav]").forEach((b) => {
+        b.addEventListener("click", () => {
+          const targetId = b.dataset.nav;
+          app.kgCollapsedNodes.delete(targetId);
+          initOrUpdateCytoscape(false);
+          selectGraphEntity(targetId);
+          const cyNode = app.cy?.getElementById(targetId);
+          if (cyNode && cyNode.length) app.cy.animate({ center: { eles: cyNode }, duration: 280 });
+        });
+      });
+    }
+
     function clearGraphSelection() {
       app.kgSelectedId = null;
       app.kgExpandedFocusIds = null;
       if (app.cy) app.cy.elements().removeClass("dimmed highlighted selected-root");
       document.getElementById("kgExpandBtn").disabled = true;
       document.getElementById("kgCollapseBtn").disabled = true;
-      document.getElementById("kgSelType").textContent = "none";
-      document.getElementById("kgSelName").textContent = "Select a node";
-      document.getElementById("kgSelSub").textContent = "Click any node in the canvas to inspect source evidence, timestamps, and connected relationships.";
+      document.getElementById("kgSelType").textContent = "overview";
+      document.getElementById("kgSelName").textContent = "Select an entity";
+      document.getElementById("kgSelSub").textContent = "Click any node in the graph or choose a top hub below to inspect relationships, evidence, and timestamps.";
       document.getElementById("kgSelDesc").textContent = "";
       ["kgSelSource", "kgSelConnCount", "kgSelFirst", "kgSelLast", "kgSelRelTypes", "kgSelConfidence"].forEach((id) => {
         document.getElementById(id).textContent = "—";
       });
-      document.getElementById("kgSelEvidence").textContent = "No entity selected.";
-      document.getElementById("kgSelLinks").innerHTML = "";
+      document.getElementById("kgSelEvidence").textContent = "No entity selected yet.";
+      renderDefaultKgHubs();
       applyGraphSearchHighlight();
+      if (!app.kgSelectedId) renderDefaultKgHubs();
     }
 
     // Graph Toolbar Controls
