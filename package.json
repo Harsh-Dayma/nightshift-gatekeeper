@@ -1,0 +1,31 @@
+{
+  "name": "nightshift-gatekeeper",
+  "version": "0.1.0",
+  "description": "An Omega agent crew that fixes SonarQube tech-debt overnight via Tirion, gates every PR on tests + quality gate, and remembers every attempt.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "nightshift": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/cli.js run",
+    "resume": "node dist/cli.js resume",
+    "ui": "node dist/cli.js ui",
+    "report": "node dist/cli.js report",
+    "memory:ask": "node dist/cli.js memory:ask",
+    "test": "npm run build && node --test dist/tests/*.test.js"
+  },
+  "dependencies": {
+    "@future-agi/omega-core": "^1.8.0",
+    "@future-agi/omega-memory": "^1.8.0",
+    "@future-agi/omega-sdk": "^1.8.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.7.2"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  }
+}

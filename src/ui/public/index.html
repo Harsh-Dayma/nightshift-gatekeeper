@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nightshift Gatekeeper — Mission Control</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-alt: #f1f3f6;
+      --border: #dfe3ea;
+      --text: #111827;
+      --muted: #5b6472;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --ok: #15803d;
+      --ok-bg: #f0fdf4;
+      --ok-border: #bbf7d0;
+      --err: #b91c1c;
+      --err-bg: #fef2f2;
+      --err-border: #fecaca;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --mono: "JetBrains Mono", "Cascadia Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    [data-theme="dark"] {
+      --bg: #0c1017;
+      --surface: #131922;
+      --surface-alt: #1a2230;
+      --border: #263042;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #60a5fa;
+      --accent-soft: #172554;
+      --ok: #4ade80;
+      --ok-bg: #052e16;
+      --ok-border: #166534;
+      --err: #f87171;
+      --err-bg: #450a0a;
+      --err-border: #991b1b;
+      --warn: #fbbf24;
+      --warn-bg: #451a03;
+      --warn-border: #92400e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border: 1.5px solid var(--text);
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .brand .sub {
+      font-size: 12px;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--surface-alt); }
+    .btn-primary {
+      background: var(--text);
+      color: var(--surface);
+      border-color: var(--text);
+    }
+    .btn-primary:hover { opacity: 0.9; background: var(--text); }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+    .badge.ok { color: var(--ok); background: var(--ok-bg); border-color: var(--ok-border); }
+    .badge.err { color: var(--err); background: var(--err-bg); border-color: var(--err-border); }
+    .badge.warn { color: var(--warn); background: var(--warn-bg); border-color: var(--warn-border); }
+    .badge.info { color: var(--accent); background: var(--accent-soft); border-color: var(--border); }
+    .wrap {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+      display: grid;
+      gap: 16px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+    .kpi-label {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .kpi-value {
+      margin-top: 6px;
+      font-size: 22px;
+      font-weight: 600;
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-sub {
+      margin-top: 2px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .agent-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      background: var(--surface);
+      position: relative;
+    }
+    .agent-box.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .agent-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+    .agent-name {
+      font-weight: 600;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .agent-role {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .split {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 1024px) {
+      .split, .pipeline { grid-template-columns: 1fr; }
+    }
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 0 12px;
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th {
+      text-align: left;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 8px;
+    }
+    td {
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    .mono {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .input {
+      flex: 1;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 12.5px;
+    }
+    .log-list {
+      max-height: 290px;
+      overflow-y: auto;
+      font-family: var(--mono);
+      font-size: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+    .log-line {
+      padding: 3px 0;
+      border-bottom: 1px dashed var(--border);
+      word-break: break-word;
+    }
+    .log-line:last-child { border-bottom: none; }
+    pre.report {
+      margin: 0;
+      white-space: pre-wrap;
+      font-family: var(--mono);
+      font-size: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    .graph-box {
+      width: 100%;
+      height: 250px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface-alt);
+    }
+    .hit-item {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-bottom: 8px;
+      background: var(--surface-alt);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">NG</div>
+      <div>
+        <h1>Nightshift Gatekeeper</h1>
+        <div class="sub" id="subtitle">Omega Crew · Tirion Worker · SonarQube Gate</div>
+      </div>
+    </div>
+    <div class="controls">
+      <span class="badge" id="statusBadge">IDLE</span>
+      <span class="badge" id="gateBadge">GATE: UNKNOWN</span>
+      <button class="btn" id="themeBtn" type="button">Dark / Light</button>
+      <button class="btn" id="resumeBtn" type="button">Resume Checkpoint</button>
+      <button class="btn" id="dryRunBtn" type="button">Dry Run</button>
+      <button class="btn btn-primary" id="runBtn" type="button">Start Shift</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="kpi-grid">
+      <div class="card">
+        <div class="kpi-label">Issues Fixed</div>
+        <div class="kpi-value" id="kpiFixed">0 / 0</div>
+        <div class="kpi-sub" id="kpiSkipped">0 skipped · 0 needs human</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Quality Gate</div>
+        <div class="kpi-value" id="kpiGate">UNKNOWN</div>
+        <div class="kpi-sub" id="kpiGateBefore">Initial: UNKNOWN</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Tirion Executions</div>
+        <div class="kpi-value" id="kpiTirion">0</div>
+        <div class="kpi-sub" id="kpiTirionSub">0 resumed · 0 drops</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Crash Recoveries</div>
+        <div class="kpi-value" id="kpiResumes">0</div>
+        <div class="kpi-sub" id="kpiTokens">0 tokens</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Omega Memory</div>
+        <div class="kpi-value" id="kpiMemory">0</div>
+        <div class="kpi-sub" id="kpiEmbedder">SQLite + Graph</div>
+      </div>
+    </section>
+
+    <section class="pipeline" id="pipeline">
+      <div class="agent-box" data-agent="scout">
+        <div class="agent-head"><span class="agent-name">1. Scout</span><span class="badge">Planner</span></div>
+        <div class="agent-role">Queries SonarQube, filters risky auth/crypto, ranks by blast radius.</div>
+      </div>
+      <div class="agent-box" data-agent="fixer">
+        <div class="agent-head"><span class="agent-name">2. Fixer</span><span class="badge">Tirion</span></div>
+        <div class="agent-role">Recalls top-3 past fixes, creates branch, runs headless Tirion.</div>
+      </div>
+      <div class="agent-box" data-agent="verifier">
+        <div class="agent-head"><span class="agent-name">3. Verifier</span><span class="badge">Gate</span></div>
+        <div class="agent-role">Requires tests green + SonarQube scan + gate OK + issue gone.</div>
+      </div>
+      <div class="agent-box" data-agent="chronicler">
+        <div class="agent-head"><span class="agent-name">4. Chronicler</span><span class="badge">PR + Report</span></div>
+        <div class="agent-role">Opens PR via gh, writes runs/nightshift.jsonl + MORNING_REPORT.md.</div>
+      </div>
+    </section>
+
+    <section class="split">
+      <div class="card">
+        <div class="section-title">
+          <span>Issue Queue &amp; State Machine</span>
+          <span class="mono" id="queueCount">0 items</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Key</th>
+                <th>Rule</th>
+                <th>Location</th>
+                <th>Blast</th>
+                <th>Step</th>
+                <th>Retries</th>
+              </tr>
+            </thead>
+            <tbody id="queueBody">
+              <tr><td colspan="6" style="color:var(--muted)">No issues queued yet. Click "Dry Run" or "Start Shift".</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <span>Memory &amp; Knowledge Graph</span>
+          <span class="mono" id="ontologyTag">@omega/memory</span>
+        </div>
+        <div class="search-row">
+          <input class="input" id="memQuery" placeholder="Ask memory (e.g. S1440 or src/auth/session.ts)" />
+          <button class="btn" id="memAskBtn" type="button">Ask</button>
+        </div>
+        <div id="memResults" style="margin-bottom: 12px;"></div>
+        <svg class="graph-box" id="graphSvg" viewBox="0 0 440 250"></svg>
+      </div>
+    </section>
+
+    <section class="split">
+      <div class="card">
+        <div class="section-title">
+          <span>Durable Event Log (runs/nightshift.jsonl)</span>
+          <span class="mono" id="eventCount">0 events</span>
+        </div>
+        <div class="log-list" id="eventLog"></div>
+      </div>
+      <div class="card">
+        <div class="section-title">
+          <span>Morning Report (MORNING_REPORT.md)</span>
+          <span class="mono">Honest Summary</span>
+        </div>
+        <pre class="report" id="reportPreview">No report generated yet.</pre>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const themeBtn = document.getElementById("themeBtn");
+    themeBtn.addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+    });
+
+    function stepBadgeClass(step) {
+      if (step === "done") return "ok";
+      if (step === "needs_human" || step === "fix_failed") return "err";
+      if (step === "skipped") return "warn";
+      return "info";
+    }
+
+    async function refreshState() {
+      try {
+        const res = await fetch("/api/state");
+        const data = await res.json();
+        const st = data.state;
+        const issues = (st.queueOrder || []).map((k) => st.issues[k]).filter(Boolean);
+        const fixed = issues.filter((r) => r.step === "done").length;
+        const skipped = issues.filter((r) => r.step === "skipped").length;
+        const human = issues.filter((r) => r.step === "needs_human").length;
+
+        document.getElementById("subtitle").textContent =
+          `Project: ${data.projectKey} · Source: ${data.sonarMode} · Files: ${data.codeFilesCount}`;
+
+        const sb = document.getElementById("statusBadge");
+        sb.textContent = (data.crewRunning ? "RUNNING" : st.status).toUpperCase();
+        sb.className = "badge " + (data.crewRunning ? "info" : st.status === "completed" ? "ok" : "warn");
+
+        const gb = document.getElementById("gateBadge");
+        gb.textContent = `GATE: ${st.stats.gateAfter}`;
+        gb.className = "badge " + (st.stats.gateAfter === "OK" ? "ok" : st.stats.gateAfter === "ERROR" ? "err" : "warn");
+
+        document.getElementById("kpiFixed").textContent = `${fixed} / ${issues.length}`;
+        document.getElementById("kpiSkipped").textContent = `${skipped} skipped · ${human} needs human`;
+        document.getElementById("kpiGate").textContent = st.stats.gateAfter;
+        document.getElementById("kpiGateBefore").textContent = `Initial: ${st.stats.gateBefore}`;
+        document.getElementById("kpiTirion").textContent = String(st.stats.tirionRuns);
+        document.getElementById("kpiTirionSub").textContent = `${st.stats.tirionResumedSessions} resumed · ${st.stats.providerDrops} drops`;
+        document.getElementById("kpiResumes").textContent = String(st.stats.resumedCount);
+        document.getElementById("kpiTokens").textContent = `${(st.stats.totalTokens || 0).toLocaleString()} tokens`;
+        document.getElementById("kpiMemory").textContent = String(data.memoryCount);
+        document.getElementById("kpiEmbedder").textContent = data.embedderEnabled ? "Gemini Vectors + Graph" : "SQLite Lexical + Graph";
+
+        document.querySelectorAll(".agent-box").forEach((el) => {
+          el.classList.toggle("active", el.getAttribute("data-agent") === st.activeAgent);
+        });
+
+        document.getElementById("queueCount").textContent = `${issues.length} items`;
+        const tbody = document.getElementById("queueBody");
+        if (issues.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" style="color:var(--muted)">No issues queued yet.</td></tr>';
+        } else {
+          tbody.innerHTML = issues
+            .map((r) => `
+              <tr>
+                <td class="mono">${r.issue.key}</td>
+                <td class="mono">${r.issue.rule}</td>
+                <td class="mono">${r.issue.file}:${r.issue.line}</td>
+                <td class="mono">${r.blastRadius ?? "-"}</td>
+                <td><span class="badge ${stepBadgeClass(r.step)}">${r.step}</span></td>
+                <td class="mono">${r.retries}</td>
+              </tr>
+            `)
+            .join("");
+        }
+
+        const events = (data.events || []).slice().reverse();
+        document.getElementById("eventCount").textContent = `${events.length} events`;
+        document.getElementById("eventLog").innerHTML = events
+          .map((e) => `<div class="log-line"><strong>[${e.ts.slice(11, 19)}]</strong> <span style="color:var(--accent)">${e.agent}</span> · ${e.event} ${e.issueKey ? "(" + e.issueKey + ")" : ""}</div>`)
+          .join("");
+
+        if (data.report) {
+          document.getElementById("reportPreview").textContent = data.report;
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function refreshGraph() {
+      try {
+        const res = await fetch("/api/graph");
+        const { nodes, edges } = await res.json();
+        const svg = document.getElementById("graphSvg");
+        if (!nodes || nodes.length === 0) {
+          svg.innerHTML = '<text x="20" y="130" fill="currentColor" font-size="12">No code/memory graph nodes yet.</text>';
+          return;
+        }
+        const W = 440, H = 250;
+        const pos = {};
+        const count = Math.min(nodes.length, 16);
+        for (let i = 0; i < count; i++) {
+          const angle = (i / count) * Math.PI * 2;
+          const rx = 155, ry = 88;
+          pos[nodes[i].id] = {
+            x: W / 2 + Math.cos(angle) * rx,
+            y: H / 2 + Math.sin(angle) * ry,
+            node: nodes[i],
+          };
+        }
+        let html = "";
+        for (const e of edges) {
+          const a = pos[e.from], b = pos[e.to];
+          if (!a || !b) continue;
+          html += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#94a3b8" stroke-width="1" stroke-opacity="0.6" />`;
+        }
+        for (const p of Object.values(pos)) {
+          const fill = p.node.kind === "rule" ? "#b45309" : p.node.kind === "test" ? "#15803d" : "#1d4ed8";
+          html += `<circle cx="${p.x}" cy="${p.y}" r="5.5" fill="${fill}" />`;
+          html += `<text x="${p.x + 8}" y="${p.y + 3}" fill="currentColor" font-size="9.5" font-family="monospace">${p.node.label.slice(0, 18)}</text>`;
+        }
+        svg.innerHTML = html;
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function askMemory() {
+      const q = document.getElementById("memQuery").value.trim();
+      if (!q) return;
+      const box = document.getElementById("memResults");
+      box.innerHTML = '<div class="mono" style="color:var(--muted)">Searching Omega vector + graph memory...</div>';
+      const res = await fetch(`/api/memory/ask?q=${encodeURIComponent(q)}`);
+      const data = await res.json();
+      if (!data.hits || data.hits.length === 0) {
+        box.innerHTML = '<div class="mono" style="color:var(--muted)">No matching memory records yet.</div>';
+        return;
+      }
+      box.innerHTML = data.hits
+        .map((h) => `<div class="hit-item"><div class="mono"><strong>score ${h.score}</strong> · ${(h.tags || []).slice(0, 3).join(" ")}</div><div style="margin-top:4px;font-size:12px">${h.content.split("\n")[0]}</div></div>`)
+        .join("");
+    }
+
+    document.getElementById("memAskBtn").addEventListener("click", askMemory);
+    document.getElementById("memQuery").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") askMemory();
+    });
+    document.getElementById("runBtn").addEventListener("click", () => fetch("/api/run", { method: "POST" }).then(refreshState));
+    document.getElementById("dryRunBtn").addEventListener("click", () => fetch("/api/run?dryRun=true", { method: "POST" }).then(refreshState));
+    document.getElementById("resumeBtn").addEventListener("click", () => fetch("/api/run?resume=true", { method: "POST" }).then(refreshState));
+
+    refreshState();
+    refreshGraph();
+    setInterval(refreshState, 3000);
+  </script>
+</body>
+</html>
