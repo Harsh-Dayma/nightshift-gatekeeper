@@ -147,6 +147,11 @@ export function createSonarCloudClient(config: NightshiftConfig): SonarClient {
     return all;
   }
 
+  let localFallback: SonarClient | null = null;
+  const getLocalFallback = () => (localFallback ??= createLocalSonarClient(config));
+  const isBranchForbidden = (err: unknown, branch?: string): boolean =>
+    Boolean(branch && branch !== config.targetBaseBranch && /\b403\b|Forbidden/i.test(String(err)));
+
   return {
     mode: "sonarcloud",
 
@@ -164,28 +169,47 @@ export function createSonarCloudClient(config: NightshiftConfig): SonarClient {
       url.searchParams.set("issues", key);
       url.searchParams.set("resolved", "false");
       if (opts.branch) url.searchParams.set("branch", opts.branch);
-      const data = await fetchJson(url, headers, `SonarQube getIssue(${key})`);
-      const first = ((data.issues as Record<string, unknown>[] | undefined) || [])[0];
-      return first ? mapSonarIssue(first) : null;
+      try {
+        const data = await fetchJson(url, headers, `SonarQube getIssue(${key})`);
+        const first = ((data.issues as Record<string, unknown>[] | undefined) || [])[0];
+        return first ? mapSonarIssue(first) : null;
+      } catch (err) {
+        if (isBranchForbidden(err, opts.branch)) return null;
+        throw err;
+      }
     },
 
     async findMatchingIssues(issue: SonarIssue, opts: SonarIssueQuery = {}): Promise<SonarIssue[]> {
       if (issue.type === "SECURITY_HOTSPOT") return [];
-      const found = await searchIssues({
-        rules: issue.rule,
-        branch: opts.branch || "",
-      });
-      return found.filter((i) => i.file === issue.file);
+      try {
+        const found = await searchIssues({
+          rules: issue.rule,
+          branch: opts.branch || "",
+        });
+        return found.filter((i) => i.file === issue.file);
+      } catch (err) {
+        if (isBranchForbidden(err, opts.branch)) {
+          return getLocalFallback().findMatchingIssues(issue, opts);
+        }
+        throw err;
+      }
     },
 
     async getQualityGateStatus(opts: SonarIssueQuery = {}): Promise<QualityGateStatus> {
       const url = new URL(`${base}/api/qualitygates/project_status`);
       url.searchParams.set("projectKey", config.sonarProjectKey);
       if (opts.branch) url.searchParams.set("branch", opts.branch);
-      const data = await fetchJson(url, headers, "SonarQube quality gate check");
-      const status = (data.projectStatus as { status?: string } | undefined)?.status;
-      if (status === "OK" || status === "ERROR" || status === "NONE") return status;
-      return "UNKNOWN";
+      try {
+        const data = await fetchJson(url, headers, "SonarQube quality gate check");
+        const status = (data.projectStatus as { status?: string } | undefined)?.status;
+        if (status === "OK" || status === "ERROR" || status === "NONE") return status;
+        return "UNKNOWN";
+      } catch (err) {
+        if (isBranchForbidden(err, opts.branch)) {
+          return getLocalFallback().getQualityGateStatus(opts);
+        }
+        throw err;
+      }
     },
 
     async runAnalysis({ branch }): Promise<ScanOutcome> {
