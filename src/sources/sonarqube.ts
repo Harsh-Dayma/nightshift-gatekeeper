@@ -148,9 +148,15 @@ export function createSonarCloudClient(config: NightshiftConfig): SonarClient {
   }
 
   let localFallback: SonarClient | null = null;
+  let branchApiRestricted = false;
   const getLocalFallback = () => (localFallback ??= createLocalSonarClient(config));
-  const isBranchForbidden = (err: unknown, branch?: string): boolean =>
-    Boolean(branch && branch !== config.targetBaseBranch && /\b403\b|Forbidden/i.test(String(err)));
+  const isBranchForbidden = (err: unknown, branch?: string): boolean => {
+    if (branch && branch !== config.targetBaseBranch && /\b403\b|Forbidden/i.test(String(err))) {
+      branchApiRestricted = true;
+      return true;
+    }
+    return false;
+  };
 
   return {
     mode: "sonarcloud",
@@ -165,6 +171,9 @@ export function createSonarCloudClient(config: NightshiftConfig): SonarClient {
     },
 
     async getIssue(key: string, opts: SonarIssueQuery = {}): Promise<SonarIssue | null> {
+      if (branchApiRestricted && opts.branch && opts.branch !== config.targetBaseBranch) {
+        return null;
+      }
       const url = new URL(`${base}/api/issues/search`);
       url.searchParams.set("issues", key);
       url.searchParams.set("resolved", "false");
@@ -172,6 +181,14 @@ export function createSonarCloudClient(config: NightshiftConfig): SonarClient {
       try {
         const data = await fetchJson(url, headers, `SonarQube getIssue(${key})`);
         const first = ((data.issues as Record<string, unknown>[] | undefined) || [])[0];
+        if (first && opts.branch && opts.branch !== config.targetBaseBranch) {
+          // SonarCloud Free Plan may ignore ?branch= on ?issues=<key> and return main's issue;
+          // if the issue is gone in localFallback, do not treat main's key as still present.
+          const localMatch = await getLocalFallback().findMatchingIssues(mapSonarIssue(first), opts);
+          if (!localMatch.some((m) => m.line === mapSonarIssue(first).line)) {
+            return null;
+          }
+        }
         return first ? mapSonarIssue(first) : null;
       } catch (err) {
         if (isBranchForbidden(err, opts.branch)) return null;
