@@ -73,15 +73,16 @@ Requirements: Node ≥ 22.18 (tested on 24), git. For the real overnight run als
 
 ```bash
 npm install
-cp .env.example .env          # then fill in what you have; everything except real-run creds is optional
-npm test                      # 23 tests, fully offline (local scanner + fake Tirion in temp repos)
+cp .env.example .env          # auto-clones Harsh-Dayma/nightshift-target sandbox; creds only needed for real PRs/scans
+npm test                      # 25 tests, fully offline (local scanner + fake Tirion in temp repos)
 npm run typecheck
 
 npm run plan                  # dry-run: triage + rank only, writes under .work/dry-run/, never touches the target repo
+npm run once -- --no-pr       # offline demo run against the local sandbox (no GitHub PRs opened)
 npm run once                  # real run: drain the queue once, opening PRs for verified fixes
 npm run night                 # unattended shift: polls for MIN_RUN_HOURS (default 6), hard cap MAX_RUN_HOURS (8)
 npm run resume                # continue from runs/state.json after a crash / Ctrl+C
-npm run ui                    # Mission Control at http://localhost:4310
+npm run ui                    # Mission Control at http://localhost:4310 (Real + interactive Demo sandbox)
 npm run status                # print runs/state.json
 npm run report                # regenerate MORNING_REPORT.md from current state + memory
 npm run memory:ask -- "S1440 src/lib/format.ts"
@@ -90,9 +91,9 @@ npm run memory:ask -- "S1440 src/lib/format.ts"
 Useful flags: `run [--dry-run|--plan] [--no-pr] [--hours N] [--minutes N] [--poll-sec N]`, `resume [--no-pr] [--hours N] [--poll-sec N]`, `night [--no-pr]`.
 `--no-pr` is for offline demos: verified branches are marked `done` with `prSkipped: true` instead of pretending a PR exists.
 
-### Real-run setup checklist
+### Real-run setup checklist (your own repo or a fork of the sandbox)
 
-1. **GitHub:** `gh auth login` with your main account; push `nightshift-gatekeeper` and `nightshift-target` (MIT licensed, no secrets committed — `.env` is git-ignored). Or run `npm run ui` and click **Configure APIs** in the Workbench to save your own project URL, SonarCloud project/token, and API keys directly to `.env`.
+1. **GitHub:** `gh auth login` with your account; either fork [`Harsh-Dayma/nightshift-target`](https://github.com/Harsh-Dayma/nightshift-target) into your own GitHub account (`gh repo fork Harsh-Dayma/nightshift-target`) or point at your own repository. Or run `npm run ui` and click **Configure APIs** in the Workbench to save your repo URL, SonarCloud project/token, and API keys directly to `.env`. (For read-only offline/local testing without pushing PRs, `.env.example` already points `TARGET_REPO_URL` at the public `Harsh-Dayma/nightshift-target` sandbox and auto-clones + installs it on first run.)
 2. **SonarQube Cloud:** import your target repo, disable *Automatic Analysis* (the crew and the target's CI workflow both run `sonar-scanner` explicitly), set `SONAR_ORGANIZATION` in `.env` and `sonar.organization` in your target repo's `sonar-project.properties`, generate a token → `SONAR_TOKEN`.
 3. **Tirion:** install the CLI and sign in with the Copilot account. If it is not on `PATH`, set `TIRION_BIN` to its full path.
 4. **SonarScanner CLI:** install it and make sure `sonar-scanner` is on `PATH` (or set `SONAR_SCANNER_BIN`). The Verifier runs it on each fix branch after committing the fix and before polling the gate.
@@ -149,7 +150,7 @@ The Morning Report states the base-branch gate honestly (`gateBefore → gateAft
 
 ## Tests
 
-`npm test` runs 23 offline tests (`node:test` via `tsx`):
+`npm test` runs 25 offline tests (`node:test` via `tsx`):
 
 - **State & config:** checkpoint persistence, mid-issue resume without repeats, fresh-run archiving + unique run ids, dry-run path isolation.
 - **Scout & memory:** risky filtering, Omega memory/ontology/graph/code-graph construction, recall + prior-failure counting.
