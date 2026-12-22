@@ -10,6 +10,11 @@ import { StateStore } from "../state/store.js";
 import { buildUnifiedKnowledgeGraph } from "../ui/graphBuilder.js";
 import { checkSystemHealth } from "../ui/health.js";
 import { startUiServer } from "../ui/server.js";
+import {
+  ensureTargetRepoCloned,
+  runTargetCoverage,
+  runTargetTests,
+} from "../tools/git.js";
 import type { SonarIssue } from "../types.js";
 
 function makeTmp(prefix: string): string {
@@ -133,6 +138,10 @@ describe("Mission Control UI server & cross-project isolation", () => {
     const targetDir = path.join(dir, "target");
     fs.mkdirSync(path.join(targetDir, "src"), { recursive: true });
     fs.writeFileSync(path.join(targetDir, "src", "app.ts"), "export const x = 1;\n");
+    fs.writeFileSync(
+      path.join(targetDir, "package.json"),
+      JSON.stringify({ name: "t", private: true, scripts: { test: "node -e \"process.exit(0)\"" } })
+    );
 
     const cfg = {
       ...getConfig(dir),
@@ -226,6 +235,44 @@ describe("Mission Control UI server & cross-project isolation", () => {
       assert.equal(crashRes.status, 200);
       const stopRes = await fetch(`${base}/api/stop`, { method: "POST" });
       assert.equal(stopRes.status, 200);
+
+      assert.equal((await fetch(`${base}/api/health`)).status, 200);
+      assert.equal((await fetch(`${base}/vendor/cytoscape.min.js`)).status, 404);
+      assert.equal((await fetch(`${base}/nope`)).status, 404);
+      assert.equal((await fetch(`${base}/api/graph/expand`)).status, 400);
+      assert.equal((await fetch(`${base}/api/graph/expand?q=S1440`)).status, 200);
+      assert.equal((await fetch(`${base}/api/memory/ask`)).status, 400);
+
+      const mem = await openNightshiftMemory(cfg);
+      await mem.recordFixCard({
+        issueKey: "A-1",
+        rule: "typescript:S1440",
+        file: "src/app.ts",
+        line: 1,
+        message: "msg",
+        outcome: "fixed",
+        summary: "fixed",
+      });
+      await mem.close();
+
+      assert.equal((await fetch(`${base}/api/graph/expand?q=S1440`)).status, 200);
+      assert.equal((await fetch(`${base}/api/memory/ask?q=S1440`)).status, 200);
+
+      const dryRes = await fetch(`${base}/api/run?dryRun=true`, { method: "POST" });
+      assert.equal(dryRes.status, 202);
+      for (let i = 0; i < 20; i++) {
+        await new Promise((r) => setTimeout(r, 150));
+        const s = (await (await fetch(`${base}/api/state`)).json()) as {
+          crewRunning: boolean;
+          dryRunPlan: unknown;
+        };
+        if (!s.crewRunning && s.dryRunPlan) break;
+      }
+
+      // Exercise custom test command, coverage skip, and auto-clone error handling
+      assert.equal((await runTargetTests(targetDir, 'node -e "process.exit(0)"')).ok, true);
+      assert.equal((await runTargetCoverage(targetDir)).ok, true);
+      assert.equal((await ensureTargetRepoCloned(path.join(dir, "missing"), "")).ok, false);
     } finally {
       server.close();
       for (const k of Object.keys(process.env)) {
