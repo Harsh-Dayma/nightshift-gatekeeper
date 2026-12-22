@@ -176,6 +176,8 @@ src/
 
 Companion repo [`nightshift-target`](https://github.com/Harsh-Dayma/nightshift-target) is the dedicated isolated TypeScript API sandbox (62 passing tests + LCOV coverage, 18 seeded SonarQube Cloud findings including security hotspots/vulnerabilities in `src/auth/session.ts` that Scout quarantines).
 
+> **Note for reviewers inspecting `nightshift-target` PRs (`#1`–`#16`):** Nightshift Gatekeeper's Verifier runs `npm test`, `npm run test:coverage`, and `sonar-scanner` **locally** using `.env`'s `SONAR_TOKEN` (archived in [`runs/sonar/`](runs/sonar/)) before opening each PR — and keeps the PRs unmerged as live overnight proof. On GitHub Actions inside `nightshift-target`, `typecheck` and all 62 tests pass on every PR; only the remote `SonarSource/sonarqube-scan-action` step fails because `SONAR_TOKEN` was intentionally kept in local `.env` rather than added to the sandbox repo's GitHub Secrets. `nightshift-gatekeeper` itself passes all CI checks and SonarCloud Quality Gate `OK` on `main`.
+
 ## AI Tools Used
 
 - **Tirion CLI:** Headless code-editing runtime invoked by the Fixer agent (`--format result-json --prompt-permission-mode fail-on-ask --resume <session_id>`) to generate minimal verified patches in the target sandbox.
