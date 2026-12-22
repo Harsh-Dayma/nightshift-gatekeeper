@@ -10,7 +10,7 @@ import {
   runChroniclerForIssue,
   writeAndNotifyMorningReport,
 } from "./agents/chronicler.js";
-import { resetToBase } from "./tools/git.js";
+import { ensureTargetRepoCloned, resetToBase } from "./tools/git.js";
 
 export interface CrewRunOptions {
   resume?: boolean;
@@ -309,6 +309,7 @@ export async function runNightshiftCrew(
   };
 
   try {
+    await ensureTargetRepoCloned(cfg.targetRepoDir, cfg.targetRepoUrl);
     if (plan) {
       // Plan mode: triage + rank only. The target repo and real runs/ are untouched.
       store.setRunStatus("running", "scout", null);

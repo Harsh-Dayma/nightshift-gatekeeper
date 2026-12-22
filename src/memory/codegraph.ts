@@ -62,7 +62,7 @@ export function buildCodeGraph(targetRepoDir: string): CodeGraph {
     testsByFile[f] = [];
   }
 
-  const importRe = /(?:import\s+[^'"]*from\s+|import\s*\(|require\s*\()\s*['"]([^'"]+)['"]/g;
+  const importRe = /(?:import\s+[^'"\n;]{1,200}\s+from\s+|(?:import|require)\s*\()\s*['"]([^'"\n]+)['"]/g;
 
   for (const f of files) {
     const full = path.join(targetRepoDir, f);
@@ -73,7 +73,12 @@ export function buildCodeGraph(targetRepoDir: string): CodeGraph {
       continue;
     }
 
-    const isTest = /(^|\/)(test|tests)\/|\.(test|spec)\.(ts|js|mjs)$/.test(f);
+    const isTest =
+      f.startsWith("test/") ||
+      f.startsWith("tests/") ||
+      f.includes("/test/") ||
+      f.includes("/tests/") ||
+      /\.(test|spec)\.(ts|js|mjs)$/.test(f);
     let match: RegExpExecArray | null;
     importRe.lastIndex = 0;
 

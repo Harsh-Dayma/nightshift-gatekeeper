@@ -15,6 +15,8 @@ export interface NightshiftConfig {
   targetRepoUrl: string;
   targetRepoDir: string;
   targetBaseBranch: string;
+  targetTestCmd: string;
+  targetCoverageCmd: string;
   // Run limits
   maxIssuesPerNight: number;
   maxRetries: number;
@@ -78,6 +80,14 @@ function bool(value: string | undefined, fallback: boolean): boolean {
   return !/^(0|false|no|off)$/i.test(value.trim());
 }
 
+function stripTrailingSlashes(value: string): string {
+  let out = value;
+  while (out.endsWith("/")) {
+    out = out.slice(0, -1);
+  }
+  return out;
+}
+
 export function getConfig(cwd = process.cwd()): NightshiftConfig {
   loadDotEnv(cwd);
   const env = process.env;
@@ -85,7 +95,7 @@ export function getConfig(cwd = process.cwd()): NightshiftConfig {
   const promptMode = (env.TIRION_PROMPT_MODE || "@path").trim().toLowerCase();
   return {
     rootDir: cwd,
-    sonarHostUrl: (env.SONAR_HOST_URL || "https://sonarcloud.io").replace(/\/+$/, ""),
+    sonarHostUrl: stripTrailingSlashes(env.SONAR_HOST_URL || "https://sonarcloud.io"),
     sonarToken: env.SONAR_TOKEN || "",
     sonarProjectKey: env.SONAR_PROJECT_KEY || "nightshift-target",
     // SONAR_ORGANIZATION is the sonar-scanner name; SONAR_ORG kept for older .env files.
@@ -95,6 +105,8 @@ export function getConfig(cwd = process.cwd()): NightshiftConfig {
     targetRepoUrl: env.TARGET_REPO_URL || "",
     targetRepoDir: path.resolve(cwd, targetDirRaw),
     targetBaseBranch: env.TARGET_BASE_BRANCH || "main",
+    targetTestCmd: (env.TARGET_TEST_CMD || "").trim(),
+    targetCoverageCmd: (env.TARGET_COVERAGE_CMD || "").trim(),
     maxIssuesPerNight: num(env.MAX_ISSUES_PER_NIGHT, 12),
     maxRetries: num(env.MAX_FIX_RETRIES ?? env.MAX_RETRIES, 2),
     tirionTimeoutSec: num(env.TIRION_TIMEOUT_SEC, 900),

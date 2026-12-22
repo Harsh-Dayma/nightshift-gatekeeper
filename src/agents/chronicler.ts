@@ -164,7 +164,7 @@ export function generateMorningReport(store: StateStore, memoryCount: number): s
 
   const events = store.readEvents(5000, runId);
   const resumedEvents = events.filter((e) => e.event === "resumed");
-  const errors = events.filter((e) => e.event === "run.error");
+  const errors = events.filter((e) => e.event === "run.error" || e.event === "scout.error");
 
   const startedMs = Date.parse(stats.startedAt);
   const durationMin = Number.isFinite(startedMs)

@@ -1,5 +1,6 @@
 import { execFile } from "node:child_process";
 import fs from "node:fs";
+import path from "node:path";
 import { promisify } from "node:util";
 
 const execFileAsync = promisify(execFile);
@@ -146,12 +147,62 @@ export async function commitAll(cwd: string, message: string): Promise<CommitRes
   return { ok: true, committed: true };
 }
 
-export async function runTargetTests(cwd: string): Promise<ExecResult> {
+async function runShellCommand(cwd: string, command: string, timeoutMs: number): Promise<ExecResult> {
+  if (process.platform === "win32") {
+    const comspec = process.env.ComSpec || "cmd.exe";
+    return runCmd(comspec, ["/d", "/s", "/c", command], cwd, { timeoutMs });
+  }
+  return runCmd("sh", ["-c", command], cwd, { timeoutMs });
+}
+
+export async function ensureTargetRepoCloned(
+  repoDir: string,
+  repoUrl: string
+): Promise<ExecResult> {
+  if (fs.existsSync(path.join(repoDir, ".git"))) {
+    return { ok: true, code: 0, stdout: "already cloned", stderr: "" };
+  }
+  if (!repoUrl.trim()) {
+    return {
+      ok: false,
+      code: 1,
+      stdout: "",
+      stderr: `Target repo directory "${repoDir}" does not exist and TARGET_REPO_URL is not set.`,
+    };
+  }
+  fs.mkdirSync(path.dirname(repoDir), { recursive: true });
+  return runCmd("git", ["clone", repoUrl.trim(), repoDir], path.dirname(repoDir), {
+    timeoutMs: 300_000,
+  });
+}
+
+export async function runTargetTests(cwd: string, customCmd?: string): Promise<ExecResult> {
+  if (customCmd && customCmd.trim()) {
+    return runShellCommand(cwd, customCmd.trim(), 600_000);
+  }
   return runNpmScript(cwd, ["test"], 600_000);
 }
 
 /** Best-effort coverage run so SonarQube has an LCOV report for the branch scan. */
-export async function runTargetCoverage(cwd: string): Promise<ExecResult> {
+export async function runTargetCoverage(cwd: string, customCmd?: string): Promise<ExecResult> {
+  if (customCmd && customCmd.trim()) {
+    return runShellCommand(cwd, customCmd.trim(), 600_000);
+  }
+  const pkgPath = path.join(cwd, "package.json");
+  if (fs.existsSync(pkgPath)) {
+    try {
+      const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8")) as {
+        scripts?: Record<string, string>;
+      };
+      if (!pkg.scripts?.["test:coverage"]) {
+        return { ok: true, code: 0, stdout: "no test:coverage script", stderr: "" };
+      }
+    } catch {
+      // fall through to npm run test:coverage
+    }
+  } else {
+    return { ok: true, code: 0, stdout: "no package.json", stderr: "" };
+  }
   return runNpmScript(cwd, ["run", "test:coverage"], 600_000);
 }
 

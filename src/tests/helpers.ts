@@ -16,8 +16,30 @@ export function writeFiles(dir: string, files: Record<string, string>): void {
   }
 }
 
+const SAFE_GIT_CANDIDATES =
+  process.platform === "win32"
+    ? [
+        "C:\\Program Files\\Git\\cmd\\git.exe",
+        "C:\\Program Files\\Git\\bin\\git.exe",
+        "C:\\Program Files (x86)\\Git\\cmd\\git.exe",
+      ]
+    : ["/usr/bin/git", "/usr/local/bin/git", "/opt/homebrew/bin/git"];
+
+function resolveSafeGit(): string {
+  for (const candidate of SAFE_GIT_CANDIDATES) {
+    if (fs.existsSync(candidate)) return candidate;
+  }
+  return "git";
+}
+
+const SAFE_GIT_BIN = resolveSafeGit();
+
 export function gitSync(cwd: string, args: string[]): string {
-  return execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+  return execFileSync(SAFE_GIT_BIN, args, {
+    cwd,
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+  }).trim();
 }
 
 export function initGitRepo(dir: string, branch = "main"): void {
@@ -34,9 +56,8 @@ export function commitAllSync(dir: string, message: string): void {
 }
 
 /** Minimal git repo with a fast `npm test` that always passes. */
-export function makePassingTarget(
-  files: Record<string, string> = { "src/a.ts": "export const a = 1;\n" }
-): string {
+export function makePassingTarget(files?: Record<string, string>): string {
+  const initialFiles = files ?? { "src/a.ts": "export const a = 1;\n" };
   const dir = makeTempDir("ng-target-");
   writeFiles(dir, {
     "package.json": JSON.stringify({
@@ -44,7 +65,7 @@ export function makePassingTarget(
       private: true,
       scripts: { test: 'node -e "process.exit(0)"' },
     }),
-    ...files,
+    ...initialFiles,
   });
   initGitRepo(dir);
   commitAllSync(dir, "chore: initial");
@@ -165,6 +186,6 @@ export function writeFakeTirion(dir: string): string {
   }
   const wrapper = path.join(dir, "fake-tirion");
   fs.writeFileSync(wrapper, `#!/bin/sh\nexec node "${script}" "$@"\n`, "utf8");
-  fs.chmodSync(wrapper, 0o755);
+  fs.chmodSync(wrapper, 0o700);
   return wrapper;
 }

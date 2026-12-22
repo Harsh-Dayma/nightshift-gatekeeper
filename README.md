@@ -74,7 +74,7 @@ Requirements: Node ≥ 22.18 (tested on 24), git. For the real overnight run als
 ```bash
 npm install
 cp .env.example .env          # then fill in what you have; everything except real-run creds is optional
-npm test                      # 21 tests, fully offline (local scanner + fake Tirion in temp repos)
+npm test                      # 23 tests, fully offline (local scanner + fake Tirion in temp repos)
 npm run typecheck
 
 npm run plan                  # dry-run: triage + rank only, writes under .work/dry-run/, never touches the target repo
@@ -92,12 +92,12 @@ Useful flags: `run [--dry-run|--plan] [--no-pr] [--hours N] [--minutes N] [--pol
 
 ### Real-run setup checklist
 
-1. **GitHub:** `gh auth login` with your main account; push `nightshift-gatekeeper` and `nightshift-target` (MIT licensed, no secrets committed — `.env` is git-ignored).
-2. **SonarQube Cloud:** import `nightshift-target`, disable *Automatic Analysis* (the crew and the target's CI workflow both run `sonar-scanner` explicitly), set `SONAR_ORGANIZATION` in `.env` and `sonar.organization` in `nightshift-target/sonar-project.properties`, generate a token → `SONAR_TOKEN`.
+1. **GitHub:** `gh auth login` with your main account; push `nightshift-gatekeeper` and `nightshift-target` (MIT licensed, no secrets committed — `.env` is git-ignored). Or run `npm run ui` and click **Configure APIs** in the Workbench to save your own project URL, SonarCloud project/token, and API keys directly to `.env`.
+2. **SonarQube Cloud:** import your target repo, disable *Automatic Analysis* (the crew and the target's CI workflow both run `sonar-scanner` explicitly), set `SONAR_ORGANIZATION` in `.env` and `sonar.organization` in your target repo's `sonar-project.properties`, generate a token → `SONAR_TOKEN`.
 3. **Tirion:** install the CLI and sign in with the Copilot account. If it is not on `PATH`, set `TIRION_BIN` to its full path.
 4. **SonarScanner CLI:** install it and make sure `sonar-scanner` is on `PATH` (or set `SONAR_SCANNER_BIN`). The Verifier runs it on each fix branch after committing the fix and before polling the gate.
-5. **Optional:** `GEMINI_API_KEY` for Gemini embeddings (a free-tier Google AI Studio key is enough), `DISCORD_WEBHOOK_URL` for morning delivery.
-6. Verify with `npm run plan`, then start the shift: `npm run night` (or `npm run once` for a single pass). Keep the process alive unattended; `Ctrl+C` is safe and `npm run resume` continues.
+5. **Optional:** `GEMINI_API_KEY` for Gemini embeddings (a free-tier Google AI Studio key is enough), `DISCORD_WEBHOOK_URL` for morning delivery, and `TARGET_TEST_CMD` if your target project doesn't use `npm test`.
+6. Verify with `npm run plan`, then start the shift: `npm run night` (or `npm run once` for a single pass, or use the **Mission Control UI** at `http://localhost:4310` for real-time monitoring). Keep the process alive unattended; `Ctrl+C` is safe and `npm run resume` continues.
 
 ## Configuration (`.env`)
 
@@ -109,9 +109,11 @@ Useful flags: `run [--dry-run|--plan] [--no-pr] [--hours N] [--minutes N] [--pol
 | `SONAR_ORGANIZATION` (or `SONAR_ORG`) | empty | SonarQube Cloud organization key |
 | `SONAR_SCANNER_BIN` | `sonar-scanner` | Scanner binary used by the Verifier |
 | `SONAR_SCANNER_TIMEOUT_SEC` | `900` | Scanner timeout |
-| `TARGET_REPO_URL` | empty | Target repo remote (informational) |
+| `TARGET_REPO_URL` | empty | Target repo remote (auto-cloned if `TARGET_REPO_DIR` does not exist) |
 | `TARGET_REPO_DIR` | `../nightshift-target` | Local target repo the crew edits |
 | `TARGET_BASE_BRANCH` | `main` | Branch the gate lives on and PRs target |
+| `TARGET_TEST_CMD` | empty (`npm test`) | Optional custom test command for non-Node or custom stacks |
+| `TARGET_COVERAGE_CMD` | empty (`npm run test:coverage`) | Optional custom LCOV/coverage command before Sonar scan |
 | `MAX_ISSUES_PER_NIGHT` | `12` | Queue cap per Scout pass |
 | `MAX_FIX_RETRIES` (or `MAX_RETRIES`) | `2` | Retries per issue before `needs_human` |
 | `TIRION_BIN` | `tirion` | Tirion binary (or test fake) |
@@ -147,7 +149,7 @@ The Morning Report states the base-branch gate honestly (`gateBefore → gateAft
 
 ## Tests
 
-`npm test` runs 21 offline tests (`node:test` via `tsx`):
+`npm test` runs 23 offline tests (`node:test` via `tsx`):
 
 - **State & config:** checkpoint persistence, mid-issue resume without repeats, fresh-run archiving + unique run ids, dry-run path isolation.
 - **Scout & memory:** risky filtering, Omega memory/ontology/graph/code-graph construction, recall + prior-failure counting.
@@ -172,7 +174,14 @@ src/
   tests/*.test.ts        offline unit + E2E tests
 ```
 
-Companion repo `nightshift-target` is the seeded TypeScript API sandbox (52 passing tests, ~21 seeded SonarQube-style issues including fake hardcoded secrets that Scout skips).
+Companion repo [`nightshift-target`](https://github.com/Harsh-Dayma/nightshift-target) is the dedicated isolated TypeScript API sandbox (62 passing tests + LCOV coverage, 18 seeded SonarQube Cloud findings including security hotspots/vulnerabilities in `src/auth/session.ts` that Scout quarantines).
+
+## AI Tools Used
+
+- **Tirion CLI:** Headless code-editing runtime invoked by the Fixer agent (`--format result-json --prompt-permission-mode fail-on-ask --resume <session_id>`) to generate minimal verified patches in the target sandbox.
+- **Future AGI Omega (`@future-agi/omega-sdk` & `@future-agi/omega-memory` 1.8.0):** Multi-agent crew registration, handoffs, SQLite vector store, and deterministic knowledge-graph indexing (`OMEGA_MODEL=echo`).
+- **Google Gemini Embeddings (`gemini-embedding-001`):** Optional semantic vector recall in Omega memory (gracefully falls back to lexical + graph search when `GEMINI_API_KEY` is unset).
+- **Google Antigravity:** AI coding IDE/assistant used during the hackathon to scaffold, debug, audit SonarCloud findings, and build the Mission Control UI + Knowledge Graph explorer.
 
 ## License
 

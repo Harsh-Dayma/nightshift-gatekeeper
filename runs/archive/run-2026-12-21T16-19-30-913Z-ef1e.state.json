@@ -1,0 +1,455 @@
+{
+  "version": 1,
+  "runId": "run-2026-12-21T16-19-30-913Z-ef1e",
+  "mode": "night",
+  "status": "running",
+  "activeAgent": "fixer",
+  "activeIssueKey": "AaKSktZldFLeNZfj-7_V",
+  "shiftEndsAt": "2026-12-21T16:24:30.939Z",
+  "stats": {
+    "startedAt": "2026-12-21T16:19:30.913Z",
+    "pollsCompleted": 1,
+    "resumedCount": 0,
+    "tirionRuns": 4,
+    "tirionResumedSessions": 2,
+    "providerDrops": 0,
+    "totalTokens": 0,
+    "gateBefore": "ERROR",
+    "gateAfter": "UNKNOWN",
+    "branchesGateOk": 0,
+    "memoriesRecalled": 0,
+    "priorFailureSkips": 0,
+    "embeddingDegradedCount": 0,
+    "lastSuccessAt": "2026-12-21T16:19:34.563Z",
+    "lastError": "Issue typescript:S3516 is still present on branch nightshift/aaksktzldflenzfj-7_v-typescript-s3516 at src/services/orders.ts:101 (AaKSktZldFLeNZfj-7_V)",
+    "lastErrorAt": "2026-12-21T16:25:44.111Z"
+  },
+  "issues": {
+    "AaKSomjIJ7EgO8WESUw4": {
+      "issue": {
+        "key": "AaKSomjIJ7EgO8WESUw4",
+        "rule": "typescript:S1656",
+        "severity": "MAJOR",
+        "type": "BUG",
+        "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+        "file": "src/services/legacy.ts",
+        "line": 8,
+        "message": "'normalized' is assigned to itself.",
+        "effort": "3min",
+        "creationDate": "2026-12-20T08:46:28+0000",
+        "updateDate": "2026-12-20T08:46:44+0000"
+      },
+      "step": "triaged",
+      "retries": 0,
+      "updatedAt": "2026-12-21T16:19:34.271Z",
+      "blastRadius": 1,
+      "relatedTests": [
+        "tests/legacy.test.ts"
+      ]
+    },
+    "AaKSomjIJ7EgO8WESUw5": {
+      "issue": {
+        "key": "AaKSomjIJ7EgO8WESUw5",
+        "rule": "typescript:S1143",
+        "severity": "CRITICAL",
+        "type": "BUG",
+        "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+        "file": "src/services/legacy.ts",
+        "line": 19,
+        "message": "Unsafe usage of ReturnStatement.",
+        "effort": "30min",
+        "creationDate": "2026-12-20T08:46:28+0000",
+        "updateDate": "2026-12-20T08:46:44+0000"
+      },
+      "step": "triaged",
+      "retries": 0,
+      "updatedAt": "2026-12-21T16:19:34.275Z",
+      "blastRadius": 1,
+      "relatedTests": [
+        "tests/legacy.test.ts"
+      ]
+    },
+    "AaKSomjIJ7EgO8WESUw6": {
+      "issue": {
+        "key": "AaKSomjIJ7EgO8WESUw6",
+        "rule": "typescript:S1862",
+        "severity": "MAJOR",
+        "type": "BUG",
+        "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+        "file": "src/services/legacy.ts",
+        "line": 28,
+        "message": "This condition is covered by the one on line 26",
+        "effort": "10min",
+        "creationDate": "2026-12-20T08:46:28+0000",
+        "updateDate": "2026-12-20T08:46:44+0000"
+      },
+      "step": "triaged",
+      "retries": 0,
+      "updatedAt": "2026-12-21T16:19:34.279Z",
+      "blastRadius": 1,
+      "relatedTests": [
+        "tests/legacy.test.ts"
+      ]
+    },
+    "AaKSomjIJ7EgO8WESUw7": {
+      "issue": {
+        "key": "AaKSomjIJ7EgO8WESUw7",
+        "rule": "typescript:S128",
+        "severity": "BLOCKER",
+        "type": "CODE_SMELL",
+        "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+        "file": "src/services/legacy.ts",
+        "line": 37,
+        "message": "End this switch case with an unconditional break, continue, return or throw statement.",
+        "effort": "10min",
+        "creationDate": "2026-12-20T08:46:28+0000",
+        "updateDate": "2026-12-20T08:46:44+0000"
+      },
+      "step": "needs_human",
+      "retries": 3,
+      "updatedAt": "2026-12-21T16:24:13.459Z",
+      "blastRadius": 1,
+      "relatedTests": [
+        "tests/legacy.test.ts"
+      ],
+      "branch": "nightshift/aaksomjij7ego8wesuw7-typescript-s128",
+      "recalledHints": [],
+      "tirionSessionId": "sess_81344b209e70ba2a",
+      "tokensUsed": 0,
+      "lastError": "Issue typescript:S128 is still present on branch nightshift/aaksomjij7ego8wesuw7-typescript-s128 at src/services/legacy.ts:37 (AaKSomjIJ7EgO8WESUw7)",
+      "testsSummary": "PASSED",
+      "gateStatus": "OK"
+    },
+    "AaKSomjIJ7EgO8WESUw8": {
+      "issue": {
+        "key": "AaKSomjIJ7EgO8WESUw8",
+        "rule": "typescript:S1848",
+        "severity": "MAJOR",
+        "type": "BUG",
+        "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+        "file": "src/services/legacy.ts",
+        "line": 51,
+        "message": "Either remove this useless object instantiation of \"Error\" or use it.",
+        "effort": "5min",
+        "creationDate": "2026-12-20T08:46:28+0000",
+        "updateDate": "2026-12-20T08:46:44+0000"
+      },
+      "step": "triaged",
+      "retries": 0,
+      "updatedAt": "2026-12-21T16:19:34.291Z",
+      "blastRadius": 1,
+      "relatedTests": [
+        "tests/legacy.test.ts"
+      ]
+    },
+    "AaKSomjIJ7EgO8WESUw9": {
+      "issue": {
+        "key": "AaKSomjIJ7EgO8WESUw9",
+        "rule": "typescript:S3984",
+        "severity": "MAJOR",
+        "type": "BUG",
+        "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+        "file": "src/services/legacy.ts",
+        "line": 51,
+        "message": "Throw this error or remove this useless statement.",
+        "effort": "2min",
+        "creationDate": "2026-12-20T08:46:28+0000",
+        "updateDate": "2026-12-20T08:46:44+0000"
+      },
+      "step": "triaged",
+      "retries": 0,
+      "updatedAt": "2026-12-21T16:19:34.295Z",
+      "blastRadius": 1,
+      "relatedTests": [
+        "tests/legacy.test.ts"
+      ]
+    },
+    "AaKSomjIJ7EgO8WESUw-": {
+      "issue": {
+        "key": "AaKSomjIJ7EgO8WESUw-",
+        "rule": "typescript:S7773",
+        "severity": "MINOR",
+        "type": "CODE_SMELL",
+        "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+        "file": "src/services/legacy.ts",
+        "line": 57,
+        "message": "Prefer `Number.parseInt` over `parseInt`.",
+        "effort": "2min",
+        "creationDate": "2026-12-20T08:46:28+0000",
+        "updateDate": "2026-12-20T08:46:44+0000"
+      },
+      "step": "triaged",
+      "retries": 0,
+      "updatedAt": "2026-12-21T16:19:34.302Z",
+      "blastRadius": 1,
+      "relatedTests": [
+        "tests/legacy.test.ts"
+      ]
+    },
+    "AaKSomjIJ7EgO8WESUw_": {
+      "issue": {
+        "key": "AaKSomjIJ7EgO8WESUw_",
+        "rule": "typescript:S6959",
+        "severity": "MAJOR",
+        "type": "BUG",
+        "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+        "file": "src/services/legacy.ts",
+        "line": 62,
+        "message": "Add an initial value to this \"reduce()\" call.",
+        "effort": "2min",
+        "creationDate": "2026-12-20T08:46:28+0000",
+        "updateDate": "2026-12-20T08:46:44+0000"
+      },
+      "step": "triaged",
+      "retries": 0,
+      "updatedAt": "2026-12-21T16:19:34.307Z",
+      "blastRadius": 1,
+      "relatedTests": [
+        "tests/legacy.test.ts"
+      ]
+    },
+    "AaKSomjIJ7EgO8WESUxA": {
+      "issue": {
+        "key": "AaKSomjIJ7EgO8WESUxA",
+        "rule": "typescript:S2871",
+        "severity": "CRITICAL",
+        "type": "BUG",
+        "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+        "file": "src/services/legacy.ts",
+        "line": 66,
+        "message": "Provide a compare function that depends on \"String.localeCompare\", to reliably sort elements alphabetically.",
+        "effort": "10min",
+        "creationDate": "2026-12-20T08:46:28+0000",
+        "updateDate": "2026-12-20T08:46:44+0000"
+      },
+      "step": "triaged",
+      "retries": 0,
+      "updatedAt": "2026-12-21T16:19:34.309Z",
+      "blastRadius": 1,
+      "relatedTests": [
+        "tests/legacy.test.ts"
+      ]
+    },
+    "AaKSomjIJ7EgO8WESUxB": {
+      "issue": {
+        "key": "AaKSomjIJ7EgO8WESUxB",
+        "rule": "typescript:S7727",
+        "severity": "MAJOR",
+        "type": "BUG",
+        "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+        "file": "src/services/legacy.ts",
+        "line": 70,
+        "message": "Do not pass function `parseInt` directly to `.map(…)`.",
+        "effort": "5min",
+        "creationDate": "2026-12-20T08:46:28+0000",
+        "updateDate": "2026-12-20T08:46:44+0000"
+      },
+      "step": "triaged",
+      "retries": 0,
+      "updatedAt": "2026-12-21T16:19:34.312Z",
+      "blastRadius": 1,
+      "relatedTests": [
+        "tests/legacy.test.ts"
+      ]
+    },
+    "AaKSomjIJ7EgO8WESUxC": {
+      "issue": {
+        "key": "AaKSomjIJ7EgO8WESUxC",
+        "rule": "typescript:S7773",
+        "severity": "MINOR",
+        "type": "CODE_SMELL",
+        "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+        "file": "src/services/legacy.ts",
+        "line": 70,
+        "message": "Prefer `Number.parseInt` over `parseInt`.",
+        "effort": "2min",
+        "creationDate": "2026-12-20T08:46:28+0000",
+        "updateDate": "2026-12-20T08:46:44+0000"
+      },
+      "step": "triaged",
+      "retries": 0,
+      "updatedAt": "2026-12-21T16:19:34.316Z",
+      "blastRadius": 1,
+      "relatedTests": [
+        "tests/legacy.test.ts"
+      ]
+    },
+    "AaKSomjIJ7EgO8WESUxD": {
+      "issue": {
+        "key": "AaKSomjIJ7EgO8WESUxD",
+        "rule": "typescript:S1764",
+        "severity": "MAJOR",
+        "type": "BUG",
+        "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+        "file": "src/services/legacy.ts",
+        "line": 74,
+        "message": "Correct one of the identical sub-expressions on both sides of operator \"<=\"",
+        "effort": "2min",
+        "creationDate": "2026-12-20T08:46:28+0000",
+        "updateDate": "2026-12-20T08:46:44+0000"
+      },
+      "step": "triaged",
+      "retries": 0,
+      "updatedAt": "2026-12-21T16:19:34.321Z",
+      "blastRadius": 1,
+      "relatedTests": [
+        "tests/legacy.test.ts"
+      ]
+    },
+    "AaKSomjIJ7EgO8WESUxE": {
+      "issue": {
+        "key": "AaKSomjIJ7EgO8WESUxE",
+        "rule": "typescript:S3981",
+        "severity": "MAJOR",
+        "type": "BUG",
+        "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+        "file": "src/services/legacy.ts",
+        "line": 78,
+        "message": "Fix this expression; length of \"items\" is always greater or equal to zero.",
+        "effort": "2min",
+        "creationDate": "2026-12-20T08:46:28+0000",
+        "updateDate": "2026-12-20T08:46:44+0000"
+      },
+      "step": "triaged",
+      "retries": 0,
+      "updatedAt": "2026-12-21T16:19:34.326Z",
+      "blastRadius": 1,
+      "relatedTests": [
+        "tests/legacy.test.ts"
+      ]
+    },
+    "AaKSomjIJ7EgO8WESUxF": {
+      "issue": {
+        "key": "AaKSomjIJ7EgO8WESUxF",
+        "rule": "typescript:S2688",
+        "severity": "MAJOR",
+        "type": "BUG",
+        "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+        "file": "src/services/legacy.ts",
+        "line": 82,
+        "message": "Use the isNaN function to compare with NaN.",
+        "effort": "5min",
+        "creationDate": "2026-12-20T08:46:28+0000",
+        "updateDate": "2026-12-20T08:46:44+0000"
+      },
+      "step": "triaged",
+      "retries": 0,
+      "updatedAt": "2026-12-21T16:19:34.330Z",
+      "blastRadius": 1,
+      "relatedTests": [
+        "tests/legacy.test.ts"
+      ]
+    },
+    "AaKSktZmdFLeNZfj-7_X": {
+      "issue": {
+        "key": "AaKSktZmdFLeNZfj-7_X",
+        "rule": "typescript:S2245",
+        "severity": "MAJOR",
+        "type": "VULNERABILITY",
+        "component": "Harsh-Dayma_nightshift-target:src/auth/session.ts",
+        "file": "src/auth/session.ts",
+        "line": 18,
+        "message": "Make sure that using this pseudorandom number generator is safe here.",
+        "effort": "10min",
+        "creationDate": "2026-12-20T07:56:10+0000",
+        "updateDate": "2026-12-20T08:30:10+0000"
+      },
+      "step": "skipped",
+      "retries": 0,
+      "updatedAt": "2026-12-21T16:19:34.334Z",
+      "skipReason": "Risky issue type (VULNERABILITY) — human review required"
+    },
+    "AaKSktZmdFLeNZfj-7_Y": {
+      "issue": {
+        "key": "AaKSktZmdFLeNZfj-7_Y",
+        "rule": "typescript:S5852",
+        "severity": "CRITICAL",
+        "type": "VULNERABILITY",
+        "component": "Harsh-Dayma_nightshift-target:src/auth/session.ts",
+        "file": "src/auth/session.ts",
+        "line": 33,
+        "message": "Fix this regular expression that is vulnerable to exponential backtracking, as it can lead to denial of service.",
+        "effort": "30min",
+        "creationDate": "2026-12-20T07:56:10+0000",
+        "updateDate": "2026-12-20T08:30:10+0000"
+      },
+      "step": "skipped",
+      "retries": 0,
+      "updatedAt": "2026-12-21T16:19:34.551Z",
+      "skipReason": "Risky issue type (VULNERABILITY) — human review required"
+    },
+    "AaKSktZldFLeNZfj-7_V": {
+      "issue": {
+        "key": "AaKSktZldFLeNZfj-7_V",
+        "rule": "typescript:S3516",
+        "severity": "BLOCKER",
+        "type": "CODE_SMELL",
+        "component": "Harsh-Dayma_nightshift-target:src/services/orders.ts",
+        "file": "src/services/orders.ts",
+        "line": 101,
+        "message": "Refactor this function to not always return the same value.",
+        "effort": "4min",
+        "creationDate": "2026-12-20T07:56:10+0000",
+        "updateDate": "2026-12-20T08:30:10+0000"
+      },
+      "step": "branch_created",
+      "retries": 1,
+      "updatedAt": "2026-12-21T16:25:44.305Z",
+      "blastRadius": 4,
+      "relatedTests": [
+        "tests/api.test.ts",
+        "tests/orders.test.ts"
+      ],
+      "branch": "nightshift/aaksktzldflenzfj-7_v-typescript-s3516",
+      "recalledHints": [],
+      "tirionSessionId": "sess_c34176c6ff096cf9",
+      "tokensUsed": 0,
+      "lastError": "Issue typescript:S3516 is still present on branch nightshift/aaksktzldflenzfj-7_v-typescript-s3516 at src/services/orders.ts:101 (AaKSktZldFLeNZfj-7_V)",
+      "testsSummary": "PASSED",
+      "gateStatus": "OK"
+    },
+    "AaKSktZldFLeNZfj-7_W": {
+      "issue": {
+        "key": "AaKSktZldFLeNZfj-7_W",
+        "rule": "typescript:S3923",
+        "severity": "MAJOR",
+        "type": "BUG",
+        "component": "Harsh-Dayma_nightshift-target:src/services/orders.ts",
+        "file": "src/services/orders.ts",
+        "line": 102,
+        "message": "Remove this conditional structure or edit its code blocks so that they're not all the same.",
+        "effort": "15min",
+        "creationDate": "2026-12-20T07:56:10+0000",
+        "updateDate": "2026-12-20T08:30:10+0000"
+      },
+      "step": "triaged",
+      "retries": 0,
+      "updatedAt": "2026-12-21T16:19:34.560Z",
+      "blastRadius": 4,
+      "relatedTests": [
+        "tests/api.test.ts",
+        "tests/orders.test.ts"
+      ]
+    }
+  },
+  "queueOrder": [
+    "AaKSomjIJ7EgO8WESUw4",
+    "AaKSomjIJ7EgO8WESUw5",
+    "AaKSomjIJ7EgO8WESUw6",
+    "AaKSomjIJ7EgO8WESUw7",
+    "AaKSomjIJ7EgO8WESUw8",
+    "AaKSomjIJ7EgO8WESUw9",
+    "AaKSomjIJ7EgO8WESUw-",
+    "AaKSomjIJ7EgO8WESUw_",
+    "AaKSomjIJ7EgO8WESUxA",
+    "AaKSomjIJ7EgO8WESUxB",
+    "AaKSomjIJ7EgO8WESUxC",
+    "AaKSomjIJ7EgO8WESUxD",
+    "AaKSomjIJ7EgO8WESUxE",
+    "AaKSomjIJ7EgO8WESUxF",
+    "AaKSktZmdFLeNZfj-7_X",
+    "AaKSktZmdFLeNZfj-7_Y",
+    "AaKSktZldFLeNZfj-7_V",
+    "AaKSktZldFLeNZfj-7_W"
+  ]
+}

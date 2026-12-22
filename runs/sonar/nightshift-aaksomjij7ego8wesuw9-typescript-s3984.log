@@ -1,0 +1,199 @@
+# sonar-scanner branch=nightshift/aaksomjij7ego8wesuw9-typescript-s3984 exit=0 durationMs=39346
+# cmd: C:\Users\KIIT\AppData\Local\Programs\sonar-scanner-7.1.0.4889-windows-x64\bin\sonar-scanner.bat -Dsonar.projectKey=Harsh-Dayma_nightshift-target -Dsonar.host.url=https://sonarcloud.io -Dsonar.branch.name=nightshift/aaksomjij7ego8wesuw9-typescript-s3984 -Dsonar.organization=harsh-dayma
+
+00:34:12.458 INFO  Scanner configuration file: C:\Users\KIIT\AppData\Local\Programs\sonar-scanner-7.1.0.4889-windows-x64\bin\..\conf\sonar-scanner.properties
+00:34:12.468 INFO  Project root configuration file: C:\Users\KIIT\OneDrive\Desktop\nightshift\nightshift-target\sonar-project.properties
+00:34:12.489 INFO  SonarScanner CLI 7.1.0.4889
+00:34:12.489 INFO  Java 17.0.13 Eclipse Adoptium (64-bit)
+00:34:12.489 INFO  Windows 11 10.0 amd64
+00:34:12.505 INFO  User cache: C:\Users\KIIT\.sonar\cache
+00:34:13.434 INFO  Communicating with SonarQube Cloud
+00:34:13.434 INFO  JRE provisioning: os[windows], arch[amd64]
+00:34:14.641 INFO  Starting SonarScanner Engine...
+00:34:14.641 INFO  Java 21.0.13.1 Eclipse Adoptium (64-bit)
+00:34:15.541 INFO  Load global settings
+00:34:16.499 INFO  Load global settings (done) | time=958ms
+00:34:16.504 INFO  Server id: 1BD809FA-AWHW8ct9-T_TB3XqouNu
+00:34:16.889 INFO  Loading required plugins
+00:34:16.889 INFO  Load plugins index
+00:34:17.140 INFO  Load plugins index (done) | time=248ms
+00:34:17.236 INFO  Load/download plugins
+00:34:17.289 INFO  Load/download plugins (done) | time=55ms
+00:34:17.410 INFO  Loaded core extensions: sca, architecture, a3s, cbom, decisions
+00:34:17.709 INFO  Load project settings for component key: 'Harsh-Dayma_nightshift-target'
+00:34:18.179 INFO  Load project settings for component key: 'Harsh-Dayma_nightshift-target' (done) | time=469ms
+00:34:18.501 INFO  Process project properties
+00:34:18.729 INFO  Project key: Harsh-Dayma_nightshift-target
+00:34:18.730 INFO  Base dir: C:\Users\KIIT\OneDrive\Desktop\nightshift\nightshift-target
+00:34:18.730 INFO  Working dir: C:\Users\KIIT\OneDrive\Desktop\nightshift\nightshift-target\.scannerwork
+00:34:18.761 INFO  Check ALM binding of project 'Harsh-Dayma_nightshift-target'
+00:34:19.001 INFO  Detected project binding: BOUND
+00:34:19.001 INFO  Check ALM binding of project 'Harsh-Dayma_nightshift-target' (done) | time=239ms
+00:34:19.001 INFO  Load branch configuration
+00:34:19.001 INFO  Load branch configuration (done) | time=0ms
+00:34:19.001 INFO  Create analysis
+00:34:19.322 INFO  Branch name: nightshift/aaksomjij7ego8wesuw9-typescript-s3984, type: short
+00:34:19.332 INFO  Create analysis (done) | time=321ms
+00:34:20.132 INFO  Load quality profiles
+00:34:20.550 INFO  Load quality profiles (done) | time=417ms
+00:34:20.583 INFO  Load active rules
+00:34:21.203 INFO  Load active rules (done) | time=625ms
+00:34:21.842 INFO  Organization key: harsh-dayma
+00:34:21.872 INFO  Preprocessing files...
+00:34:21.948 INFO  1 language detected in 19 preprocessed files (done) | time=76ms
+00:34:21.948 INFO  0 files ignored because of inclusion/exclusion patterns
+00:34:21.948 INFO  0 files ignored because of scm ignore settings
+00:34:22.103 INFO  Loading plugins for detected languages
+00:34:22.103 INFO  Load/download plugins
+00:34:22.154 INFO  Load/download plugins (done) | time=46ms
+00:34:22.418 INFO  Load project repositories
+00:34:22.819 INFO  Load project repositories (done) | time=400ms
+00:34:22.823 INFO  SCM collecting changed files in the branch
+00:34:22.862 INFO  Merge base sha1: 49517e09fbcf68bc301ad96c7b0a6a0639954aca
+00:34:22.888 INFO  SCM collecting changed files in the branch (done) | time=64ms
+00:34:22.909 INFO  Indexing files...
+00:34:22.920 INFO  Project configuration:
+00:34:22.920 INFO    Excluded sources: node_modules/**, coverage/**, .scannerwork/**, **/build-wrapper-dump.json, tests/**/*.test.ts
+00:34:22.920 INFO    Included tests: tests/**/*.test.ts
+00:34:22.925 INFO  19 files indexed (done) | time=16ms
+00:34:22.925 INFO  Quality profile for ts: Sonar way core
+00:34:23.948 INFO  Dependency analysis skipped
+00:34:23.948 INFO  ------------- Run sensors on module nightshift-target
+00:34:23.999 INFO  Load metrics repository
+00:34:24.229 INFO  Load metrics repository (done) | time=229ms
+00:34:24.243 INFO  Sensor cache enabled
+00:34:24.243 INFO  Load sensor cache
+00:34:25.489 INFO  Load sensor cache (86 KB) | time=1245ms
+00:34:26.194 INFO  Sensor IaC YAML File Type Classification Sensor [iac]
+00:34:26.198 INFO  Sensor IaC YAML File Type Classification Sensor [iac] (done) | time=4ms
+00:34:26.198 INFO  Sensor Scan Manifest Module Properties Collector [commona3scontextcollector]
+00:34:27.274 INFO  Sensor Scan Manifest Module Properties Collector [commona3scontextcollector] (done) | time=1075ms
+00:34:27.284 INFO  Sensor JasminFileCollectorSensor [jasmin]
+00:34:27.284 INFO  Sensor JasminFileCollectorSensor [jasmin] (done) | time=10ms
+00:34:27.284 INFO  Sensor IaC hadolint report Sensor [iac]
+00:34:27.284 INFO  Sensor IaC hadolint report Sensor [iac] (done) | time=0ms
+00:34:27.284 INFO  Sensor Java Config Sensor [iac]
+00:34:27.284 INFO  There are no files to be analyzed for the Java language
+00:34:27.287 INFO  Sensor Java Config Sensor [iac] (done) | time=0ms
+00:34:27.287 INFO  Sensor IaC Docker Sensor [iac]
+00:34:27.289 INFO  There are no files to be analyzed for the Docker language
+00:34:27.289 INFO  Sensor IaC Docker Sensor [iac] (done) | time=5ms
+00:34:27.289 INFO  Sensor IaC GitHub Actions Sensor [iac]
+00:34:27.291 INFO  There are no files to be analyzed for the GitHub Actions language
+00:34:27.291 INFO  Sensor IaC GitHub Actions Sensor [iac] (done) | time=1ms
+00:34:27.291 INFO  Sensor IaC actionlint report Sensor [iac]
+00:34:27.291 INFO  Sensor IaC actionlint report Sensor [iac] (done) | time=0ms
+00:34:27.291 INFO  Sensor IaC Shell Sensor [iac]
+00:34:27.291 INFO  There are no files to be analyzed for the Shell language
+00:34:27.291 INFO  Sensor IaC Shell Sensor [iac] (done) | time=0ms
+00:34:27.291 INFO  Sensor IaC Docker Compose Sensor [iac]
+00:34:27.291 INFO  Sensor IaC Docker Compose Sensor [iac] (done) | time=0ms
+00:34:27.291 INFO  Sensor JavaScript/TypeScript Coverage [javascript]
+00:34:27.293 INFO  Analysing [C:\Users\KIIT\OneDrive\Desktop\nightshift\nightshift-target\coverage\lcov.info]
+00:34:27.359 INFO  Sensor JavaScript/TypeScript Coverage [javascript] (done) | time=65ms
+00:34:27.359 INFO  Sensor EnterpriseTextAndSecretsSensor [textenterprise]
+00:34:27.386 INFO  Available processors: 16
+00:34:27.386 INFO  Using 16 threads for analysis.
+00:34:27.924 INFO  The following rules are activated in the quality profile but will not raise any issue, because they are being rolled out progressively: secrets:S8135, secrets:S8136. You can enable it by setting: sonar.featureflag.cloud-security-enable-secrets-S8135, sonar.featureflag.cloud-security-enable-secrets-S8136 to true.
+00:34:28.085 INFO  Start fetching files for the text and secrets analysis
+00:34:28.254 INFO  Using Git CLI to retrieve dirty files
+00:34:28.325 INFO  Retrieving language associated files and files included via "sonar.text.inclusions" that are tracked by git
+00:34:28.325 INFO  Starting the text and secrets analysis
+00:34:28.327 INFO  19 source files to be analyzed for the text and secrets analysis
+00:34:28.387 INFO  19/19 source files have been analyzed for the text and secrets analysis
+00:34:28.390 INFO  Start fetching files for the binary file analysis
+00:34:28.394 INFO  There are no files to be analyzed for the binary file analysis
+00:34:28.426 INFO  Sensor EnterpriseTextAndSecretsSensor [textenterprise] (done) | time=1066ms
+00:34:28.441 INFO  ------------- Run sensors on project
+00:34:28.976 INFO  Sensor Scan Manifest A3S Context Collector [commona3scontextcollector]
+00:34:28.986 INFO  Sensor Scan Manifest A3S Context Collector [commona3scontextcollector] (done) | time=0ms
+00:34:28.986 INFO  Sensor Architecture JS/TS UDG cache [architecturejavascriptfrontend]
+00:34:28.992 INFO  Found 0 potential Udg file location(s) for "js" in "C:\Users\KIIT\OneDrive\Desktop\nightshift\nightshift-target\.scannerwork"
+00:34:28.995 INFO  Found 0 potential Udg file location(s) for "ts" in "C:\Users\KIIT\OneDrive\Desktop\nightshift\nightshift-target\.scannerwork"
+00:34:28.995 INFO  Architecture JS/TS UDG cache: 0 UDG(s) cached, 0 restored from the cache, 11 source file(s) without a UDG, 0 UDG(s) not attributable to a source file, 0 UDG(s) that could not be cached
+00:34:28.995 INFO  Sensor Architecture JS/TS UDG cache [architecturejavascriptfrontend] (done) | time=18ms
+00:34:28.995 INFO  Sensor JavaScript/TypeScript/CSS analysis [javascript]
+00:34:29.931 INFO  Detected os: Windows 11 arch: amd64. Platform: WIN_X64
+00:34:29.931 INFO  Deploy location C:\Users\KIIT\.sonar\js\node-runtime\win-x64, tagetRuntime: C:\Users\KIIT\.sonar\js\node-runtime\win-x64\node.exe,  version: C:\Users\KIIT\.sonar\js\node-runtime\win-x64\version.txt
+00:34:29.982 INFO  Using embedded Node.js runtime.
+00:34:29.982 INFO  Using Node.js executable: 'C:\Users\KIIT\.sonar\js\node-runtime\win-x64\node.exe'.
+00:34:36.493 INFO  Memory configuration: OS (28445 MB), Node.js (4288 MB).
+00:34:36.510 INFO  gRPC analyze-project server listening on 127.0.0.1:50936
+00:34:36.698 INFO  Plugin version: [14.7.0.46738]
+00:34:38.883 INFO  Found 1 tsconfig.json file(s): [C:/Users/KIIT/OneDrive/Desktop/nightshift/nightshift-target/tsconfig.json]
+00:34:41.479 INFO  19 source files to be analyzed
+00:34:41.480 INFO  Creating TypeScript(6.0.3) program with configuration file C:/Users/KIIT/OneDrive/Desktop/nightshift/nightshift-target/tsconfig.json [lib: lib.es2023.d.ts]
+00:34:41.481 INFO  Analyzing 19 file(s) from tsconfig C:/Users/KIIT/OneDrive/Desktop/nightshift/nightshift-target/tsconfig.json (191 total files in program)
+00:34:41.481 INFO  19/19 source files have been analyzed
+00:34:41.504 INFO  JasminAstConsumer done
+00:34:41.504 INFO  Hit the cache for 0 out of 19
+00:34:41.504 INFO  Miss the cache for 19 out of 19: ANALYSIS_MODE_INELIGIBLE [19/19]
+00:34:41.504 INFO  Sensor JavaScript/TypeScript/CSS analysis [javascript] (done) | time=12509ms
+00:34:41.504 INFO  Sensor IaC Project Sensor [iac]
+00:34:41.504 INFO  Sensor IaC Project Sensor [iac] (done) | time=0ms
+00:34:41.504 INFO  Sensor JsSecuritySensorV2 [jasmin]
+00:34:41.591 INFO  React render simulation time limit is set to 300 seconds
+00:34:41.591 INFO  11 file(s) will be analysed by SonarJasmin.
+00:34:45.022 INFO  Analysis progress:   9% (1/11 files)
+00:34:45.037 INFO  Analysis progress:  18% (2/11 files)
+00:34:45.037 INFO  Analysis progress:  27% (3/11 files)
+00:34:45.037 INFO  Analysis progress:  36% (4/11 files)
+00:34:45.037 INFO  Analysis progress:  45% (5/11 files)
+00:34:45.190 INFO  Analysis progress:  54% (6/11 files)
+00:34:45.190 INFO  Analysis progress:  63% (7/11 files)
+00:34:45.206 INFO  Analysis progress:  72% (8/11 files)
+00:34:45.206 INFO  Analysis progress:  81% (9/11 files)
+00:34:45.206 INFO  Analysis progress:  90% (10/11 files)
+00:34:45.218 INFO  Sensor JsSecuritySensorV2 [jasmin] (done) | time=3713ms
+00:34:45.218 INFO  Sensor CveJsTsReachabilitySensor [cvereachability]
+00:34:45.218 INFO  Skipping CveJsTsReachabilitySensor: CVE reachability feature is not available.
+00:34:45.221 INFO  Sensor CveJsTsReachabilitySensor [cvereachability] (done) | time=0ms
+00:34:45.221 INFO  Sensor BOMSensor [bom]
+00:34:45.221 INFO  Skipping BOMSensor: CBOM generation is not available
+00:34:45.221 INFO  Sensor BOMSensor [bom] (done) | time=3ms
+00:34:45.221 INFO  Sensor TsArchitectureSensor [architecture]
+00:34:45.221 INFO  Architecture analysis is enabled.
+00:34:45.237 INFO  Found 1 potential Udg file location(s) for "ts" in "C:\Users\KIIT\OneDrive\Desktop\nightshift\nightshift-target\.scannerwork"
+00:34:45.237 INFO  - C:\Users\KIIT\OneDrive\Desktop\nightshift\nightshift-target\.scannerwork\architecture\ts
+00:34:45.426 INFO  * Protobuf reading starting | memory total=288 | free=203 | used=84 (MB)
+00:34:45.426 INFO  * Reading SonarArchitecture UDG data from "C:\Users\KIIT\OneDrive\Desktop\nightshift\nightshift-target\.scannerwork\architecture\ts"
+00:34:45.504 INFO  * Files successfully loaded: "11" out of "11"
+00:34:45.504 INFO  * Purging externals (components not scanned) from graphs
+00:34:45.506 INFO  * Purging excluded nodes from graphs
+00:34:45.506 INFO  * Protobuf reading complete | memory total=288 | free=198 | used=89 (MB)
+00:34:45.522 INFO  * Build architecture.graph.ts.file_graph.default_perspective hierarchy graph complete (filtered=false) | memory total=288 | free=188 | used=99 (MB)
+00:34:45.604 INFO  No directives configured
+00:34:45.619 INFO  * No intended architecture defined or detected, using an empty model
+00:34:45.773 INFO  Boundary detection is disabled.
+00:34:45.796 INFO  Sensor TsArchitectureSensor [architecture] (done) | time=575ms
+00:34:45.796 INFO  Sensor Architecture Agentic Analysis Context [architecture]
+00:34:45.796 INFO  Sensor Architecture Agentic Analysis Context [architecture] (done) | time=0ms
+00:34:45.796 INFO  Sensor Zero Coverage Sensor
+00:34:45.804 INFO  Sensor Zero Coverage Sensor (done) | time=7ms
+00:34:45.804 INFO  Sensor Architecture Telemetry [architecture]
+00:34:45.806 INFO  Sensor Architecture Telemetry [architecture] (done) | time=2ms
+00:34:45.806 INFO  Sensor Architecture Measures [architecture]
+00:34:45.810 INFO  Sensor Architecture Measures [architecture] (done) | time=4ms
+00:34:45.810 INFO  ------------- Gather SCA dependencies on project
+00:34:45.814 INFO  CPD Executor Calculating CPD for 11 files
+00:34:45.836 INFO  CPD Executor CPD calculation finished (done) | time=22ms
+00:34:45.836 INFO  SCM Publisher SCM provider for this project is: git
+00:34:45.836 INFO  SCM Publisher 1 source file to be analyzed
+00:34:46.176 INFO  SCM Publisher 1/1 source file have been analyzed (done) | time=340ms
+00:34:46.185 INFO  SCM revision ID '39cffe677ce92d1df9625d8fcf9b936cdcb4cc17'
+00:34:46.253 INFO  SCM writing changed lines
+00:34:46.253 INFO  Merge base sha1: 49517e09fbcf68bc301ad96c7b0a6a0639954aca
+00:34:46.279 INFO  SCM writing changed lines (done) | time=26ms
+00:34:46.435 INFO  Analysis report generated in 250ms, dir size=239 KB
+00:34:46.639 INFO  Analysis report compressed in 204ms, zip size=44 KB
+00:34:47.176 INFO  Analysis report uploaded in 537ms
+00:34:47.176 INFO  ANALYSIS SUCCESSFUL, you can find the results at: https://sonarcloud.io/dashboard?id=Harsh-Dayma_nightshift-target&branch=nightshift%2Faaksomjij7ego8wesuw9-typescript-s3984&resolved=false
+00:34:47.176 INFO  Note that you will be able to access the updated dashboard once the server has processed the submitted analysis report
+00:34:47.176 INFO  More about the report processing at https://sonarcloud.io/api/ce/task?id=AaKZ_el8MD08LqPlxUj1
+00:34:47.176 INFO  ------------- Upload SCA dependency files
+00:34:48.567 INFO  Successfully sent architecture data
+00:34:49.720 INFO  Sensor cache published successfully
+00:34:50.299 INFO  Analysis total time: 35.610 s
+00:34:50.342 INFO  SonarScanner Engine completed successfully
+00:34:50.860 INFO  EXECUTION SUCCESS
+00:34:50.860 INFO  Total time: 38.402s

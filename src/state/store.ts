@@ -103,8 +103,24 @@ export class StateStore {
   private saveState(next: GatekeeperState = this.state): void {
     fs.mkdirSync(this.runsDir, { recursive: true });
     const tmp = `${this.statePath}.tmp`;
-    fs.writeFileSync(tmp, JSON.stringify(next, null, 2), "utf8");
-    fs.renameSync(tmp, this.statePath);
+    const payload = JSON.stringify(next, null, 2);
+    fs.writeFileSync(tmp, payload, "utf8");
+    try {
+      fs.renameSync(tmp, this.statePath);
+    } catch (err: unknown) {
+      const code = (err as { code?: string }).code;
+      // Windows / OneDrive / AV scanners can briefly hold state.json during atomic rename.
+      if (code === "EPERM" || code === "EBUSY" || code === "EACCES") {
+        fs.copyFileSync(tmp, this.statePath);
+        try {
+          fs.unlinkSync(tmp);
+        } catch {
+          // best-effort cleanup
+        }
+        return;
+      }
+      throw err;
+    }
   }
 
   appendEvent(

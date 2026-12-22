@@ -44,6 +44,14 @@ async function execQuiet(cmd: string, args: string[], cwd?: string): Promise<{ o
   }
 }
 
+function trimTrailingPunctuation(line: string): string {
+  let end = line.length;
+  while (end > 0 && /[,:\s]/.test(line[end - 1])) {
+    end -= 1;
+  }
+  return line.slice(0, end);
+}
+
 export async function checkSystemHealth(config: NightshiftConfig): Promise<SystemHealthReport> {
   const checkedAt = new Date().toISOString();
   const sonar = createSonarClient(config);
@@ -107,7 +115,8 @@ export async function checkSystemHealth(config: NightshiftConfig): Promise<Syste
         ? "Authenticated for PR creation"
         : !ghRes.out || /not recognized|not found|ENOENT/i.test(ghRes.out)
           ? "Not found on PATH — install GitHub CLI or run `gh auth login`"
-          : ghRes.out.split(/\r?\n/)[0].replace(/[,:\s]+$/, "") || "Not logged in — run `gh auth login`",
+          : trimTrailingPunctuation(ghRes.out.split(/\r?\n/)[0] || "") ||
+            "Not logged in — run `gh auth login`",
     },
     memoryDb: {
       ok: true,
@@ -116,12 +125,14 @@ export async function checkSystemHealth(config: NightshiftConfig): Promise<Syste
       detail: `${memExists ? "SQLite active" : "Ready (will initialize on first write)"} · ${config.geminiApiKey ? "Gemini embeddings enabled" : "Lexical + Graph only (no GEMINI_API_KEY)"}`,
     },
     targetRepo: {
-      ok: repoExists,
+      ok: repoExists || Boolean(config.targetRepoUrl.trim()),
       branch: gitBranchRes.ok ? gitBranchRes.out : undefined,
       label: "Target Repository",
       detail: repoExists
         ? `${path.basename(config.targetRepoDir)} (branch: ${gitBranchRes.ok ? gitBranchRes.out : "unknown"})`
-        : `Missing git repository at ${config.targetRepoDir}`,
+        : config.targetRepoUrl.trim()
+          ? `Ready to auto-clone ${config.targetRepoUrl.trim()} into ${config.targetRepoDir}`
+          : `Missing git repository at ${config.targetRepoDir}`,
     },
     liveBacklog: backlogResult,
   };

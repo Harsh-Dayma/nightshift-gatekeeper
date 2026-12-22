@@ -940,11 +940,18 @@
     }
     @media (max-width: 680px) { .log-row { grid-template-columns: 4.2rem 5rem 1fr; } .log-row > :last-child { grid-column: 1 / -1; } }
 
-    .report-body { padding: 1.5rem 1.75rem; max-inline-size: 66ch; text-wrap: pretty; }
+    .report-body { padding: 1.5rem 1.75rem; max-inline-size: 100%; text-wrap: pretty; }
     .report-body h1 { font-family: var(--serif); font-weight: 400; font-size: 1.85rem; margin: 0 0 0.75rem; }
     .report-body h2 { font-size: 0.95rem; font-weight: 600; margin: 1.25rem 0 0.45rem; color: var(--accent); border-block-end: 1px solid var(--border); padding-block-end: 0.25rem; }
     .report-body ul { margin: 0.35rem 0 0.85rem; padding-inline-start: 1.2rem; }
     .report-body code { font-family: var(--mono); font-size: 0.78rem; padding: 0.08rem 0.32rem; border-radius: 4px; background: var(--elevated); }
+    .report-body a { color: var(--accent); text-decoration: none; font-weight: 500; }
+    .report-body a:hover { text-decoration: underline; }
+    .report-table-wrap { overflow-x: auto; margin: 0.65rem 0 1rem; border: 1px solid var(--border); border-radius: 10px; }
+    .report-body table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    .report-body th, .report-body td { padding: 0.5rem 0.7rem; text-align: left; border-block-end: 1px solid var(--border); }
+    .report-body th { font-family: var(--mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); background: var(--elevated); }
+    .report-body tr:last-child td { border-block-end: none; }
 
     /* Command Palette <dialog> */
     dialog {
@@ -1027,8 +1034,8 @@
   </header>
 
   <div class="demo-banner" id="demoBanner" role="status">
-    <strong>DEMO MODE — SIMULATED DATA ACTIVE</strong>
-    <span>Isolated sample workflow &amp; graph. Real backend state and SQLite memory are untouched.</span>
+    <strong>DEMO MODE — ISOLATED SANDBOX SIMULATION ACTIVE</strong>
+    <span>Simulating the dedicated <code>nightshift-target</code> sandbox (1 branch per fix, 4-gate check, auth quarantine, Pull-the-Plug recovery). Real backend state &amp; SQLite memory are untouched.</span>
     <button class="btn btn-rect" id="exitDemoBtn" type="button">Return to Real Mode</button>
   </div>
 
@@ -1066,7 +1073,7 @@
         <div style="padding:1.25rem;">
           <div class="preview-split">
             <div>
-              <div class="eyebrow">SonarQube Cloud Backlog · Harsh-Dayma/nightshift-target</div>
+              <div class="eyebrow" id="previewBacklogLabel">SonarQube Cloud Backlog</div>
               <div id="previewIssueList" style="display:grid;gap:0.5rem;"></div>
             </div>
             <div style="padding:1rem;border-radius:10px;border:1px solid var(--border);background:var(--surface);">
@@ -1170,6 +1177,14 @@
         </div>
       </div>
 
+      <div class="callout-box" style="margin-block-end:1rem;">
+        <div>
+          <span class="pill accent" style="margin-inline-end:0.5rem;">Dedicated Target Sandbox</span>
+          <span style="font-size:0.86rem;color:var(--muted);">Built &amp; seeded a separate TypeScript sandbox repo (<code class="mono">nightshift-target</code>) with 18 real SonarCloud findings, 62 unit tests + LCOV coverage, CI scanning, and isolated <code class="mono">nightshift/&lt;issue&gt;</code> PR branches — keeping the control plane untouched.</span>
+        </div>
+        <a class="btn btn-rect" href="https://github.com/Harsh-Dayma/nightshift-target" target="_blank" rel="noreferrer">View Sandbox Repo →</a>
+      </div>
+
       <div class="callout-box">
         <div>
           <span class="pill warn" style="margin-inline-end:0.5rem;">Deliberately Skipped</span>
@@ -1200,6 +1215,7 @@
             <button class="chip" type="button" data-q="legacy.ts">legacy.ts</button>
           </div>
           <form id="ovMemForm" style="display:flex;gap:0.5rem;margin-block-end:1rem;flex-wrap:wrap;">
+            <label class="sr-only" for="ovMemInput">Ask Omega Memory</label>
             <input class="input" id="ovMemInput" style="min-inline-size:12rem;" placeholder="Ask about a rule, file path, or outcome..." />
             <button class="btn btn-solid btn-rect" type="submit">Ask Memory</button>
           </form>
@@ -1217,12 +1233,13 @@
       <div class="wb-topbar">
         <div class="wb-title-block">
           <h1>Mission Control Workbench</h1>
-          <div class="mono" style="font-size:0.74rem;color:var(--muted);" id="wbSubtitle">Harsh-Dayma/nightshift-target · Real Backend Telemetry</div>
+          <div class="mono" style="font-size:0.74rem;color:var(--muted);" id="wbSubtitle">Real Backend Telemetry</div>
         </div>
 
         <div class="wb-controls">
           <span class="pill" id="wbStatusPill"><span class="dot"></span><span id="wbStatusText">IDLE</span></span>
           <span class="pill" id="wbGatePill">GATE: UNKNOWN</span>
+          <button class="btn btn-rect" id="configBtn" type="button">Configure APIs</button>
           <button class="btn btn-rect" id="dryRunBtn" type="button">Dry Run Plan</button>
           <button class="btn btn-rect" id="runOnceBtn" type="button">Run Once</button>
           <button class="btn btn-solid btn-rect" id="start6hBtn" type="button">Start 6h Shift</button>
@@ -1281,7 +1298,7 @@
           </div>
 
           <div class="wb-pane active" data-wbpane="queue">
-            <div tabindex="0" role="region" aria-labelledby="queue-caption" class="table-wrapper">
+            <div role="region" aria-labelledby="queue-caption" class="table-wrapper">
               <table>
                 <caption id="queue-caption" class="sr-only">SonarQube Issue Queue</caption>
                 <thead>
@@ -1328,7 +1345,7 @@
               Select an issue row to inspect its 4-gate status and timeline.
             </div>
             <div class="gate-grid">
-              <div class="gate-cell"><span>1. npm test</span><strong class="mono" id="gTest">—</strong></div>
+              <div class="gate-cell"><span>1. Test Suite</span><strong class="mono" id="gTest">—</strong></div>
               <div class="gate-cell"><span>2. Sonar Scan</span><strong class="mono" id="gScan">—</strong></div>
               <div class="gate-cell"><span>3. Quality Gate</span><strong class="mono" id="gGate">—</strong></div>
               <div class="gate-cell"><span>4. Issue Gone</span><strong class="mono" id="gGone">—</strong></div>
@@ -1349,6 +1366,7 @@
               <span class="mono" id="embedderTag">Gemini + Graph</span>
             </div>
             <div style="display:flex;gap:0.4rem;margin-block-end:0.5rem;">
+              <label class="sr-only" for="memInput">Search Omega Memory</label>
               <input class="input" id="memInput" placeholder="Search rule, file, or fix..." />
               <button class="btn btn-rect" id="memAskBtn" type="button">Ask</button>
             </div>
@@ -1509,10 +1527,73 @@
   <dialog id="cmdDialog" closedby="any" aria-labelledby="cmdTitle">
     <div class="cmd-head">
       <span id="cmdTitle" class="mono" style="font-size:0.72rem;color:var(--accent);">CMD</span>
+      <label class="sr-only" for="cmdSearch">Command Palette Search</label>
       <input class="input" id="cmdSearch" placeholder="Jump to view, issue, or action..." autofocus />
       <button class="btn btn-rect" id="cmdCloseBtn" type="button">Close</button>
     </div>
     <div class="cmd-list" id="cmdList"></div>
+  </dialog>
+
+  <!-- PROJECT & API CONFIGURATION DIALOG -->
+  <dialog id="configDialog" closedby="any" aria-labelledby="configTitle" style="max-width:620px;width:92vw;border-radius:14px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);padding:1.25rem;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-block-end:0.9rem;">
+      <div>
+        <div class="mono" style="font-size:0.72rem;color:var(--accent);">NIGHTSHIFT SETUP</div>
+        <h2 id="configTitle" style="margin:0.15rem 0 0;font-size:1.1rem;">Project &amp; API Credentials</h2>
+      </div>
+      <button class="btn btn-rect" id="configCloseBtn" type="button">Close</button>
+    </div>
+    <p style="margin:0 0 1rem;font-size:0.84rem;color:var(--muted);">
+      Saved directly to <code>.env</code> in your local workspace. Leave secret fields blank to keep existing tokens.
+    </p>
+    <form id="configForm" style="display:grid;gap:0.7rem;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.7rem;">
+        <label style="display:grid;gap:0.25rem;font-size:0.78rem;">
+          <span>SonarQube Host URL</span>
+          <input class="input" id="cfgSonarHostUrl" placeholder="https://sonarcloud.io" />
+        </label>
+        <label style="display:grid;gap:0.25rem;font-size:0.78rem;">
+          <span>Sonar Project Key</span>
+          <input class="input" id="cfgSonarProjectKey" placeholder="org_repo-key" />
+        </label>
+        <label style="display:grid;gap:0.25rem;font-size:0.78rem;">
+          <span>Sonar Organization</span>
+          <input class="input" id="cfgSonarOrg" placeholder="your-org" />
+        </label>
+        <label style="display:grid;gap:0.25rem;font-size:0.78rem;">
+          <span id="lblSonarToken">Sonar Token</span>
+          <input class="input" id="cfgSonarToken" type="password" placeholder="squ_..." autocomplete="off" />
+        </label>
+        <label style="display:grid;gap:0.25rem;font-size:0.78rem;">
+          <span>Target Repo URL (GitHub)</span>
+          <input class="input" id="cfgTargetRepoUrl" placeholder="https://github.com/user/repo.git" />
+        </label>
+        <label style="display:grid;gap:0.25rem;font-size:0.78rem;">
+          <span>Target Repo Local Dir</span>
+          <input class="input" id="cfgTargetRepoDir" placeholder="../my-project" />
+        </label>
+        <label style="display:grid;gap:0.25rem;font-size:0.78rem;">
+          <span>Base Branch</span>
+          <input class="input" id="cfgTargetBaseBranch" placeholder="main" />
+        </label>
+        <label style="display:grid;gap:0.25rem;font-size:0.78rem;">
+          <span>Test Command (optional)</span>
+          <input class="input" id="cfgTargetTestCmd" placeholder="npm test" />
+        </label>
+        <label style="display:grid;gap:0.25rem;font-size:0.78rem;">
+          <span id="lblGeminiKey">Gemini API Key (optional)</span>
+          <input class="input" id="cfgGeminiApiKey" type="password" placeholder="AIza..." autocomplete="off" />
+        </label>
+        <label style="display:grid;gap:0.25rem;font-size:0.78rem;">
+          <span id="lblDiscord">Discord Webhook (optional)</span>
+          <input class="input" id="cfgDiscordWebhook" type="password" placeholder="https://discord.com/api/webhooks/..." autocomplete="off" />
+        </label>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:0.6rem;margin-top:0.5rem;">
+        <button class="btn btn-rect" id="configCancelBtn" type="button">Cancel</button>
+        <button class="btn btn-solid btn-rect" id="configSaveBtn" type="submit">Save &amp; Verify</button>
+      </div>
+    </form>
   </dialog>
 
   <div id="liveAnnounce" aria-live="polite" class="sr-only"></div>
@@ -1578,6 +1659,14 @@
       kgSelectedId: null,
       kgCollapsedNodes: new Set(),
       kgExpandedFocusIds: null,
+      kgDraggedId: null,
+      kgPrevDragPos: null,
+      kgDragHops: new Map(),
+      kgVel: new Map(),
+      kgRestPos: null,
+      kgRestEdgeLen: null,
+      kgPhysicsUntil: 0,
+      kgRaf: 0,
     };
 
     function escapeHtml(s) {
@@ -1656,6 +1745,7 @@
         crewRunning: false,
         hasLiveRun: true,
         projectKey: "Harsh-Dayma_nightshift-target",
+        targetRepoSlug: "Harsh-Dayma/nightshift-target (Sandbox)",
         sonarMode: "demo-sim",
         embedderEnabled: true,
         memoryCount: 2,
@@ -1665,11 +1755,11 @@
         ],
         persistence: { stateFileExists: true, logFileExists: true, memoryDbExists: true },
         health: {
-          sonarqube: { ok: true, label: "SonarCloud (Demo)", detail: "Simulated gate transitions" },
-          tirion: { ok: true, label: "Tirion (Demo)", detail: "Simulated agent session" },
-          githubCli: { ok: true, label: "GitHub CLI (Demo)", detail: "Simulated PR opening" },
+          sonarqube: { ok: true, label: "SonarCloud (Sandbox)", detail: "Simulated gate transitions on nightshift-target" },
+          tirion: { ok: true, label: "Tirion (Sandbox)", detail: "Simulated headless agent session (--cd ../nightshift-target)" },
+          githubCli: { ok: true, label: "GitHub CLI (Sandbox)", detail: "Simulated branch-per-fix PR opening" },
           memoryDb: { ok: true, label: "Omega Memory (Demo)", detail: "2 sample fix cards" },
-          targetRepo: { ok: true, label: "Target Repo (Demo)", detail: "Isolated sandbox state" },
+          targetRepo: { ok: true, label: "Target Sandbox", detail: "Isolated nightshift-target repo (branch-per-fix, main untouched)" },
           liveBacklog: { ok: true, gate: "ERROR", issues: [] },
         },
         state: {
@@ -1960,9 +2050,18 @@
 
     function inlineMd(text) {
       return escapeHtml(text)
+        .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer">$1</a>')
         .replace(/`([^`]+)`/g, "<code>$1</code>")
         .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
         .replace(/(^|\s)_([^_]+)_/g, "$1<em>$2</em>");
+    }
+
+    function parsePipeCells(line) {
+      return line.replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
+    }
+
+    function isTableSeparator(line) {
+      return /^\|?(\s*:?-{3,}:?\s*\|)+\s*:?-{3,}:?\s*\|?$/.test(line);
     }
 
     function renderFormattedReport(md, hasLiveRun, backlogCount) {
@@ -1975,11 +2074,24 @@
       const lines = text.split(/\r?\n/);
       let html = "", inUl = false;
       const closeUl = () => { if (inUl) { html += "</ul>"; inUl = false; } };
-      for (const raw of lines) {
-        const line = raw.trim();
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
         if (!line) { closeUl(); continue; }
         if (line.startsWith("# ")) { closeUl(); html += `<h1>${inlineMd(line.slice(2))}</h1>`; continue; }
         if (line.startsWith("## ")) { closeUl(); html += `<h2>${inlineMd(line.slice(3))}</h2>`; continue; }
+        if (line.startsWith("|") && i + 1 < lines.length && isTableSeparator(lines[i + 1].trim())) {
+          closeUl();
+          const headers = parsePipeCells(line);
+          i += 1; // skip separator row
+          html += `<div class="report-table-wrap"><table><thead><tr>${headers.map((h) => `<th>${inlineMd(h)}</th>`).join("")}</tr></thead><tbody>`;
+          while (i + 1 < lines.length && lines[i + 1].trim().startsWith("|")) {
+            i += 1;
+            const cells = parsePipeCells(lines[i].trim());
+            html += `<tr>${headers.map((_, ci) => `<td>${inlineMd(cells[ci] ?? "")}</td>`).join("")}</tr>`;
+          }
+          html += `</tbody></table></div>`;
+          continue;
+        }
         if (line.startsWith("- ")) { if (!inUl) { html += "<ul>"; inUl = true; } html += `<li>${inlineMd(line.slice(2))}</li>`; continue; }
         closeUl();
         html += `<p>${inlineMd(line)}</p>`;
@@ -2016,6 +2128,13 @@
       const gate = stats.gateAfter && stats.gateAfter !== "UNKNOWN" ? stats.gateAfter : (d.health?.liveBacklog?.gate || stats.gateBefore || "UNKNOWN");
 
       // Header & Overview pills
+      const repoLabel = d.targetRepoSlug || d.projectKey || "target-repo";
+      const previewLabelEl = document.getElementById("previewBacklogLabel");
+      if (previewLabelEl) previewLabelEl.textContent = `SonarQube Cloud Backlog · ${repoLabel}`;
+      const wbSubEl = document.getElementById("wbSubtitle");
+      if (wbSubEl) {
+        wbSubEl.textContent = `${repoLabel} · ${d.backendMode === "real-github-pages" ? "GitHub Pages Snapshot" : "Real Backend Telemetry"}`;
+      }
       const statusWord = isRunning ? "RUNNING" : String(st.status || "idle").toUpperCase();
       document.getElementById("wbStatusText").textContent = statusWord;
       document.getElementById("wbStatusPill").className = "pill " + (isRunning ? "accent is-live" : st.status === "completed" ? "ok" : st.status === "stopped" ? "err" : "");
@@ -2025,6 +2144,8 @@
       document.getElementById("previewGatePill").className = "pill " + (gate === "OK" ? "ok" : gate === "ERROR" ? "err" : "warn");
 
       // Action buttons state
+      const cfgBtn = document.getElementById("configBtn");
+      if (cfgBtn) cfgBtn.disabled = isStaticReadOnly;
       ["dryRunBtn", "runOnceBtn", "start6hBtn", "crashBtn", "resumeBtn", "stopBtn"].forEach((id) => {
         const el = document.getElementById(id);
         if (!el) return;
@@ -2059,9 +2180,12 @@
       document.getElementById("kpiGateSub").textContent = `branches OK: ${stats.branchesGateOk || 0} · rate: ${throughput}`;
 
       document.getElementById("kpiTirion").textContent = `${stats.tirionRuns || 0} runs`;
-      document.getElementById("kpiResumesSub").textContent = stats.lastError
+      const hasUnresolvedErr =
+        stats.lastError &&
+        (!stats.lastSuccessAt || Date.parse(stats.lastErrorAt || "") > Date.parse(stats.lastSuccessAt));
+      document.getElementById("kpiResumesSub").textContent = hasUnresolvedErr
         ? `err: ${stats.lastError.slice(0, 32)}`
-        : `resumes: ${stats.resumedCount || 0} · last OK: ${stats.lastSuccessAt ? stats.lastSuccessAt.slice(11, 19) : "—"}`;
+        : `resumes: ${stats.resumedCount || 0} · tokens: ${(stats.totalTokens || 0).toLocaleString()} · last OK: ${stats.lastSuccessAt ? stats.lastSuccessAt.slice(11, 19) : "—"}`;
 
       // Overview Live Queue Preview
       const pvList = document.getElementById("previewIssueList");
@@ -2129,6 +2253,9 @@
       tbody.innerHTML = list.map((r) => {
         const sel = r.issue.key === app.selectedIssueKey ? "selected" : "";
         const evText = r.prNumber ? `PR #${r.prNumber}` : r.skipReason ? r.skipReason : r.lastError ? r.lastError : r.issue.message;
+        const evHtml = r.prNumber && r.prUrl
+          ? `<a href="${escapeHtml(r.prUrl)}" target="_blank" rel="noreferrer" onclick="event.stopPropagation()" style="color:var(--accent);font-family:var(--mono);font-weight:600;">PR #${escapeHtml(r.prNumber)} ↗</a>`
+          : `<div class="cell-clip" title="${escapeHtml(evText)}">${escapeHtml(evText)}</div>`;
         return `
           <tr class="${sel}" data-key="${escapeHtml(r.issue.key)}">
             <th scope="row">${escapeHtml(r.issue.key)}</th>
@@ -2136,7 +2263,7 @@
             <td data-label="Location" class="mono">${escapeHtml(r.issue.file)}:${r.issue.line}</td>
             <td data-label="Blast" class="mono">${r.blastRadius ?? "-"}</td>
             <td data-label="State"><span class="pill ${stepClass(r.step)}">${escapeHtml(r.step)}</span></td>
-            <td data-label="Evidence"><div class="cell-clip" title="${escapeHtml(evText)}">${escapeHtml(evText)}</div></td>
+            <td data-label="Evidence">${evHtml}</td>
           </tr>
         `;
       }).join("");
@@ -2151,14 +2278,29 @@
 
     function renderInspector(rows) {
       const rec = rows.find((r) => r.issue.key === app.selectedIssueKey) || rows[0];
-      if (!rec) return;
+      if (!rec) {
+        document.getElementById("inspKey").textContent = "none";
+        document.getElementById("inspBranch").textContent = "no branch";
+        document.getElementById("inspSummary").textContent = "No issues queued yet.";
+        ["gTest", "gScan", "gGate", "gGone"].forEach((id) => { document.getElementById(id).textContent = "—"; });
+        document.getElementById("timelineBox").innerHTML = "";
+        return;
+      }
       document.getElementById("inspKey").textContent = rec.issue.key;
       document.getElementById("inspBranch").textContent = rec.branch || "not branched";
       document.getElementById("inspSummary").innerHTML = `
         <strong style="color:var(--text)">${escapeHtml(rec.issue.rule)}</strong> · <span class="mono">${escapeHtml(rec.issue.file)}:${rec.issue.line}</span><br/>
         <span>${escapeHtml(rec.skipReason || rec.lastError || rec.issue.message)}</span>
       `;
-      const idx = STEPS.indexOf(rec.step);
+      let idx = STEPS.indexOf(rec.step);
+      if (idx < 0) {
+        if (rec.prNumber || rec.prSkipped) idx = 6;
+        else if (rec.scanEvidence || rec.gateStatus === "OK") idx = 5;
+        else if (rec.testsSummary === "PASSED") idx = 4;
+        else if (rec.tirionSessionId) idx = 3;
+        else if (rec.branch) idx = 2;
+        else idx = 1;
+      }
       document.getElementById("gTest").textContent = rec.testsSummary || (idx >= 4 ? "PASSED" : "PENDING");
       document.getElementById("gScan").textContent = rec.scanEvidence ? "CHECKED" : idx >= 5 ? "OK" : "PENDING";
       document.getElementById("gGate").textContent = rec.gateStatus || (idx >= 5 ? "OK" : "PENDING");
@@ -2321,11 +2463,57 @@
         app.cy.on("tap", (evt) => {
           if (evt.target === app.cy) clearGraphSelection();
         });
+        app.cy.on("mouseover", "node", () => {
+          document.getElementById("cy").style.cursor = "grab";
+        });
+        app.cy.on("mouseout", "node", () => {
+          if (!app.kgDraggedId) document.getElementById("cy").style.cursor = "default";
+        });
+        app.cy.on("grab", "node", (evt) => {
+          const n = evt.target;
+          app.kgDraggedId = n.id();
+          app.kgPrevDragPos = { ...n.position() };
+          app.kgDragHops = computeBfsHops(n);
+          app.kgVel.clear();
+          document.getElementById("cy").style.cursor = "grabbing";
+          document.getElementById("kgHudStatus").textContent =
+            `Dragging ${n.data("label")} — ${Math.max(0, app.kgDragHops.size - 1)} connected node(s) moving together`;
+          ensureKgPhysicsLoop();
+        });
+        app.cy.on("drag", "node", (evt) => {
+          const n = evt.target;
+          if (app.kgDraggedId !== n.id() || !app.kgPrevDragPos) return;
+          const cur = n.position();
+          const dx = cur.x - app.kgPrevDragPos.x;
+          const dy = cur.y - app.kgPrevDragPos.y;
+          app.kgPrevDragPos = { ...cur };
+          if (Math.abs(dx) < 0.01 && Math.abs(dy) < 0.01) return;
+          app.cy.batch(() => {
+            for (const [id, hop] of app.kgDragHops.entries()) {
+              if (hop === 0) continue;
+              const other = app.cy.getElementById(id);
+              if (!other || !other.length) continue;
+              const factor = Math.max(0.32, Math.pow(0.76, hop - 1) * 0.88);
+              const p = other.position();
+              other.position({ x: p.x + dx * factor, y: p.y + dy * factor });
+            }
+          });
+        });
+        app.cy.on("free", "node", () => {
+          app.kgDraggedId = null;
+          app.kgPrevDragPos = null;
+          app.kgPhysicsUntil = performance.now() + 2000;
+          document.getElementById("cy").style.cursor = "grab";
+          document.getElementById("kgHudStatus").textContent =
+            "Drag any node — connected graph follows & returns to formation · Scroll to zoom · Click to inspect";
+          ensureKgPhysicsLoop();
+        });
         app.cy.on("zoom", () => {
           document.getElementById("kgZoomVal").textContent = `${Math.round(app.cy.zoom() * 100)}%`;
         });
         runCyLayout();
       } else {
+        if (app.kgDraggedId) return;
         const curIds = new Set(app.cy.elements().map((e) => e.id()));
         const nextIds = new Set(elements.map((e) => e.data.id));
         const changed = curIds.size !== nextIds.size || [...nextIds].some((id) => !curIds.has(id));
@@ -2338,8 +2526,122 @@
       if (!app.kgSelectedId) renderDefaultKgHubs();
     }
 
+    function computeBfsHops(rootNode) {
+      const hops = new Map([[rootNode.id(), 0]]);
+      const queue = [rootNode];
+      while (queue.length > 0) {
+        const cur = queue.shift();
+        const nextHop = (hops.get(cur.id()) ?? 0) + 1;
+        cur.neighborhood().nodes().forEach((nbr) => {
+          if (!hops.has(nbr.id())) {
+            hops.set(nbr.id(), nextHop);
+            queue.push(nbr);
+          }
+        });
+      }
+      return hops;
+    }
+
+    function captureKgFormation() {
+      if (!app.cy) return;
+      app.kgRestPos = new Map();
+      app.kgRestEdgeLen = new Map();
+      app.cy.nodes().forEach((n) => {
+        const p = n.position();
+        app.kgRestPos.set(n.id(), { x: p.x, y: p.y });
+      });
+      app.cy.edges().forEach((e) => {
+        const sp = e.source().position();
+        const tp = e.target().position();
+        app.kgRestEdgeLen.set(e.id(), Math.max(70, Math.hypot(tp.x - sp.x, tp.y - sp.y)));
+      });
+    }
+
+    function ensureKgPhysicsLoop() {
+      if (app.kgRaf) return;
+      const step = () => {
+        app.kgRaf = 0;
+        if (!app.cy) return;
+        const now = performance.now();
+        const dragging = Boolean(app.kgDraggedId);
+        if (!dragging && now > (app.kgPhysicsUntil || 0)) return;
+
+        let maxMove = 0;
+        const forces = new Map();
+        app.cy.nodes().forEach((n) => forces.set(n.id(), { fx: 0, fy: 0 }));
+
+        // 1. Edge spring coupling (keeps connected cluster moving & relaxing together)
+        app.cy.edges().forEach((e) => {
+          const s = e.source();
+          const t = e.target();
+          const sp = s.position();
+          const tp = t.position();
+          const dx = tp.x - sp.x;
+          const dy = tp.y - sp.y;
+          const dist = Math.max(1, Math.hypot(dx, dy));
+          const rest = app.kgRestEdgeLen?.get(e.id()) ?? 120;
+          const kSpring = dragging ? 0.14 : 0.08;
+          const f = (dist - rest) * kSpring;
+          const ux = (dx / dist) * f;
+          const uy = (dy / dist) * f;
+          const fs = forces.get(s.id());
+          const ft = forces.get(t.id());
+          if (fs) { fs.fx += ux; fs.fy += uy; }
+          if (ft) { ft.fx -= ux; ft.fy -= uy; }
+        });
+
+        // 2. Rest-formation anchor after release so the graph returns to its balanced layout
+        if (!dragging && app.kgRestPos) {
+          app.cy.nodes().forEach((n) => {
+            const rest = app.kgRestPos.get(n.id());
+            if (!rest) return;
+            const p = n.position();
+            const f = forces.get(n.id());
+            f.fx += (rest.x - p.x) * 0.14;
+            f.fy += (rest.y - p.y) * 0.14;
+          });
+        }
+
+        app.cy.batch(() => {
+          app.cy.nodes().forEach((n) => {
+            if (n.id() === app.kgDraggedId) return;
+            const f = forces.get(n.id());
+            const v = app.kgVel.get(n.id()) || { vx: 0, vy: 0 };
+            v.vx = (v.vx + f.fx) * 0.72;
+            v.vy = (v.vy + f.fy) * 0.72;
+            const speed = Math.hypot(v.vx, v.vy);
+            if (speed > 26) {
+              v.vx = (v.vx / speed) * 26;
+              v.vy = (v.vy / speed) * 26;
+            }
+            app.kgVel.set(n.id(), v);
+            if (speed > 0.08) {
+              const p = n.position();
+              n.position({ x: p.x + v.vx, y: p.y + v.vy });
+              if (speed > maxMove) maxMove = speed;
+            }
+          });
+        });
+
+        if (dragging || maxMove > 0.15) {
+          app.kgRaf = requestAnimationFrame(step);
+        } else if (!dragging && app.kgRestPos) {
+          // Snap final tiny sub-pixel remainder back into exact rest formation
+          app.cy.batch(() => {
+            app.cy.nodes().forEach((n) => {
+              const rest = app.kgRestPos.get(n.id());
+              if (rest) n.position({ x: rest.x, y: rest.y });
+            });
+          });
+        }
+      };
+      app.kgRaf = requestAnimationFrame(step);
+    }
+
     function runCyLayout() {
       if (!app.cy) return;
+      app.kgDraggedId = null;
+      app.kgPhysicsUntil = 0;
       const layout = app.kgLayout === "concentric"
         ? { name: "concentric", animate: true, animationDuration: 520, minNodeSpacing: 66, padding: 48, concentric: (n) => n.data("kind") === "sonar_rule" ? 3 : n.data("kind") === "source_file" ? 2 : 1, levelWidth: () => 1 }
         : { name: "cose", animate: true, animationDuration: 620, nodeOverlap: 42, idealEdgeLength: () => 145, nodeRepulsion: () => 26000, gravity: 0.35, padding: 48 };
@@ -2347,6 +2649,7 @@
       run.one("layoutstop", () => {
         app.cy?.resize();
         app.cy?.fit(undefined, 40);
+        captureKgFormation();
       });
       run.run();
     }
@@ -2354,17 +2657,19 @@
     function applyGraphSearchHighlight() {
       if (!app.cy) return;
       const q = app.kgSearch.trim().toLowerCase();
-      if (!q && !app.kgSelectedId && !app.kgExpandedFocusIds) {
-        app.cy.elements().removeClass("dimmed highlighted selected-root");
-        return;
-      }
       if (q) {
         const matched = app.cy.nodes().filter((n) => n.data("label").toLowerCase().includes(q) || n.id().toLowerCase().includes(q));
         app.cy.elements().addClass("dimmed").removeClass("highlighted selected-root");
         matched.removeClass("dimmed").addClass("highlighted");
         matched.connectedEdges().removeClass("dimmed");
         matched.neighborhood().nodes().removeClass("dimmed");
+        return;
       }
+      if (app.kgSelectedId && app.cy.getElementById(app.kgSelectedId).length) {
+        highlightNeighborhood(app.kgSelectedId, 1);
+        return;
+      }
+      app.cy.elements().removeClass("dimmed highlighted selected-root");
     }
 
     function highlightNeighborhood(rootId, hopCount = 1) {
@@ -2480,7 +2785,6 @@
       document.getElementById("kgSelEvidence").textContent = "No entity selected yet.";
       renderDefaultKgHubs();
       applyGraphSearchHighlight();
-      if (!app.kgSelectedId) renderDefaultKgHubs();
     }
 
     // Graph Toolbar Controls
@@ -2628,6 +2932,73 @@
       const blob = new Blob([document.getElementById("reportRendered").dataset.raw || ""], { type: "text/markdown" });
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "MORNING_REPORT.md"; a.click();
       showToast("Downloaded MORNING_REPORT.md", "ok");
+    });
+
+    const configDialog = document.getElementById("configDialog");
+    async function openConfigDialog() {
+      if (app.isStaticHost) {
+        showToast("API configuration requires local backend (`npm run ui`)", "warn");
+        return;
+      }
+      try {
+        const r = await fetch("/api/config", { cache: "no-store" });
+        const c = await r.json();
+        document.getElementById("cfgSonarHostUrl").value = c.sonarHostUrl || "https://sonarcloud.io";
+        document.getElementById("cfgSonarProjectKey").value = c.sonarProjectKey || "";
+        document.getElementById("cfgSonarOrg").value = c.sonarOrg || "";
+        document.getElementById("cfgTargetRepoUrl").value = c.targetRepoUrl || "";
+        document.getElementById("cfgTargetRepoDir").value = c.targetRepoDir || "";
+        document.getElementById("cfgTargetBaseBranch").value = c.targetBaseBranch || "main";
+        document.getElementById("cfgTargetTestCmd").value = c.targetTestCmd || "";
+        document.getElementById("cfgSonarToken").value = "";
+        document.getElementById("cfgSonarToken").placeholder = c.hasSonarToken ? "Configured (leave blank to keep)" : "squ_...";
+        document.getElementById("cfgGeminiApiKey").value = "";
+        document.getElementById("cfgGeminiApiKey").placeholder = c.hasGeminiApiKey ? "Configured (leave blank to keep)" : "AIza...";
+        document.getElementById("cfgDiscordWebhook").value = "";
+        document.getElementById("cfgDiscordWebhook").placeholder = c.hasDiscordWebhook ? "Configured (leave blank to keep)" : "https://discord.com/api/webhooks/...";
+        configDialog.showModal();
+      } catch (err) {
+        showToast(`Failed to load config: ${err}`, "err");
+      }
+    }
+    document.getElementById("configBtn")?.addEventListener("click", openConfigDialog);
+    document.getElementById("configCloseBtn")?.addEventListener("click", () => configDialog.close());
+    document.getElementById("configCancelBtn")?.addEventListener("click", () => configDialog.close());
+    document.getElementById("configForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const saveBtn = document.getElementById("configSaveBtn");
+      saveBtn.disabled = true;
+      try {
+        const payload = {
+          sonarHostUrl: document.getElementById("cfgSonarHostUrl").value,
+          sonarProjectKey: document.getElementById("cfgSonarProjectKey").value,
+          sonarOrg: document.getElementById("cfgSonarOrg").value,
+          sonarToken: document.getElementById("cfgSonarToken").value,
+          targetRepoUrl: document.getElementById("cfgTargetRepoUrl").value,
+          targetRepoDir: document.getElementById("cfgTargetRepoDir").value,
+          targetBaseBranch: document.getElementById("cfgTargetBaseBranch").value,
+          targetTestCmd: document.getElementById("cfgTargetTestCmd").value,
+          geminiApiKey: document.getElementById("cfgGeminiApiKey").value,
+          discordWebhookUrl: document.getElementById("cfgDiscordWebhook").value,
+        };
+        const r = await fetch("/api/config", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const d = await r.json();
+        if (!r.ok) {
+          showToast(d.error || "Failed to save config", "err");
+        } else {
+          configDialog.close();
+          showToast(`Saved .env for ${d.targetRepoSlug || d.projectKey}`, "ok");
+          await loadRealData(true);
+        }
+      } catch (err) {
+        showToast(`Save error: ${err}`, "err");
+      } finally {
+        saveBtn.disabled = false;
+      }
     });
 
     loadRealData(true);

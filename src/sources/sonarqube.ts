@@ -242,6 +242,12 @@ export function createSonarCloudClient(config: NightshiftConfig): SonarClient {
         `-Dsonar.branch.name=${branch}`,
       ];
       if (config.sonarOrg) args.push(`-Dsonar.organization=${config.sonarOrg}`);
+      if (!fs.existsSync(path.join(config.targetRepoDir, "sonar-project.properties"))) {
+        args.push(
+          "-Dsonar.sources=.",
+          "-Dsonar.exclusions=node_modules/**,dist/**,build/**,coverage/**,.git/**"
+        );
+      }
 
       const bin = config.sonarScannerBin;
       const needsShell = process.platform === "win32" && !/\.(exe|com)$/i.test(bin);
@@ -332,7 +338,7 @@ function walkTsFiles(dir: string, rootDir: string, out: string[] = []): string[]
       out.push(path.relative(rootDir, full).replace(/\\/g, "/"));
     }
   }
-  return out.sort();
+  return out.sort((a, b) => a.localeCompare(b));
 }
 
 function lineNumberAt(text: string, index: number): number {
@@ -345,6 +351,123 @@ function lineNumberAt(text: string, index: number): number {
 
 function escapeRegExp(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function hasGlobalReplaceCall(lineText: string): boolean {
+  const m = /\.replace\(\s*\/[^/\n]+\/([a-z]{1,6})\s*,/.exec(lineText);
+  return Boolean(m?.[1]?.includes("g"));
+}
+
+function hasBacktrackingRegexTest(lineText: string): boolean {
+  const testIdx = lineText.indexOf("/.test(");
+  if (testIdx < 0) return false;
+  const openIdx = lineText.lastIndexOf("/", testIdx - 1);
+  if (openIdx < 0) return false;
+  const body = lineText.slice(openIdx + 1, testIdx);
+  return body.includes("(") && (body.includes(")+") || body.includes(")*"));
+}
+
+function hasCommentTodoOrFixme(lineText: string): boolean {
+  const lineIdx = lineText.indexOf("//");
+  if (lineIdx >= 0 && /\b(?:TODO|FIXME)\b/.test(lineText.slice(lineIdx))) return true;
+  const blockIdx = lineText.indexOf("/*");
+  return blockIdx >= 0 && /\b(?:TODO|FIXME)\b/.test(lineText.slice(blockIdx));
+}
+
+function findEmptyCatchBlocks(text: string): Array<{ index: number; raw: string }> {
+  const matches: Array<{ index: number; raw: string }> = [];
+  const catchHeadRe = /\bcatch\b/g;
+  let head: RegExpExecArray | null;
+  while ((head = catchHeadRe.exec(text)) !== null) {
+    let i = head.index + 5;
+    while (i < text.length && /\s/.test(text[i])) i++;
+    if (text[i] === "(") {
+      let depth = 1;
+      i++;
+      while (i < text.length && depth > 0) {
+        if (text[i] === "(") depth++;
+        else if (text[i] === ")") depth--;
+        i++;
+      }
+      while (i < text.length && /\s/.test(text[i])) i++;
+    }
+    if (text[i] !== "{") continue;
+    const openBrace = i;
+    const closeBrace = text.indexOf("}", openBrace + 1);
+    if (closeBrace < 0) continue;
+    const body = text.slice(openBrace + 1, closeBrace);
+    const nonComment = body
+      .split(/\r?\n/)
+      .map((l) => {
+        const c = l.indexOf("//");
+        return (c >= 0 ? l.slice(0, c) : l).trim();
+      })
+      .join("");
+    if (nonComment.length === 0) {
+      matches.push({ index: head.index, raw: text.slice(head.index, closeBrace + 1) });
+    }
+  }
+  return matches;
+}
+
+function findSameBranchIfElse(text: string): Array<{ index: number; expr: string }> {
+  const matches: Array<{ index: number; expr: string }> = [];
+  const re =
+    /\bif\s*\(([^)\n]{1,200})\)\s*\{\s*return\s+([^\s;{}\n][^;{}\n]{0,119});\s*\}\s*else\s*\{\s*return\s+([^\s;{}\n][^;{}\n]{0,119});\s*\}/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(text)) !== null) {
+    if (m[2].trim() === m[3].trim()) {
+      matches.push({ index: m.index, expr: m[2].trim() });
+    }
+  }
+  return matches;
+}
+
+function findNestedTernaryOffsets(sanitized: string): number[] {
+  const offsets: number[] = [];
+  let i = 0;
+  while (i < sanitized.length) {
+    const q1 = sanitized.indexOf("?", i);
+    if (q1 < 0) break;
+    let colon = -1;
+    let valid = true;
+    for (let j = q1 + 1; j < sanitized.length; j++) {
+      const ch = sanitized[j];
+      if (ch === ";" || ch === "{" || ch === "}") {
+        valid = false;
+        break;
+      }
+      if (ch === "?" && colon >= 0) {
+        offsets.push(q1);
+        i = j + 1;
+        valid = false;
+        break;
+      }
+      if (ch === ":" && colon < 0) colon = j;
+    }
+    if (valid) i = q1 + 1;
+    else if (offsets.length === 0 || offsets[offsets.length - 1] !== q1) i = q1 + 1;
+  }
+  return offsets;
+}
+
+function stripTrailingLineComment(lineText: string): string {
+  let quote: string | null = null;
+  for (let i = 0; i < lineText.length; i++) {
+    const ch = lineText[i];
+    if (quote) {
+      if (ch === "\\") {
+        i++;
+      } else if (ch === quote) {
+        quote = null;
+      }
+    } else if (ch === '"' || ch === "'") {
+      quote = ch;
+    } else if (ch === "/" && lineText[i + 1] === "/") {
+      return lineText.slice(0, i);
+    }
+  }
+  return lineText;
 }
 
 type Draft = Omit<SonarIssue, "key" | "component"> & { anchor: string };
@@ -435,7 +558,7 @@ function detectFileIssues(rel: string, text: string): Draft[] {
       }
 
       // S7781: replace with a global regex instead of replaceAll
-      if (/\.replace\(\s*\/[^/\n]*\/[a-z]*g[a-z]*\s*,/.test(lineText)) {
+      if (hasGlobalReplaceCall(lineText)) {
         add(
           "typescript:S7781",
           "MINOR",
@@ -491,7 +614,7 @@ function detectFileIssues(rel: string, text: string): Draft[] {
       }
 
       // S5852: regex vulnerable to backtracking (security hotspot → Scout skips)
-      if (/\/[^/\n]*\([^/\n]*[+*]\)[+*][^/\n]*\/\.test\(/.test(lineText)) {
+      if (hasBacktrackingRegexTest(lineText)) {
         add(
           "typescript:S5852",
           "CRITICAL",
@@ -505,7 +628,7 @@ function detectFileIssues(rel: string, text: string): Draft[] {
     }
 
     // S1135: TODO / FIXME comments
-    if (/\/\/.*\b(?:TODO|FIXME)\b|\/\*.*\b(?:TODO|FIXME)\b/.test(lineText)) {
+    if (hasCommentTodoOrFixme(lineText)) {
       add(
         "typescript:S1135",
         "INFO",
@@ -520,11 +643,9 @@ function detectFileIssues(rel: string, text: string): Draft[] {
 
   // --- multi-line checks ---
   // S2486: empty catch block (comments inside do not count as handling)
-  const emptyCatchRe = /catch\s*(?:\([^)]*\))?\s*\{\s*(?:\/\/[^\n]*\s*)*\}/g;
-  let m: RegExpExecArray | null;
-  while ((m = emptyCatchRe.exec(text)) !== null) {
-    const line = lineNumberAt(text, m.index);
-    const anchor = m[0].replace(/\s+/g, " ").trim();
+  for (const emptyCatch of findEmptyCatchBlocks(text)) {
+    const line = lineNumberAt(text, emptyCatch.index);
+    const anchor = emptyCatch.raw.replace(/\s+/g, " ").trim();
     add(
       "typescript:S2486",
       "MINOR",
@@ -537,6 +658,7 @@ function detectFileIssues(rel: string, text: string): Draft[] {
   }
 
   // S3923: all conditional branches return the same value (ternary or if/else)
+  let m: RegExpExecArray | null;
   const sameBranchRe = /\?\s*(["'])([^"'\n]*)\1\s*:\s*\1\2\1/g;
   while ((m = sameBranchRe.exec(text)) !== null) {
     const line = lineNumberAt(text, m.index);
@@ -550,9 +672,8 @@ function detectFileIssues(rel: string, text: string): Draft[] {
       `same-branch:${m[1]}${m[2]}${m[1]}`
     );
   }
-  const sameIfElseRe = /if\s*\([^)]*\)\s*\{\s*return\s+([^;{}]+);\s*\}\s*else\s*\{\s*return\s+\1;\s*\}/g;
-  while ((m = sameIfElseRe.exec(text)) !== null) {
-    const line = lineNumberAt(text, m.index);
+  for (const sameIfElse of findSameBranchIfElse(text)) {
+    const line = lineNumberAt(text, sameIfElse.index);
     add(
       "typescript:S3923",
       "MAJOR",
@@ -560,7 +681,7 @@ function detectFileIssues(rel: string, text: string): Draft[] {
       line,
       "Remove this conditional structure or edit its branches so they are not all the same.",
       "15min",
-      `same-if-else:${m[1].trim()}`
+      `same-if-else:${sameIfElse.expr}`
     );
   }
 
@@ -572,9 +693,8 @@ function detectFileIssues(rel: string, text: string): Draft[] {
     )
     .replace(/\?\?|\?\./g, "  ")
     .replace(/\/\/[^\n]*/g, (c) => " ".repeat(c.length));
-  const nestedTernaryRe = /\?[^?;{}]*:[^?;{}]*\?/g;
-  while ((m = nestedTernaryRe.exec(sanitized)) !== null) {
-    const line = lineNumberAt(sanitized, m.index);
+  for (const offset of findNestedTernaryOffsets(sanitized)) {
+    const line = lineNumberAt(sanitized, offset);
     const anchorLine = (lines[line - 1] || "").trim();
     add(
       "typescript:S3358",
@@ -596,11 +716,11 @@ function detectFileIssues(rel: string, text: string): Draft[] {
       trimmed.startsWith("*") ||
       trimmed.startsWith("/*") ||
       trimmed.startsWith("import ") ||
-      /^export\s+.*\bfrom\b/.test(trimmed)
+      (trimmed.startsWith("export ") && /\bfrom\b/.test(trimmed))
     ) {
       return;
     }
-    const codeOnly = lineText.replace(/\/\/.*$/, "");
+    const codeOnly = stripTrailingLineComment(lineText);
     const litRe = /"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/g;
     let lm: RegExpExecArray | null;
     while ((lm = litRe.exec(codeOnly)) !== null) {
@@ -735,9 +855,27 @@ export function scanLocalStaticIssues(
   return sortIssues(issues);
 }
 
+const GIT_PATHS =
+  process.platform === "win32"
+    ? [
+        "C:\\Program Files\\Git\\cmd\\git.exe",
+        "C:\\Program Files\\Git\\bin\\git.exe",
+        "C:\\Program Files (x86)\\Git\\cmd\\git.exe",
+      ]
+    : ["/usr/bin/git", "/usr/local/bin/git", "/opt/homebrew/bin/git"];
+
+function getGitBinary(): string {
+  for (const candidate of GIT_PATHS) {
+    if (fs.existsSync(candidate)) return candidate;
+  }
+  return "git";
+}
+
+const GIT_BIN = getGitBinary();
+
 function gitShow(cwd: string, args: string[]): string | null {
   try {
-    return execFileSync("git", args, {
+    return execFileSync(GIT_BIN, args, {
       cwd,
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"],
@@ -765,7 +903,7 @@ export function scanLocalStaticRef(
     .split(/\r?\n/)
     .map((s) => s.trim())
     .filter((f) => f.startsWith("src/") && /\.(ts|js|mjs|cjs)$/.test(f) && !f.endsWith(".d.ts"))
-    .sort();
+    .sort((a, b) => a.localeCompare(b));
   const issues: SonarIssue[] = [];
   for (const rel of files) {
     const content = gitShow(targetDir, ["show", `${ref}:${rel}`]);

@@ -99,7 +99,7 @@ export async function runVerifier(
   }
 
   // ---- Gate 1: tests -------------------------------------------------------
-  const testRes = await runTargetTests(config.targetRepoDir);
+  const testRes = await runTargetTests(config.targetRepoDir, config.targetTestCmd);
   store.appendEvent("verifier", "gate.tests", {
     issueKey: issue.key,
     detail: { ok: testRes.ok, code: testRes.code },
@@ -128,7 +128,7 @@ export async function runVerifier(
   // ---- Gate 2: trigger SonarQube analysis ----------------------------------
   if (sonar.mode === "sonarcloud") {
     // Best-effort coverage report so the scanner can send LCOV data.
-    const cov = await runTargetCoverage(config.targetRepoDir);
+    const cov = await runTargetCoverage(config.targetRepoDir, config.targetCoverageCmd);
     store.appendEvent("verifier", "coverage.generated", {
       issueKey: issue.key,
       detail: { ok: cov.ok, code: cov.code },

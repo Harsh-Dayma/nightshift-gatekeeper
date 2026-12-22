@@ -1,0 +1,646 @@
+{
+  "version": 1,
+  "runId": "run-2026-12-21T18-44-28-302Z-2a4d",
+  "mode": "night",
+  "status": "completed",
+  "activeAgent": null,
+  "activeIssueKey": null,
+  "shiftEndsAt": "2026-12-22T00:44:28.414Z",
+  "stats": {
+    "startedAt": "2026-12-21T18:44:28.302Z",
+    "pollsCompleted": 66,
+    "resumedCount": 0,
+    "tirionRuns": 32,
+    "tirionResumedSessions": 17,
+    "providerDrops": 0,
+    "totalTokens": 0,
+    "gateBefore": "ERROR",
+    "gateAfter": "ERROR",
+    "branchesGateOk": 15,
+    "memoriesRecalled": 90,
+    "priorFailureSkips": 0,
+    "embeddingDegradedCount": 0,
+    "endedAt": "2026-12-22T00:44:30.975Z",
+    "lastError": "Error: EPERM: operation not permitted, rename 'C:\\Users\\KIIT\\OneDrive\\Desktop\\nightshift\\nightshift-gatekeeper\\runs\\state.json.tmp' -> 'C:\\Users\\KIIT\\OneDrive\\Desktop\\nightshift\\nightshift-gatekeeper\\runs\\state.json'",
+    "lastErrorAt": "2026-12-22T00:42:57.077Z",
+    "lastSuccessAt": "2026-12-22T00:44:30.370Z"
+  },
+  "issues": {
+    "AaKSomjIJ7EgO8WESUw4": {
+      "issue": {
+        "key": "AaKSomjIJ7EgO8WESUw4",
+        "rule": "typescript:S1656",
+        "severity": "MAJOR",
+        "type": "BUG",
+        "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+        "file": "src/services/legacy.ts",
+        "line": 8,
+        "message": "'normalized' is assigned to itself.",
+        "effort": "3min",
+        "creationDate": "2026-12-20T08:46:28+0000",
+        "updateDate": "2026-12-20T08:46:44+0000"
+      },
+      "step": "done",
+      "retries": 2,
+      "updatedAt": "2026-12-21T18:58:49.055Z",
+      "blastRadius": 1,
+      "relatedTests": [
+        "tests/legacy.test.ts"
+      ],
+      "branch": "nightshift/aaksomjij7ego8wesuw4-typescript-s1656",
+      "tirionSessionId": "sess_05c1ea3b99bac535",
+      "recalledHints": [
+        "Fix attempt 2026-12-21T18:54:49.625Z | rule typescript:S1143 | file src/services/legacy.ts:19 | issue AaKSomjIJ7EgO8WESUw5 | outcome FIXED Message: Unsafe usage of ReturnStatement. Change: Resolved typescript:S1143 in src/services/legacy.ts:19 Tests: PASSED Quality gate: OK",
+        "Fix attempt 2026-12-21T18:56:10.548Z | rule typescript:S2871 | file src/services/legacy.ts:66 | issue AaKSomjIJ7EgO8WESUxA | outcome FIXED Message: Provide a compare function that depends on \"String.localeCompare\", to reliably sort elements alphabetically. Change: Resolved typescript:S2871 in src/services/legacy.ts:66 Tests: PASSED Quality gate: OK",
+        "Fix attempt 2026-12-21T16:28:24.161Z | rule typescript:S128 | file src/services/legacy.ts:37 | issue AaKSomjIJ7EgO8WESUw7 | outcome FIXED Message: End this switch case with an unconditional break, continue, return or throw statement. Change: Resolved typescript:S128 in src/services/legacy.ts:37 Tests: PASSED Quality gate: OK"
+      ],
+      "tokensUsed": 0,
+      "testsSummary": "PASSED",
+      "gateStatus": "OK",
+      "scanEvidence": "C:\\Users\\KIIT\\OneDrive\\Desktop\\nightshift\\nightshift-gatekeeper\\runs\\sonar\\nightshift-aaksomjij7ego8wesuw4-typescript-s1656.log",
+      "prNumber": 5,
+      "prUrl": "https://github.com/Harsh-Dayma/nightshift-target/pull/5",
+      "prSkipped": false
+    },
+    "AaKSomjIJ7EgO8WESUw5": {
+      "issue": {
+        "key": "AaKSomjIJ7EgO8WESUw5",
+        "rule": "typescript:S1143",
+        "severity": "CRITICAL",
+        "type": "BUG",
+        "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+        "file": "src/services/legacy.ts",
+        "line": 19,
+        "message": "Unsafe usage of ReturnStatement.",
+        "effort": "30min",
+        "creationDate": "2026-12-20T08:46:28+0000",
+        "updateDate": "2026-12-20T08:46:44+0000"
+      },
+      "step": "done",
+      "retries": 1,
+      "updatedAt": "2026-12-21T18:54:49.623Z",
+      "blastRadius": 1,
+      "relatedTests": [
+        "tests/legacy.test.ts"
+      ],
+      "branch": "nightshift/aaksomjij7ego8wesuw5-typescript-s1143",
+      "tirionSessionId": "sess_ef307528551662fd",
+      "recalledHints": [
+        "Fix attempt 2026-12-21T16:28:24.161Z | rule typescript:S128 | file src/services/legacy.ts:37 | issue AaKSomjIJ7EgO8WESUw7 | outcome FIXED Message: End this switch case with an unconditional break, continue, return or throw statement. Change: Resolved typescript:S128 in src/services/legacy.ts:37 Tests: PASSED Quality gate: OK",
+        "Fix attempt 2026-12-21T18:50:41.297Z | rule typescript:S3516 | file src/services/orders.ts:101 | issue AaKSktZldFLeNZfj-7_V | outcome FIXED Message: Refactor this function to not always return the same value. Change: Resolved typescript:S3516 in src/services/orders.ts:101 Tests: PASSED Quality gate: OK"
+      ],
+      "tokensUsed": 0,
+      "testsSummary": "PASSED",
+      "gateStatus": "OK",
+      "scanEvidence": "C:\\Users\\KIIT\\OneDrive\\Desktop\\nightshift\\nightshift-gatekeeper\\runs\\sonar\\nightshift-aaksomjij7ego8wesuw5-typescript-s1143.log",
+      "prNumber": 3,
+      "prUrl": "https://github.com/Harsh-Dayma/nightshift-target/pull/3",
+      "prSkipped": false
+    },
+    "AaKSomjIJ7EgO8WESUw6": {
+      "issue": {
+        "key": "AaKSomjIJ7EgO8WESUw6",
+        "rule": "typescript:S1862",
+        "severity": "MAJOR",
+        "type": "BUG",
+        "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+        "file": "src/services/legacy.ts",
+        "line": 28,
+        "message": "This condition is covered by the one on line 26",
+        "effort": "10min",
+        "creationDate": "2026-12-20T08:46:28+0000",
+        "updateDate": "2026-12-20T08:46:44+0000"
+      },
+      "step": "done",
+      "retries": 1,
+      "updatedAt": "2026-12-21T19:00:23.710Z",
+      "blastRadius": 1,
+      "relatedTests": [
+        "tests/legacy.test.ts"
+      ],
+      "branch": "nightshift/aaksomjij7ego8wesuw6-typescript-s1862",
+      "tirionSessionId": "sess_40552d0771f132a2",
+      "recalledHints": [
+        "Fix attempt 2026-12-21T18:54:49.625Z | rule typescript:S1143 | file src/services/legacy.ts:19 | issue AaKSomjIJ7EgO8WESUw5 | outcome FIXED Message: Unsafe usage of ReturnStatement. Change: Resolved typescript:S1143 in src/services/legacy.ts:19 Tests: PASSED Quality gate: OK",
+        "Fix attempt 2026-12-21T16:28:24.161Z | rule typescript:S128 | file src/services/legacy.ts:37 | issue AaKSomjIJ7EgO8WESUw7 | outcome FIXED Message: End this switch case with an unconditional break, continue, return or throw statement. Change: Resolved typescript:S128 in src/services/legacy.ts:37 Tests: PASSED Quality gate: OK",
+        "Fix attempt 2026-12-21T18:58:49.058Z | rule typescript:S1656 | file src/services/legacy.ts:8 | issue AaKSomjIJ7EgO8WESUw4 | outcome FIXED Message: 'normalized' is assigned to itself. Change: Resolved typescript:S1656 in src/services/legacy.ts:8 Tests: PASSED Quality gate: OK"
+      ],
+      "tokensUsed": 0,
+      "testsSummary": "PASSED",
+      "gateStatus": "OK",
+      "scanEvidence": "C:\\Users\\KIIT\\OneDrive\\Desktop\\nightshift\\nightshift-gatekeeper\\runs\\sonar\\nightshift-aaksomjij7ego8wesuw6-typescript-s1862.log",
+      "prNumber": 6,
+      "prUrl": "https://github.com/Harsh-Dayma/nightshift-target/pull/6",
+      "prSkipped": false
+    },
+    "AaKSomjIJ7EgO8WESUw7": {
+      "issue": {
+        "key": "AaKSomjIJ7EgO8WESUw7",
+        "rule": "typescript:S128",
+        "severity": "BLOCKER",
+        "type": "CODE_SMELL",
+        "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+        "file": "src/services/legacy.ts",
+        "line": 37,
+        "message": "End this switch case with an unconditional break, continue, return or throw statement.",
+        "effort": "10min",
+        "creationDate": "2026-12-20T08:46:28+0000",
+        "updateDate": "2026-12-20T08:46:44+0000"
+      },
+      "step": "needs_human",
+      "retries": 0,
+      "updatedAt": "2026-12-21T18:44:30.844Z",
+      "lastError": "Already fixed in a prior run (1 fix card(s) in memory, PR awaiting merge) — not re-opened"
+    },
+    "AaKSomjIJ7EgO8WESUw8": {
+      "issue": {
+        "key": "AaKSomjIJ7EgO8WESUw8",
+        "rule": "typescript:S1848",
+        "severity": "MAJOR",
+        "type": "BUG",
+        "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+        "file": "src/services/legacy.ts",
+        "line": 51,
+        "message": "Either remove this useless object instantiation of \"Error\" or use it.",
+        "effort": "5min",
+        "creationDate": "2026-12-20T08:46:28+0000",
+        "updateDate": "2026-12-20T08:46:44+0000"
+      },
+      "step": "done",
+      "retries": 1,
+      "updatedAt": "2026-12-21T19:02:25.727Z",
+      "blastRadius": 1,
+      "relatedTests": [
+        "tests/legacy.test.ts"
+      ],
+      "branch": "nightshift/aaksomjij7ego8wesuw8-typescript-s1848",
+      "tirionSessionId": "sess_1378c54fbe65949b",
+      "recalledHints": [
+        "Fix attempt 2026-12-21T18:54:49.625Z | rule typescript:S1143 | file src/services/legacy.ts:19 | issue AaKSomjIJ7EgO8WESUw5 | outcome FIXED Message: Unsafe usage of ReturnStatement. Change: Resolved typescript:S1143 in src/services/legacy.ts:19 Tests: PASSED Quality gate: OK",
+        "Fix attempt 2026-12-21T19:00:23.712Z | rule typescript:S1862 | file src/services/legacy.ts:28 | issue AaKSomjIJ7EgO8WESUw6 | outcome FIXED Message: This condition is covered by the one on line 26 Change: Resolved typescript:S1862 in src/services/legacy.ts:28 Tests: PASSED Quality gate: OK",
+        "Fix attempt 2026-12-21T16:28:24.161Z | rule typescript:S128 | file src/services/legacy.ts:37 | issue AaKSomjIJ7EgO8WESUw7 | outcome FIXED Message: End this switch case with an unconditional break, continue, return or throw statement. Change: Resolved typescript:S128 in src/services/legacy.ts:37 Tests: PASSED Quality gate: OK"
+      ],
+      "tokensUsed": 0,
+      "testsSummary": "PASSED",
+      "gateStatus": "OK",
+      "scanEvidence": "C:\\Users\\KIIT\\OneDrive\\Desktop\\nightshift\\nightshift-gatekeeper\\runs\\sonar\\nightshift-aaksomjij7ego8wesuw8-typescript-s1848.log",
+      "prNumber": 7,
+      "prUrl": "https://github.com/Harsh-Dayma/nightshift-target/pull/7",
+      "prSkipped": false
+    },
+    "AaKSomjIJ7EgO8WESUw9": {
+      "issue": {
+        "key": "AaKSomjIJ7EgO8WESUw9",
+        "rule": "typescript:S3984",
+        "severity": "MAJOR",
+        "type": "BUG",
+        "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+        "file": "src/services/legacy.ts",
+        "line": 51,
+        "message": "Throw this error or remove this useless statement.",
+        "effort": "2min",
+        "creationDate": "2026-12-20T08:46:28+0000",
+        "updateDate": "2026-12-20T08:46:44+0000"
+      },
+      "step": "done",
+      "retries": 2,
+      "updatedAt": "2026-12-21T19:04:59.756Z",
+      "blastRadius": 1,
+      "relatedTests": [
+        "tests/legacy.test.ts"
+      ],
+      "branch": "nightshift/aaksomjij7ego8wesuw9-typescript-s3984",
+      "tirionSessionId": "sess_6b219edbceba4dcb",
+      "recalledHints": [
+        "Fix attempt 2026-12-21T19:02:25.729Z | rule typescript:S1848 | file src/services/legacy.ts:51 | issue AaKSomjIJ7EgO8WESUw8 | outcome FIXED Message: Either remove this useless object instantiation of \"Error\" or use it. Change: Resolved typescript:S1848 in src/services/legacy.ts:51 Tests: PASSED Quality gate: OK",
+        "Fix attempt 2026-12-21T16:28:24.161Z | rule typescript:S128 | file src/services/legacy.ts:37 | issue AaKSomjIJ7EgO8WESUw7 | outcome FIXED Message: End this switch case with an unconditional break, continue, return or throw statement. Change: Resolved typescript:S128 in src/services/legacy.ts:37 Tests: PASSED Quality gate: OK",
+        "Fix attempt 2026-12-21T18:54:49.625Z | rule typescript:S1143 | file src/services/legacy.ts:19 | issue AaKSomjIJ7EgO8WESUw5 | outcome FIXED Message: Unsafe usage of ReturnStatement. Change: Resolved typescript:S1143 in src/services/legacy.ts:19 Tests: PASSED Quality gate: OK"
+      ],
+      "tokensUsed": 0,
+      "testsSummary": "PASSED",
+      "gateStatus": "OK",
+      "scanEvidence": "C:\\Users\\KIIT\\OneDrive\\Desktop\\nightshift\\nightshift-gatekeeper\\runs\\sonar\\nightshift-aaksomjij7ego8wesuw9-typescript-s3984.log",
+      "prNumber": 8,
+      "prUrl": "https://github.com/Harsh-Dayma/nightshift-target/pull/8",
+      "prSkipped": false
+    },
+    "AaKSomjIJ7EgO8WESUw-": {
+      "issue": {
+        "key": "AaKSomjIJ7EgO8WESUw-",
+        "rule": "typescript:S7773",
+        "severity": "MINOR",
+        "type": "CODE_SMELL",
+        "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+        "file": "src/services/legacy.ts",
+        "line": 57,
+        "message": "Prefer `Number.parseInt` over `parseInt`.",
+        "effort": "2min",
+        "creationDate": "2026-12-20T08:46:28+0000",
+        "updateDate": "2026-12-20T08:46:44+0000"
+      },
+      "step": "done",
+      "retries": 1,
+      "updatedAt": "2026-12-21T19:25:15.408Z",
+      "blastRadius": 1,
+      "relatedTests": [
+        "tests/legacy.test.ts"
+      ],
+      "branch": "nightshift/aaksomjij7ego8wesuw--typescript-s7773",
+      "tirionSessionId": "sess_881782add7300777",
+      "recalledHints": [
+        "Fix attempt 2026-12-21T19:09:05.346Z | rule typescript:S7727 | file src/services/legacy.ts:70 | issue AaKSomjIJ7EgO8WESUxB | outcome FIXED Message: Do not pass function `parseInt` directly to `.map(…)`. Change: Resolved typescript:S7727 in src/services/legacy.ts:70 Tests: PASSED Quality gate: OK",
+        "Fix attempt 2026-12-21T19:14:36.440Z | rule typescript:S2688 | file src/services/legacy.ts:82 | issue AaKSomjIJ7EgO8WESUxF | outcome FIXED Message: Use the isNaN function to compare with NaN. Change: Resolved typescript:S2688 in src/services/legacy.ts:82 Tests: PASSED Quality gate: OK",
+        "Fix attempt 2026-12-21T18:54:49.625Z | rule typescript:S1143 | file src/services/legacy.ts:19 | issue AaKSomjIJ7EgO8WESUw5 | outcome FIXED Message: Unsafe usage of ReturnStatement. Change: Resolved typescript:S1143 in src/services/legacy.ts:19 Tests: PASSED Quality gate: OK"
+      ],
+      "tokensUsed": 0,
+      "testsSummary": "PASSED",
+      "gateStatus": "OK",
+      "scanEvidence": "C:\\Users\\KIIT\\OneDrive\\Desktop\\nightshift\\nightshift-gatekeeper\\runs\\sonar\\nightshift-aaksomjij7ego8wesuw--typescript-s7773.log",
+      "prNumber": 15,
+      "prUrl": "https://github.com/Harsh-Dayma/nightshift-target/pull/15",
+      "prSkipped": false
+    },
+    "AaKSomjIJ7EgO8WESUw_": {
+      "issue": {
+        "key": "AaKSomjIJ7EgO8WESUw_",
+        "rule": "typescript:S6959",
+        "severity": "MAJOR",
+        "type": "BUG",
+        "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+        "file": "src/services/legacy.ts",
+        "line": 62,
+        "message": "Add an initial value to this \"reduce()\" call.",
+        "effort": "2min",
+        "creationDate": "2026-12-20T08:46:28+0000",
+        "updateDate": "2026-12-20T08:46:44+0000"
+      },
+      "step": "done",
+      "retries": 1,
+      "updatedAt": "2026-12-21T19:06:54.694Z",
+      "blastRadius": 1,
+      "relatedTests": [
+        "tests/legacy.test.ts"
+      ],
+      "branch": "nightshift/aaksomjij7ego8wesuw_-typescript-s6959",
+      "tirionSessionId": "sess_b3575ac9e36a34c0",
+      "recalledHints": [
+        "Fix attempt 2026-12-21T16:28:24.161Z | rule typescript:S128 | file src/services/legacy.ts:37 | issue AaKSomjIJ7EgO8WESUw7 | outcome FIXED Message: End this switch case with an unconditional break, continue, return or throw statement. Change: Resolved typescript:S128 in src/services/legacy.ts:37 Tests: PASSED Quality gate: OK",
+        "Fix attempt 2026-12-21T19:04:59.758Z | rule typescript:S3984 | file src/services/legacy.ts:51 | issue AaKSomjIJ7EgO8WESUw9 | outcome FIXED Message: Throw this error or remove this useless statement. Change: Resolved typescript:S3984 in src/services/legacy.ts:51 Tests: PASSED Quality gate: OK",
+        "Fix attempt 2026-12-21T18:56:10.548Z | rule typescript:S2871 | file src/services/legacy.ts:66 | issue AaKSomjIJ7EgO8WESUxA | outcome FIXED Message: Provide a compare function that depends on \"String.localeCompare\", to reliably sort elements alphabetically. Change: Resolved typescript:S2871 in src/services/legacy.ts:66 Tests: PASSED Quality gate: OK"
+      ],
+      "tokensUsed": 0,
+      "testsSummary": "PASSED",
+      "gateStatus": "OK",
+      "scanEvidence": "C:\\Users\\KIIT\\OneDrive\\Desktop\\nightshift\\nightshift-gatekeeper\\runs\\sonar\\nightshift-aaksomjij7ego8wesuw_-typescript-s6959.log",
+      "prNumber": 9,
+      "prUrl": "https://github.com/Harsh-Dayma/nightshift-target/pull/9",
+      "prSkipped": false
+    },
+    "AaKSomjIJ7EgO8WESUxA": {
+      "issue": {
+        "key": "AaKSomjIJ7EgO8WESUxA",
+        "rule": "typescript:S2871",
+        "severity": "CRITICAL",
+        "type": "BUG",
+        "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+        "file": "src/services/legacy.ts",
+        "line": 66,
+        "message": "Provide a compare function that depends on \"String.localeCompare\", to reliably sort elements alphabetically.",
+        "effort": "10min",
+        "creationDate": "2026-12-20T08:46:28+0000",
+        "updateDate": "2026-12-20T08:46:44+0000"
+      },
+      "step": "done",
+      "retries": 1,
+      "updatedAt": "2026-12-21T18:56:10.546Z",
+      "blastRadius": 1,
+      "relatedTests": [
+        "tests/legacy.test.ts"
+      ],
+      "branch": "nightshift/aaksomjij7ego8wesuxa-typescript-s2871",
+      "tirionSessionId": "sess_c00c7cb1ddfcd645",
+      "recalledHints": [
+        "Fix attempt 2026-12-21T18:50:41.297Z | rule typescript:S3516 | file src/services/orders.ts:101 | issue AaKSktZldFLeNZfj-7_V | outcome FIXED Message: Refactor this function to not always return the same value. Change: Resolved typescript:S3516 in src/services/orders.ts:101 Tests: PASSED Quality gate: OK",
+        "Fix attempt 2026-12-21T18:54:49.625Z | rule typescript:S1143 | file src/services/legacy.ts:19 | issue AaKSomjIJ7EgO8WESUw5 | outcome FIXED Message: Unsafe usage of ReturnStatement. Change: Resolved typescript:S1143 in src/services/legacy.ts:19 Tests: PASSED Quality gate: OK",
+        "Fix attempt 2026-12-21T16:28:24.161Z | rule typescript:S128 | file src/services/legacy.ts:37 | issue AaKSomjIJ7EgO8WESUw7 | outcome FIXED Message: End this switch case with an unconditional break, continue, return or throw statement. Change: Resolved typescript:S128 in src/services/legacy.ts:37 Tests: PASSED Quality gate: OK"
+      ],
+      "tokensUsed": 0,
+      "testsSummary": "PASSED",
+      "gateStatus": "OK",
+      "scanEvidence": "C:\\Users\\KIIT\\OneDrive\\Desktop\\nightshift\\nightshift-gatekeeper\\runs\\sonar\\nightshift-aaksomjij7ego8wesuxa-typescript-s2871.log",
+      "prNumber": 4,
+      "prUrl": "https://github.com/Harsh-Dayma/nightshift-target/pull/4",
+      "prSkipped": false
+    },
+    "AaKSomjIJ7EgO8WESUxB": {
+      "issue": {
+        "key": "AaKSomjIJ7EgO8WESUxB",
+        "rule": "typescript:S7727",
+        "severity": "MAJOR",
+        "type": "BUG",
+        "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+        "file": "src/services/legacy.ts",
+        "line": 70,
+        "message": "Do not pass function `parseInt` directly to `.map(…)`.",
+        "effort": "5min",
+        "creationDate": "2026-12-20T08:46:28+0000",
+        "updateDate": "2026-12-20T08:46:44+0000"
+      },
+      "step": "done",
+      "retries": 2,
+      "updatedAt": "2026-12-21T19:09:05.344Z",
+      "blastRadius": 1,
+      "relatedTests": [
+        "tests/legacy.test.ts"
+      ],
+      "branch": "nightshift/aaksomjij7ego8wesuxb-typescript-s7727",
+      "tirionSessionId": "sess_ddcb6da19712529b",
+      "recalledHints": [
+        "Fix attempt 2026-12-21T18:56:10.548Z | rule typescript:S2871 | file src/services/legacy.ts:66 | issue AaKSomjIJ7EgO8WESUxA | outcome FIXED Message: Provide a compare function that depends on \"String.localeCompare\", to reliably sort elements alphabetically. Change: Resolved typescript:S2871 in src/services/legacy.ts:66 Tests: PASSED Quality gate: OK",
+        "Fix attempt 2026-12-21T19:06:54.696Z | rule typescript:S6959 | file src/services/legacy.ts:62 | issue AaKSomjIJ7EgO8WESUw_ | outcome FIXED Message: Add an initial value to this \"reduce()\" call. Change: Resolved typescript:S6959 in src/services/legacy.ts:62 Tests: PASSED Quality gate: OK",
+        "Fix attempt 2026-12-21T18:54:49.625Z | rule typescript:S1143 | file src/services/legacy.ts:19 | issue AaKSomjIJ7EgO8WESUw5 | outcome FIXED Message: Unsafe usage of ReturnStatement. Change: Resolved typescript:S1143 in src/services/legacy.ts:19 Tests: PASSED Quality gate: OK"
+      ],
+      "tokensUsed": 0,
+      "testsSummary": "PASSED",
+      "gateStatus": "OK",
+      "scanEvidence": "C:\\Users\\KIIT\\OneDrive\\Desktop\\nightshift\\nightshift-gatekeeper\\runs\\sonar\\nightshift-aaksomjij7ego8wesuxb-typescript-s7727.log",
+      "prNumber": 10,
+      "prUrl": "https://github.com/Harsh-Dayma/nightshift-target/pull/10",
+      "prSkipped": false
+    },
+    "AaKSomjIJ7EgO8WESUxC": {
+      "issue": {
+        "key": "AaKSomjIJ7EgO8WESUxC",
+        "rule": "typescript:S7773",
+        "severity": "MINOR",
+        "type": "CODE_SMELL",
+        "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+        "file": "src/services/legacy.ts",
+        "line": 70,
+        "message": "Prefer `Number.parseInt` over `parseInt`.",
+        "effort": "2min",
+        "creationDate": "2026-12-20T08:46:28+0000",
+        "updateDate": "2026-12-20T08:46:44+0000"
+      },
+      "step": "done",
+      "retries": 1,
+      "updatedAt": "2026-12-21T19:27:15.368Z",
+      "blastRadius": 1,
+      "relatedTests": [
+        "tests/legacy.test.ts"
+      ],
+      "branch": "nightshift/aaksomjij7ego8wesuxc-typescript-s7773",
+      "tirionSessionId": "sess_cc3f4052568f11b3",
+      "recalledHints": [
+        "Fix attempt 2026-12-21T19:25:15.410Z | rule typescript:S7773 | file src/services/legacy.ts:57 | issue AaKSomjIJ7EgO8WESUw- | outcome FIXED Message: Prefer `Number.parseInt` over `parseInt`. Change: Resolved typescript:S7773 in src/services/legacy.ts:57 Tests: PASSED Quality gate: OK",
+        "Fix attempt 2026-12-21T19:09:05.346Z | rule typescript:S7727 | file src/services/legacy.ts:70 | issue AaKSomjIJ7EgO8WESUxB | outcome FIXED Message: Do not pass function `parseInt` directly to `.map(…)`. Change: Resolved typescript:S7727 in src/services/legacy.ts:70 Tests: PASSED Quality gate: OK",
+        "Fix attempt 2026-12-21T19:14:36.440Z | rule typescript:S2688 | file src/services/legacy.ts:82 | issue AaKSomjIJ7EgO8WESUxF | outcome FIXED Message: Use the isNaN function to compare with NaN. Change: Resolved typescript:S2688 in src/services/legacy.ts:82 Tests: PASSED Quality gate: OK"
+      ],
+      "tokensUsed": 0,
+      "testsSummary": "PASSED",
+      "gateStatus": "OK",
+      "scanEvidence": "C:\\Users\\KIIT\\OneDrive\\Desktop\\nightshift\\nightshift-gatekeeper\\runs\\sonar\\nightshift-aaksomjij7ego8wesuxc-typescript-s7773.log",
+      "prNumber": 16,
+      "prUrl": "https://github.com/Harsh-Dayma/nightshift-target/pull/16",
+      "prSkipped": false
+    },
+    "AaKSomjIJ7EgO8WESUxD": {
+      "issue": {
+        "key": "AaKSomjIJ7EgO8WESUxD",
+        "rule": "typescript:S1764",
+        "severity": "MAJOR",
+        "type": "BUG",
+        "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+        "file": "src/services/legacy.ts",
+        "line": 74,
+        "message": "Correct one of the identical sub-expressions on both sides of operator \"<=\"",
+        "effort": "2min",
+        "creationDate": "2026-12-20T08:46:28+0000",
+        "updateDate": "2026-12-20T08:46:44+0000"
+      },
+      "step": "done",
+      "retries": 1,
+      "updatedAt": "2026-12-21T19:11:00.134Z",
+      "blastRadius": 1,
+      "relatedTests": [
+        "tests/legacy.test.ts"
+      ],
+      "branch": "nightshift/aaksomjij7ego8wesuxd-typescript-s1764",
+      "tirionSessionId": "sess_7168474537e7dc30",
+      "recalledHints": [
+        "Fix attempt 2026-12-21T19:00:23.712Z | rule typescript:S1862 | file src/services/legacy.ts:28 | issue AaKSomjIJ7EgO8WESUw6 | outcome FIXED Message: This condition is covered by the one on line 26 Change: Resolved typescript:S1862 in src/services/legacy.ts:28 Tests: PASSED Quality gate: OK",
+        "Fix attempt 2026-12-21T19:04:59.758Z | rule typescript:S3984 | file src/services/legacy.ts:51 | issue AaKSomjIJ7EgO8WESUw9 | outcome FIXED Message: Throw this error or remove this useless statement. Change: Resolved typescript:S3984 in src/services/legacy.ts:51 Tests: PASSED Quality gate: OK",
+        "Fix attempt 2026-12-21T18:54:49.625Z | rule typescript:S1143 | file src/services/legacy.ts:19 | issue AaKSomjIJ7EgO8WESUw5 | outcome FIXED Message: Unsafe usage of ReturnStatement. Change: Resolved typescript:S1143 in src/services/legacy.ts:19 Tests: PASSED Quality gate: OK"
+      ],
+      "tokensUsed": 0,
+      "testsSummary": "PASSED",
+      "gateStatus": "OK",
+      "scanEvidence": "C:\\Users\\KIIT\\OneDrive\\Desktop\\nightshift\\nightshift-gatekeeper\\runs\\sonar\\nightshift-aaksomjij7ego8wesuxd-typescript-s1764.log",
+      "prNumber": 11,
+      "prUrl": "https://github.com/Harsh-Dayma/nightshift-target/pull/11",
+      "prSkipped": false
+    },
+    "AaKSomjIJ7EgO8WESUxE": {
+      "issue": {
+        "key": "AaKSomjIJ7EgO8WESUxE",
+        "rule": "typescript:S3981",
+        "severity": "MAJOR",
+        "type": "BUG",
+        "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+        "file": "src/services/legacy.ts",
+        "line": 78,
+        "message": "Fix this expression; length of \"items\" is always greater or equal to zero.",
+        "effort": "2min",
+        "creationDate": "2026-12-20T08:46:28+0000",
+        "updateDate": "2026-12-20T08:46:44+0000"
+      },
+      "step": "done",
+      "retries": 1,
+      "updatedAt": "2026-12-21T19:13:18.697Z",
+      "blastRadius": 1,
+      "relatedTests": [
+        "tests/legacy.test.ts"
+      ],
+      "branch": "nightshift/aaksomjij7ego8wesuxe-typescript-s3981",
+      "tirionSessionId": "sess_6457d0469c3bf8c5",
+      "recalledHints": [
+        "Fix attempt 2026-12-21T19:04:59.758Z | rule typescript:S3984 | file src/services/legacy.ts:51 | issue AaKSomjIJ7EgO8WESUw9 | outcome FIXED Message: Throw this error or remove this useless statement. Change: Resolved typescript:S3984 in src/services/legacy.ts:51 Tests: PASSED Quality gate: OK",
+        "Fix attempt 2026-12-21T19:06:54.696Z | rule typescript:S6959 | file src/services/legacy.ts:62 | issue AaKSomjIJ7EgO8WESUw_ | outcome FIXED Message: Add an initial value to this \"reduce()\" call. Change: Resolved typescript:S6959 in src/services/legacy.ts:62 Tests: PASSED Quality gate: OK",
+        "Fix attempt 2026-12-21T19:00:23.712Z | rule typescript:S1862 | file src/services/legacy.ts:28 | issue AaKSomjIJ7EgO8WESUw6 | outcome FIXED Message: This condition is covered by the one on line 26 Change: Resolved typescript:S1862 in src/services/legacy.ts:28 Tests: PASSED Quality gate: OK"
+      ],
+      "tokensUsed": 0,
+      "testsSummary": "PASSED",
+      "gateStatus": "OK",
+      "scanEvidence": "C:\\Users\\KIIT\\OneDrive\\Desktop\\nightshift\\nightshift-gatekeeper\\runs\\sonar\\nightshift-aaksomjij7ego8wesuxe-typescript-s3981.log",
+      "prNumber": 12,
+      "prUrl": "https://github.com/Harsh-Dayma/nightshift-target/pull/12",
+      "prSkipped": false
+    },
+    "AaKSomjIJ7EgO8WESUxF": {
+      "issue": {
+        "key": "AaKSomjIJ7EgO8WESUxF",
+        "rule": "typescript:S2688",
+        "severity": "MAJOR",
+        "type": "BUG",
+        "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+        "file": "src/services/legacy.ts",
+        "line": 82,
+        "message": "Use the isNaN function to compare with NaN.",
+        "effort": "5min",
+        "creationDate": "2026-12-20T08:46:28+0000",
+        "updateDate": "2026-12-20T08:46:44+0000"
+      },
+      "step": "done",
+      "retries": 1,
+      "updatedAt": "2026-12-21T19:14:36.438Z",
+      "blastRadius": 1,
+      "relatedTests": [
+        "tests/legacy.test.ts"
+      ],
+      "branch": "nightshift/aaksomjij7ego8wesuxf-typescript-s2688",
+      "tirionSessionId": "sess_736009b436c42944",
+      "recalledHints": [
+        "Fix attempt 2026-12-21T18:56:10.548Z | rule typescript:S2871 | file src/services/legacy.ts:66 | issue AaKSomjIJ7EgO8WESUxA | outcome FIXED Message: Provide a compare function that depends on \"String.localeCompare\", to reliably sort elements alphabetically. Change: Resolved typescript:S2871 in src/services/legacy.ts:66 Tests: PASSED Quality gate: OK",
+        "Fix attempt 2026-12-21T19:09:05.346Z | rule typescript:S7727 | file src/services/legacy.ts:70 | issue AaKSomjIJ7EgO8WESUxB | outcome FIXED Message: Do not pass function `parseInt` directly to `.map(…)`. Change: Resolved typescript:S7727 in src/services/legacy.ts:70 Tests: PASSED Quality gate: OK",
+        "Fix attempt 2026-12-21T19:00:23.712Z | rule typescript:S1862 | file src/services/legacy.ts:28 | issue AaKSomjIJ7EgO8WESUw6 | outcome FIXED Message: This condition is covered by the one on line 26 Change: Resolved typescript:S1862 in src/services/legacy.ts:28 Tests: PASSED Quality gate: OK"
+      ],
+      "tokensUsed": 0,
+      "testsSummary": "PASSED",
+      "gateStatus": "OK",
+      "scanEvidence": "C:\\Users\\KIIT\\OneDrive\\Desktop\\nightshift\\nightshift-gatekeeper\\runs\\sonar\\nightshift-aaksomjij7ego8wesuxf-typescript-s2688.log",
+      "prNumber": 13,
+      "prUrl": "https://github.com/Harsh-Dayma/nightshift-target/pull/13",
+      "prSkipped": false
+    },
+    "AaKSktZmdFLeNZfj-7_X": {
+      "issue": {
+        "key": "AaKSktZmdFLeNZfj-7_X",
+        "rule": "typescript:S2245",
+        "severity": "MAJOR",
+        "type": "VULNERABILITY",
+        "component": "Harsh-Dayma_nightshift-target:src/auth/session.ts",
+        "file": "src/auth/session.ts",
+        "line": 18,
+        "message": "Make sure that using this pseudorandom number generator is safe here.",
+        "effort": "10min",
+        "creationDate": "2026-12-20T07:56:10+0000",
+        "updateDate": "2026-12-20T08:30:10+0000"
+      },
+      "step": "skipped",
+      "retries": 0,
+      "updatedAt": "2026-12-21T18:44:31.106Z",
+      "skipReason": "Risky issue type (VULNERABILITY) — human review required"
+    },
+    "AaKSktZmdFLeNZfj-7_Y": {
+      "issue": {
+        "key": "AaKSktZmdFLeNZfj-7_Y",
+        "rule": "typescript:S5852",
+        "severity": "CRITICAL",
+        "type": "VULNERABILITY",
+        "component": "Harsh-Dayma_nightshift-target:src/auth/session.ts",
+        "file": "src/auth/session.ts",
+        "line": 33,
+        "message": "Fix this regular expression that is vulnerable to exponential backtracking, as it can lead to denial of service.",
+        "effort": "30min",
+        "creationDate": "2026-12-20T07:56:10+0000",
+        "updateDate": "2026-12-20T08:30:10+0000"
+      },
+      "step": "skipped",
+      "retries": 0,
+      "updatedAt": "2026-12-21T18:44:32.826Z",
+      "skipReason": "Risky issue type (VULNERABILITY) — human review required"
+    },
+    "AaKSktZldFLeNZfj-7_V": {
+      "issue": {
+        "key": "AaKSktZldFLeNZfj-7_V",
+        "rule": "typescript:S3516",
+        "severity": "BLOCKER",
+        "type": "CODE_SMELL",
+        "component": "Harsh-Dayma_nightshift-target:src/services/orders.ts",
+        "file": "src/services/orders.ts",
+        "line": 101,
+        "message": "Refactor this function to not always return the same value.",
+        "effort": "4min",
+        "creationDate": "2026-12-20T07:56:10+0000",
+        "updateDate": "2026-12-20T08:30:10+0000"
+      },
+      "step": "done",
+      "retries": 1,
+      "updatedAt": "2026-12-21T18:50:41.286Z",
+      "blastRadius": 4,
+      "relatedTests": [
+        "tests/api.test.ts",
+        "tests/orders.test.ts"
+      ],
+      "branch": "nightshift/aaksktzldflenzfj-7_v-typescript-s3516",
+      "tirionSessionId": "sess_de7204500e0ee0d5",
+      "recalledHints": [
+        "Fix attempt 2026-12-21T16:28:24.161Z | rule typescript:S128 | file src/services/legacy.ts:37 | issue AaKSomjIJ7EgO8WESUw7 | outcome FIXED Message: End this switch case with an unconditional break, continue, return or throw statement. Change: Resolved typescript:S128 in src/services/legacy.ts:37 Tests: PASSED Quality gate: OK"
+      ],
+      "tokensUsed": 0,
+      "testsSummary": "PASSED",
+      "gateStatus": "OK",
+      "scanEvidence": "C:\\Users\\KIIT\\OneDrive\\Desktop\\nightshift\\nightshift-gatekeeper\\runs\\sonar\\nightshift-aaksktzldflenzfj-7_v-typescript-s3516.log",
+      "prNumber": 2,
+      "prUrl": "https://github.com/Harsh-Dayma/nightshift-target/pull/2",
+      "prSkipped": false
+    },
+    "AaKSktZldFLeNZfj-7_W": {
+      "issue": {
+        "key": "AaKSktZldFLeNZfj-7_W",
+        "rule": "typescript:S3923",
+        "severity": "MAJOR",
+        "type": "BUG",
+        "component": "Harsh-Dayma_nightshift-target:src/services/orders.ts",
+        "file": "src/services/orders.ts",
+        "line": 102,
+        "message": "Remove this conditional structure or edit its code blocks so that they're not all the same.",
+        "effort": "15min",
+        "creationDate": "2026-12-20T07:56:10+0000",
+        "updateDate": "2026-12-20T08:30:10+0000"
+      },
+      "step": "done",
+      "retries": 0,
+      "updatedAt": "2026-12-21T19:22:32.718Z",
+      "blastRadius": 4,
+      "relatedTests": [
+        "tests/api.test.ts",
+        "tests/orders.test.ts"
+      ],
+      "branch": "nightshift/aaksktzldflenzfj-7_w-typescript-s3923",
+      "recalledHints": [
+        "Fix attempt 2026-12-21T18:50:41.297Z | rule typescript:S3516 | file src/services/orders.ts:101 | issue AaKSktZldFLeNZfj-7_V | outcome FIXED Message: Refactor this function to not always return the same value. Change: Resolved typescript:S3516 in src/services/orders.ts:101 Tests: PASSED Quality gate: OK",
+        "Fix attempt 2026-12-21T19:00:23.712Z | rule typescript:S1862 | file src/services/legacy.ts:28 | issue AaKSomjIJ7EgO8WESUw6 | outcome FIXED Message: This condition is covered by the one on line 26 Change: Resolved typescript:S1862 in src/services/legacy.ts:28 Tests: PASSED Quality gate: OK",
+        "Fix attempt 2026-12-21T19:04:59.758Z | rule typescript:S3984 | file src/services/legacy.ts:51 | issue AaKSomjIJ7EgO8WESUw9 | outcome FIXED Message: Throw this error or remove this useless statement. Change: Resolved typescript:S3984 in src/services/legacy.ts:51 Tests: PASSED Quality gate: OK"
+      ],
+      "tirionSessionId": "sess_8a3041d19b0edcec",
+      "tokensUsed": 0,
+      "testsSummary": "PASSED",
+      "gateStatus": "OK",
+      "scanEvidence": "C:\\Users\\KIIT\\OneDrive\\Desktop\\nightshift\\nightshift-gatekeeper\\runs\\sonar\\nightshift-aaksktzldflenzfj-7_w-typescript-s3923.log",
+      "prNumber": 14,
+      "prUrl": "https://github.com/Harsh-Dayma/nightshift-target/pull/14",
+      "prSkipped": false
+    }
+  },
+  "queueOrder": [
+    "AaKSomjIJ7EgO8WESUw4",
+    "AaKSomjIJ7EgO8WESUw5",
+    "AaKSomjIJ7EgO8WESUw6",
+    "AaKSomjIJ7EgO8WESUw7",
+    "AaKSomjIJ7EgO8WESUw8",
+    "AaKSomjIJ7EgO8WESUw9",
+    "AaKSomjIJ7EgO8WESUw-",
+    "AaKSomjIJ7EgO8WESUw_",
+    "AaKSomjIJ7EgO8WESUxA",
+    "AaKSomjIJ7EgO8WESUxB",
+    "AaKSomjIJ7EgO8WESUxC",
+    "AaKSomjIJ7EgO8WESUxD",
+    "AaKSomjIJ7EgO8WESUxE",
+    "AaKSomjIJ7EgO8WESUxF",
+    "AaKSktZmdFLeNZfj-7_X",
+    "AaKSktZmdFLeNZfj-7_Y",
+    "AaKSktZldFLeNZfj-7_V",
+    "AaKSktZldFLeNZfj-7_W"
+  ]
+}

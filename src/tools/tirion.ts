@@ -208,12 +208,18 @@ export async function runTirion(opts: TirionRunOptions): Promise<TirionResult> {
 
   const parsed = parseResult(attempt.stdout);
   const usage = (parsed?.usage as Record<string, unknown> | undefined) || undefined;
+  const sessionUsage = (usage?.session as Record<string, unknown> | undefined) || undefined;
   const tokensUsed =
     typeof usage?.total_tokens === "number"
       ? usage.total_tokens
       : typeof usage?.input_tokens === "number" && typeof usage?.output_tokens === "number"
         ? usage.input_tokens + usage.output_tokens
-        : undefined;
+        : typeof sessionUsage?.total_tokens === "number"
+          ? sessionUsage.total_tokens
+          : typeof sessionUsage?.input_tokens === "number" &&
+              typeof sessionUsage?.output_tokens === "number"
+            ? sessionUsage.input_tokens + sessionUsage.output_tokens
+            : undefined;
 
   let logPath: string | undefined;
   if (opts.logDir) {

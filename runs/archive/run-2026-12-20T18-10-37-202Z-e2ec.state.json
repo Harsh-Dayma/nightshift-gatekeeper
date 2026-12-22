@@ -1,0 +1,475 @@
+{
+  "version": 1,
+  "runId": "run-2026-12-20T18-10-37-202Z-e2ec",
+  "mode": "night",
+  "status": "completed",
+  "activeAgent": null,
+  "activeIssueKey": null,
+  "shiftEndsAt": "2026-12-21T00:13:22.149Z",
+  "stats": {
+    "startedAt": "2026-12-20T18:10:37.202Z",
+    "pollsCompleted": 73,
+    "resumedCount": 1,
+    "tirionRuns": 48,
+    "tirionResumedSessions": 0,
+    "providerDrops": 0,
+    "totalTokens": 0,
+    "gateBefore": "ERROR",
+    "gateAfter": "ERROR",
+    "branchesGateOk": 0,
+    "memoriesRecalled": 0,
+    "priorFailureSkips": 0,
+    "embeddingDegradedCount": 0,
+    "lastSuccessAt": "2026-12-21T00:13:23.145Z",
+    "lastError": "Error: EPERM: operation not permitted, rename 'C:\\Users\\KIIT\\OneDrive\\Desktop\\nightshift\\nightshift-gatekeeper\\runs\\state.json.tmp' -> 'C:\\Users\\KIIT\\OneDrive\\Desktop\\nightshift\\nightshift-gatekeeper\\runs\\state.json'",
+    "lastErrorAt": "2026-12-21T00:09:34.589Z",
+    "lastResumedAt": "2026-12-20T18:13:22.150Z",
+    "endedAt": "2026-12-21T00:13:23.689Z"
+  },
+  "issues": {
+    "AaKSomjIJ7EgO8WESUw4": {
+      "issue": {
+        "key": "AaKSomjIJ7EgO8WESUw4",
+        "rule": "typescript:S1656",
+        "severity": "MAJOR",
+        "type": "BUG",
+        "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+        "file": "src/services/legacy.ts",
+        "line": 8,
+        "message": "'normalized' is assigned to itself.",
+        "effort": "3min",
+        "creationDate": "2026-12-20T08:46:28+0000",
+        "updateDate": "2026-12-20T08:46:44+0000"
+      },
+      "step": "needs_human",
+      "retries": 3,
+      "updatedAt": "2026-12-20T18:11:14.689Z",
+      "blastRadius": 1,
+      "relatedTests": [
+        "tests/legacy.test.ts"
+      ],
+      "branch": "nightshift/aaksomjij7ego8wesuw4-typescript-s1656",
+      "lastError": "Tirion failed (exit 1): error: no provider is configured\n  cause: choose primary credentials in this Provider profile's Authentication settings\n  next: store a key with `tirion auth set <provider>`, or select the variable that holds it in the profile's authentication.primary\n"
+    },
+    "AaKSomjIJ7EgO8WESUw5": {
+      "issue": {
+        "key": "AaKSomjIJ7EgO8WESUw5",
+        "rule": "typescript:S1143",
+        "severity": "CRITICAL",
+        "type": "BUG",
+        "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+        "file": "src/services/legacy.ts",
+        "line": 19,
+        "message": "Unsafe usage of ReturnStatement.",
+        "effort": "30min",
+        "creationDate": "2026-12-20T08:46:28+0000",
+        "updateDate": "2026-12-20T08:46:44+0000"
+      },
+      "step": "needs_human",
+      "retries": 3,
+      "updatedAt": "2026-12-20T18:11:01.718Z",
+      "blastRadius": 1,
+      "relatedTests": [
+        "tests/legacy.test.ts"
+      ],
+      "branch": "nightshift/aaksomjij7ego8wesuw5-typescript-s1143",
+      "lastError": "Tirion failed (exit 1): error: no provider is configured\n  cause: choose primary credentials in this Provider profile's Authentication settings\n  next: store a key with `tirion auth set <provider>`, or select the variable that holds it in the profile's authentication.primary\n"
+    },
+    "AaKSomjIJ7EgO8WESUw6": {
+      "issue": {
+        "key": "AaKSomjIJ7EgO8WESUw6",
+        "rule": "typescript:S1862",
+        "severity": "MAJOR",
+        "type": "BUG",
+        "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+        "file": "src/services/legacy.ts",
+        "line": 28,
+        "message": "This condition is covered by the one on line 26",
+        "effort": "10min",
+        "creationDate": "2026-12-20T08:46:28+0000",
+        "updateDate": "2026-12-20T08:46:44+0000"
+      },
+      "step": "needs_human",
+      "retries": 3,
+      "updatedAt": "2026-12-20T18:11:20.441Z",
+      "blastRadius": 1,
+      "relatedTests": [
+        "tests/legacy.test.ts"
+      ],
+      "branch": "nightshift/aaksomjij7ego8wesuw6-typescript-s1862",
+      "lastError": "Tirion failed (exit 1): error: no provider is configured\n  cause: choose primary credentials in this Provider profile's Authentication settings\n  next: store a key with `tirion auth set <provider>`, or select the variable that holds it in the profile's authentication.primary\n"
+    },
+    "AaKSomjIJ7EgO8WESUw7": {
+      "issue": {
+        "key": "AaKSomjIJ7EgO8WESUw7",
+        "rule": "typescript:S128",
+        "severity": "BLOCKER",
+        "type": "CODE_SMELL",
+        "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+        "file": "src/services/legacy.ts",
+        "line": 37,
+        "message": "End this switch case with an unconditional break, continue, return or throw statement.",
+        "effort": "10min",
+        "creationDate": "2026-12-20T08:46:28+0000",
+        "updateDate": "2026-12-20T08:46:44+0000"
+      },
+      "step": "needs_human",
+      "retries": 3,
+      "updatedAt": "2026-12-20T18:10:46.687Z",
+      "blastRadius": 1,
+      "relatedTests": [
+        "tests/legacy.test.ts"
+      ],
+      "branch": "nightshift/aaksomjij7ego8wesuw7-typescript-s128",
+      "lastError": "Tirion failed (exit 1): error: no provider is configured\n  cause: choose primary credentials in this Provider profile's Authentication settings\n  next: store a key with `tirion auth set <provider>`, or select the variable that holds it in the profile's authentication.primary\n"
+    },
+    "AaKSomjIJ7EgO8WESUw8": {
+      "issue": {
+        "key": "AaKSomjIJ7EgO8WESUw8",
+        "rule": "typescript:S1848",
+        "severity": "MAJOR",
+        "type": "BUG",
+        "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+        "file": "src/services/legacy.ts",
+        "line": 51,
+        "message": "Either remove this useless object instantiation of \"Error\" or use it.",
+        "effort": "5min",
+        "creationDate": "2026-12-20T08:46:28+0000",
+        "updateDate": "2026-12-20T08:46:44+0000"
+      },
+      "step": "needs_human",
+      "retries": 3,
+      "updatedAt": "2026-12-20T18:11:26.509Z",
+      "blastRadius": 1,
+      "relatedTests": [
+        "tests/legacy.test.ts"
+      ],
+      "branch": "nightshift/aaksomjij7ego8wesuw8-typescript-s1848",
+      "lastError": "Tirion failed (exit 1): error: no provider is configured\n  cause: choose primary credentials in this Provider profile's Authentication settings\n  next: store a key with `tirion auth set <provider>`, or select the variable that holds it in the profile's authentication.primary\n"
+    },
+    "AaKSomjIJ7EgO8WESUw9": {
+      "issue": {
+        "key": "AaKSomjIJ7EgO8WESUw9",
+        "rule": "typescript:S3984",
+        "severity": "MAJOR",
+        "type": "BUG",
+        "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+        "file": "src/services/legacy.ts",
+        "line": 51,
+        "message": "Throw this error or remove this useless statement.",
+        "effort": "2min",
+        "creationDate": "2026-12-20T08:46:28+0000",
+        "updateDate": "2026-12-20T08:46:44+0000"
+      },
+      "step": "needs_human",
+      "retries": 3,
+      "updatedAt": "2026-12-20T18:11:32.752Z",
+      "blastRadius": 1,
+      "relatedTests": [
+        "tests/legacy.test.ts"
+      ],
+      "branch": "nightshift/aaksomjij7ego8wesuw9-typescript-s3984",
+      "lastError": "Tirion failed (exit 1): error: no provider is configured\n  cause: choose primary credentials in this Provider profile's Authentication settings\n  next: store a key with `tirion auth set <provider>`, or select the variable that holds it in the profile's authentication.primary\n"
+    },
+    "AaKSomjIJ7EgO8WESUw-": {
+      "issue": {
+        "key": "AaKSomjIJ7EgO8WESUw-",
+        "rule": "typescript:S7773",
+        "severity": "MINOR",
+        "type": "CODE_SMELL",
+        "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+        "file": "src/services/legacy.ts",
+        "line": 57,
+        "message": "Prefer `Number.parseInt` over `parseInt`.",
+        "effort": "2min",
+        "creationDate": "2026-12-20T08:46:28+0000",
+        "updateDate": "2026-12-20T08:46:44+0000"
+      },
+      "step": "needs_human",
+      "retries": 3,
+      "updatedAt": "2026-12-20T18:13:27.817Z",
+      "blastRadius": 1,
+      "relatedTests": [
+        "tests/legacy.test.ts"
+      ],
+      "branch": "nightshift/aaksomjij7ego8wesuw--typescript-s7773",
+      "lastError": "Tirion failed (exit 1): error: no provider is configured\n  cause: choose primary credentials in this Provider profile's Authentication settings\n  next: store a key with `tirion auth set <provider>`, or select the variable that holds it in the profile's authentication.primary\n"
+    },
+    "AaKSomjIJ7EgO8WESUw_": {
+      "issue": {
+        "key": "AaKSomjIJ7EgO8WESUw_",
+        "rule": "typescript:S6959",
+        "severity": "MAJOR",
+        "type": "BUG",
+        "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+        "file": "src/services/legacy.ts",
+        "line": 62,
+        "message": "Add an initial value to this \"reduce()\" call.",
+        "effort": "2min",
+        "creationDate": "2026-12-20T08:46:28+0000",
+        "updateDate": "2026-12-20T08:46:44+0000"
+      },
+      "step": "needs_human",
+      "retries": 3,
+      "updatedAt": "2026-12-20T18:11:38.907Z",
+      "blastRadius": 1,
+      "relatedTests": [
+        "tests/legacy.test.ts"
+      ],
+      "branch": "nightshift/aaksomjij7ego8wesuw_-typescript-s6959",
+      "lastError": "Tirion failed (exit 1): error: no provider is configured\n  cause: choose primary credentials in this Provider profile's Authentication settings\n  next: store a key with `tirion auth set <provider>`, or select the variable that holds it in the profile's authentication.primary\n"
+    },
+    "AaKSomjIJ7EgO8WESUxA": {
+      "issue": {
+        "key": "AaKSomjIJ7EgO8WESUxA",
+        "rule": "typescript:S2871",
+        "severity": "CRITICAL",
+        "type": "BUG",
+        "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+        "file": "src/services/legacy.ts",
+        "line": 66,
+        "message": "Provide a compare function that depends on \"String.localeCompare\", to reliably sort elements alphabetically.",
+        "effort": "10min",
+        "creationDate": "2026-12-20T08:46:28+0000",
+        "updateDate": "2026-12-20T08:46:44+0000"
+      },
+      "step": "needs_human",
+      "retries": 3,
+      "updatedAt": "2026-12-20T18:11:08.239Z",
+      "blastRadius": 1,
+      "relatedTests": [
+        "tests/legacy.test.ts"
+      ],
+      "branch": "nightshift/aaksomjij7ego8wesuxa-typescript-s2871",
+      "lastError": "Tirion failed (exit 1): error: no provider is configured\n  cause: choose primary credentials in this Provider profile's Authentication settings\n  next: store a key with `tirion auth set <provider>`, or select the variable that holds it in the profile's authentication.primary\n"
+    },
+    "AaKSomjIJ7EgO8WESUxB": {
+      "issue": {
+        "key": "AaKSomjIJ7EgO8WESUxB",
+        "rule": "typescript:S7727",
+        "severity": "MAJOR",
+        "type": "BUG",
+        "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+        "file": "src/services/legacy.ts",
+        "line": 70,
+        "message": "Do not pass function `parseInt` directly to `.map(…)`.",
+        "effort": "5min",
+        "creationDate": "2026-12-20T08:46:28+0000",
+        "updateDate": "2026-12-20T08:46:44+0000"
+      },
+      "step": "needs_human",
+      "retries": 3,
+      "updatedAt": "2026-12-20T18:11:44.752Z",
+      "blastRadius": 1,
+      "relatedTests": [
+        "tests/legacy.test.ts"
+      ],
+      "branch": "nightshift/aaksomjij7ego8wesuxb-typescript-s7727",
+      "lastError": "Tirion failed (exit 1): error: no provider is configured\n  cause: choose primary credentials in this Provider profile's Authentication settings\n  next: store a key with `tirion auth set <provider>`, or select the variable that holds it in the profile's authentication.primary\n"
+    },
+    "AaKSomjIJ7EgO8WESUxC": {
+      "issue": {
+        "key": "AaKSomjIJ7EgO8WESUxC",
+        "rule": "typescript:S7773",
+        "severity": "MINOR",
+        "type": "CODE_SMELL",
+        "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+        "file": "src/services/legacy.ts",
+        "line": 70,
+        "message": "Prefer `Number.parseInt` over `parseInt`.",
+        "effort": "2min",
+        "creationDate": "2026-12-20T08:46:28+0000",
+        "updateDate": "2026-12-20T08:46:44+0000"
+      },
+      "step": "needs_human",
+      "retries": 3,
+      "updatedAt": "2026-12-20T18:13:34.369Z",
+      "blastRadius": 1,
+      "relatedTests": [
+        "tests/legacy.test.ts"
+      ],
+      "branch": "nightshift/aaksomjij7ego8wesuxc-typescript-s7773",
+      "lastError": "Tirion failed (exit 1): error: no provider is configured\n  cause: choose primary credentials in this Provider profile's Authentication settings\n  next: store a key with `tirion auth set <provider>`, or select the variable that holds it in the profile's authentication.primary\n"
+    },
+    "AaKSomjIJ7EgO8WESUxD": {
+      "issue": {
+        "key": "AaKSomjIJ7EgO8WESUxD",
+        "rule": "typescript:S1764",
+        "severity": "MAJOR",
+        "type": "BUG",
+        "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+        "file": "src/services/legacy.ts",
+        "line": 74,
+        "message": "Correct one of the identical sub-expressions on both sides of operator \"<=\"",
+        "effort": "2min",
+        "creationDate": "2026-12-20T08:46:28+0000",
+        "updateDate": "2026-12-20T08:46:44+0000"
+      },
+      "step": "needs_human",
+      "retries": 3,
+      "updatedAt": "2026-12-20T18:11:50.466Z",
+      "blastRadius": 1,
+      "relatedTests": [
+        "tests/legacy.test.ts"
+      ],
+      "branch": "nightshift/aaksomjij7ego8wesuxd-typescript-s1764",
+      "lastError": "Tirion failed (exit 1): error: no provider is configured\n  cause: choose primary credentials in this Provider profile's Authentication settings\n  next: store a key with `tirion auth set <provider>`, or select the variable that holds it in the profile's authentication.primary\n"
+    },
+    "AaKSomjIJ7EgO8WESUxE": {
+      "issue": {
+        "key": "AaKSomjIJ7EgO8WESUxE",
+        "rule": "typescript:S3981",
+        "severity": "MAJOR",
+        "type": "BUG",
+        "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+        "file": "src/services/legacy.ts",
+        "line": 78,
+        "message": "Fix this expression; length of \"items\" is always greater or equal to zero.",
+        "effort": "2min",
+        "creationDate": "2026-12-20T08:46:28+0000",
+        "updateDate": "2026-12-20T08:46:44+0000"
+      },
+      "step": "needs_human",
+      "retries": 3,
+      "updatedAt": "2026-12-20T18:11:56.492Z",
+      "blastRadius": 1,
+      "relatedTests": [
+        "tests/legacy.test.ts"
+      ],
+      "branch": "nightshift/aaksomjij7ego8wesuxe-typescript-s3981",
+      "lastError": "Tirion failed (exit 1): error: no provider is configured\n  cause: choose primary credentials in this Provider profile's Authentication settings\n  next: store a key with `tirion auth set <provider>`, or select the variable that holds it in the profile's authentication.primary\n"
+    },
+    "AaKSomjIJ7EgO8WESUxF": {
+      "issue": {
+        "key": "AaKSomjIJ7EgO8WESUxF",
+        "rule": "typescript:S2688",
+        "severity": "MAJOR",
+        "type": "BUG",
+        "component": "Harsh-Dayma_nightshift-target:src/services/legacy.ts",
+        "file": "src/services/legacy.ts",
+        "line": 82,
+        "message": "Use the isNaN function to compare with NaN.",
+        "effort": "5min",
+        "creationDate": "2026-12-20T08:46:28+0000",
+        "updateDate": "2026-12-20T08:46:44+0000"
+      },
+      "step": "needs_human",
+      "retries": 3,
+      "updatedAt": "2026-12-20T18:13:42.169Z",
+      "blastRadius": 1,
+      "relatedTests": [
+        "tests/legacy.test.ts"
+      ],
+      "branch": "nightshift/aaksomjij7ego8wesuxf-typescript-s2688",
+      "lastError": "Tirion failed (exit 1): error: no provider is configured\n  cause: choose primary credentials in this Provider profile's Authentication settings\n  next: store a key with `tirion auth set <provider>`, or select the variable that holds it in the profile's authentication.primary\n"
+    },
+    "AaKSktZmdFLeNZfj-7_X": {
+      "issue": {
+        "key": "AaKSktZmdFLeNZfj-7_X",
+        "rule": "typescript:S2245",
+        "severity": "MAJOR",
+        "type": "VULNERABILITY",
+        "component": "Harsh-Dayma_nightshift-target:src/auth/session.ts",
+        "file": "src/auth/session.ts",
+        "line": 18,
+        "message": "Make sure that using this pseudorandom number generator is safe here.",
+        "effort": "10min",
+        "creationDate": "2026-12-20T07:56:10+0000",
+        "updateDate": "2026-12-20T08:30:10+0000"
+      },
+      "step": "skipped",
+      "retries": 0,
+      "updatedAt": "2026-12-20T18:10:38.148Z",
+      "skipReason": "Risky issue type (VULNERABILITY) — human review required"
+    },
+    "AaKSktZmdFLeNZfj-7_Y": {
+      "issue": {
+        "key": "AaKSktZmdFLeNZfj-7_Y",
+        "rule": "typescript:S5852",
+        "severity": "CRITICAL",
+        "type": "VULNERABILITY",
+        "component": "Harsh-Dayma_nightshift-target:src/auth/session.ts",
+        "file": "src/auth/session.ts",
+        "line": 33,
+        "message": "Fix this regular expression that is vulnerable to exponential backtracking, as it can lead to denial of service.",
+        "effort": "30min",
+        "creationDate": "2026-12-20T07:56:10+0000",
+        "updateDate": "2026-12-20T08:30:10+0000"
+      },
+      "step": "skipped",
+      "retries": 0,
+      "updatedAt": "2026-12-20T18:10:38.600Z",
+      "skipReason": "Risky issue type (VULNERABILITY) — human review required"
+    },
+    "AaKSktZldFLeNZfj-7_V": {
+      "issue": {
+        "key": "AaKSktZldFLeNZfj-7_V",
+        "rule": "typescript:S3516",
+        "severity": "BLOCKER",
+        "type": "CODE_SMELL",
+        "component": "Harsh-Dayma_nightshift-target:src/services/orders.ts",
+        "file": "src/services/orders.ts",
+        "line": 101,
+        "message": "Refactor this function to not always return the same value.",
+        "effort": "4min",
+        "creationDate": "2026-12-20T07:56:10+0000",
+        "updateDate": "2026-12-20T08:30:10+0000"
+      },
+      "step": "needs_human",
+      "retries": 3,
+      "updatedAt": "2026-12-20T18:10:55.367Z",
+      "blastRadius": 4,
+      "relatedTests": [
+        "tests/api.test.ts",
+        "tests/orders.test.ts"
+      ],
+      "branch": "nightshift/aaksktzldflenzfj-7_v-typescript-s3516",
+      "lastError": "Tirion failed (exit 1): error: no provider is configured\n  cause: choose primary credentials in this Provider profile's Authentication settings\n  next: store a key with `tirion auth set <provider>`, or select the variable that holds it in the profile's authentication.primary\n"
+    },
+    "AaKSktZldFLeNZfj-7_W": {
+      "issue": {
+        "key": "AaKSktZldFLeNZfj-7_W",
+        "rule": "typescript:S3923",
+        "severity": "MAJOR",
+        "type": "BUG",
+        "component": "Harsh-Dayma_nightshift-target:src/services/orders.ts",
+        "file": "src/services/orders.ts",
+        "line": 102,
+        "message": "Remove this conditional structure or edit its code blocks so that they're not all the same.",
+        "effort": "15min",
+        "creationDate": "2026-12-20T07:56:10+0000",
+        "updateDate": "2026-12-20T08:30:10+0000"
+      },
+      "step": "needs_human",
+      "retries": 3,
+      "updatedAt": "2026-12-20T18:13:47.518Z",
+      "blastRadius": 4,
+      "relatedTests": [
+        "tests/api.test.ts",
+        "tests/orders.test.ts"
+      ],
+      "branch": "nightshift/aaksktzldflenzfj-7_w-typescript-s3923",
+      "lastError": "Tirion failed (exit 1): error: no provider is configured\n  cause: choose primary credentials in this Provider profile's Authentication settings\n  next: store a key with `tirion auth set <provider>`, or select the variable that holds it in the profile's authentication.primary\n"
+    }
+  },
+  "queueOrder": [
+    "AaKSomjIJ7EgO8WESUw4",
+    "AaKSomjIJ7EgO8WESUw5",
+    "AaKSomjIJ7EgO8WESUw6",
+    "AaKSomjIJ7EgO8WESUw7",
+    "AaKSomjIJ7EgO8WESUw8",
+    "AaKSomjIJ7EgO8WESUw9",
+    "AaKSomjIJ7EgO8WESUw-",
+    "AaKSomjIJ7EgO8WESUw_",
+    "AaKSomjIJ7EgO8WESUxA",
+    "AaKSomjIJ7EgO8WESUxB",
+    "AaKSomjIJ7EgO8WESUxC",
+    "AaKSomjIJ7EgO8WESUxD",
+    "AaKSomjIJ7EgO8WESUxE",
+    "AaKSomjIJ7EgO8WESUxF",
+    "AaKSktZmdFLeNZfj-7_X",
+    "AaKSktZmdFLeNZfj-7_Y",
+    "AaKSktZldFLeNZfj-7_V",
+    "AaKSktZldFLeNZfj-7_W"
+  ]
+}

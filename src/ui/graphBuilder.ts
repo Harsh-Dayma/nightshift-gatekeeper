@@ -59,6 +59,16 @@ export interface UnifiedGraphPayload {
   emptyReasons: string[];
 }
 
+function isTestFilePath(filePath: string): boolean {
+  return (
+    filePath.startsWith("test/") ||
+    filePath.startsWith("tests/") ||
+    filePath.includes("/test/") ||
+    filePath.includes("/tests/") ||
+    /\.(test|spec)\.(ts|js|mjs|cjs)$/.test(filePath)
+  );
+}
+
 export async function buildUnifiedKnowledgeGraph(
   config: NightshiftConfig,
   liveState: GatekeeperState,
@@ -83,7 +93,7 @@ export async function buildUnifiedKnowledgeGraph(
   }
 
   for (const f of codeGraph.files) {
-    const isTest = /(^|\/)(test|tests)\/|\.(test|spec)\.(ts|js|mjs|cjs)$/.test(f);
+    const isTest = isTestFilePath(f);
     const kind: GraphEntityKind = isTest ? "test_file" : "source_file";
     const blast = getBlastRadius(codeGraph, f);
     const tests = getTestsForFile(codeGraph, f);
@@ -130,7 +140,7 @@ export async function buildUnifiedKnowledgeGraph(
   }
 
   for (const f of codeGraph.files) {
-    const isTest = /(^|\/)(test|tests)\/|\.(test|spec)\.(ts|js|mjs|cjs)$/.test(f);
+    const isTest = isTestFilePath(f);
     for (const imp of codeGraph.imports[f] || []) {
       if (!nodes.has(imp)) continue;
       addEdge({

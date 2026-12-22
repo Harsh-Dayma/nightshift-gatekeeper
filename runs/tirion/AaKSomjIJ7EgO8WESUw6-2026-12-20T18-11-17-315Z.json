@@ -1,0 +1,47 @@
+{
+  "ts": "2026-12-20T18:11:17.315Z",
+  "issueKey": "AaKSomjIJ7EgO8WESUw6",
+  "bin": "C:\\Users\\KIIT\\AppData\\Local\\Programs\\tirion\\tirion.exe",
+  "cwd": "C:\\Users\\KIIT\\OneDrive\\Desktop\\nightshift\\nightshift-target",
+  "args": [
+    "--prompt",
+    "@C:\\Users\\KIIT\\OneDrive\\Desktop\\nightshift\\nightshift-gatekeeper\\runs\\prompts\\AaKSomjIJ7EgO8WESUw6-attempt1.md",
+    "--cd",
+    "C:\\Users\\KIIT\\OneDrive\\Desktop\\nightshift\\nightshift-target",
+    "--format",
+    "result-json",
+    "--timeout",
+    "900",
+    "--prompt-permission-mode",
+    "fail-on-ask"
+  ],
+  "exitCode": 1,
+  "outcome": "failed",
+  "providerDrops": 0,
+  "parsed": {
+    "schema_version": 1,
+    "outcome": {
+      "status": "failed"
+    },
+    "exit_code": 1,
+    "exit_classification": "failure",
+    "tools": {
+      "calls": 0,
+      "successes": 0,
+      "errors": 0,
+      "denials": 0
+    },
+    "permissions": {
+      "mode": "fail-on-ask",
+      "auto_approved": 0,
+      "denied": 0
+    },
+    "usage": {},
+    "model_steps": 0,
+    "sandbox_degraded": false,
+    "approval_bypass": false,
+    "error": "Choose primary credentials in this Provider profile's Authentication settings"
+  },
+  "stdout": "{\"schema_version\":1,\"outcome\":{\"status\":\"failed\"},\"exit_code\":1,\"exit_classification\":\"failure\",\"tools\":{\"calls\":0,\"successes\":0,\"errors\":0,\"denials\":0},\"permissions\":{\"mode\":\"fail-on-ask\",\"auto_approved\":0,\"denied\":0},\"usage\":{},\"model_steps\":0,\"sandbox_degraded\":false,\"approval_bypass\":false,\"error\":\"Choose primary credentials in this Provider profile's Authentication settings\"}\n",
+  "stderr": "error: no provider is configured\n  cause: choose primary credentials in this Provider profile's Authentication settings\n  next: store a key with `tirion auth set <provider>`, or select the variable that holds it in the profile's authentication.primary\n"
+}
