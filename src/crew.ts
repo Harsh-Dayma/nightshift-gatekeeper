@@ -309,7 +309,19 @@ export async function runNightshiftCrew(
   };
 
   try {
-    await ensureTargetRepoCloned(cfg.targetRepoDir, cfg.targetRepoUrl);
+    const cloneRes = await ensureTargetRepoCloned(cfg.targetRepoDir, cfg.targetRepoUrl);
+    if (!cloneRes.ok) {
+      const msg = (cloneRes.stderr || cloneRes.stdout || "Target repository setup failed").slice(
+        0,
+        500
+      );
+      store.updateStats({ lastError: msg, lastErrorAt: new Date().toISOString() });
+      store.appendEvent("system", "repo.clone_failed", {
+        detail: { targetRepoDir: cfg.targetRepoDir, targetRepoUrl: cfg.targetRepoUrl, error: msg },
+      });
+      store.setRunStatus("stopped", null, null);
+      return store;
+    }
     if (plan) {
       // Plan mode: triage + rank only. The target repo and real runs/ are untouched.
       store.setRunStatus("running", "scout", null);

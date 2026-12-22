@@ -155,14 +155,66 @@ async function runShellCommand(cwd: string, command: string, timeoutMs: number):
   return runCmd("sh", ["-c", command], cwd, { timeoutMs });
 }
 
+export function normalizeGitUrl(url: string): string {
+  let out = url.trim().replace(/\\/g, "/");
+  while (out.endsWith("/")) out = out.slice(0, -1);
+  if (out.toLowerCase().endsWith(".git")) out = out.slice(0, -4);
+  const sshMatch = /^git@([^:]+):(.+)$/i.exec(out);
+  if (sshMatch) {
+    return `${sshMatch[1].toLowerCase()}/${sshMatch[2].toLowerCase()}`;
+  }
+  const httpMatch = /^https?:\/\/(?:[^@/]+@)?([^/]+)\/(.+)$/i.exec(out);
+  if (httpMatch) {
+    return `${httpMatch[1].toLowerCase()}/${httpMatch[2].toLowerCase()}`;
+  }
+  return out.toLowerCase();
+}
+
+export async function getGitOriginUrl(repoDir: string): Promise<string> {
+  if (!fs.existsSync(path.join(repoDir, ".git"))) return "";
+  const res = await runCmd("git", ["remote", "get-url", "origin"], repoDir, { timeoutMs: 5000 });
+  return res.ok ? res.stdout.trim() : "";
+}
+
+async function ensureNodeDependencies(repoDir: string): Promise<ExecResult | null> {
+  if (!fs.existsSync(path.join(repoDir, "package.json"))) return null;
+  if (fs.existsSync(path.join(repoDir, "node_modules"))) return null;
+  const hasLock = fs.existsSync(path.join(repoDir, "package-lock.json"));
+  const args = hasLock ? ["ci", "--no-audit", "--no-fund"] : ["install", "--no-audit", "--no-fund"];
+  return runNpmScript(repoDir, args, 300_000);
+}
+
 export async function ensureTargetRepoCloned(
   repoDir: string,
   repoUrl: string
 ): Promise<ExecResult> {
+  const cleanUrl = repoUrl.trim();
   if (fs.existsSync(path.join(repoDir, ".git"))) {
+    if (cleanUrl) {
+      const origin = await getGitOriginUrl(repoDir);
+      if (origin && normalizeGitUrl(origin) !== normalizeGitUrl(cleanUrl)) {
+        const lastPart = cleanUrl.split("/").pop() || "";
+        const folderHint =
+          (lastPart.toLowerCase().endsWith(".git") ? lastPart.slice(0, -4) : lastPart) ||
+          "my-project";
+        return {
+          ok: false,
+          code: 1,
+          stdout: "",
+          stderr: `Target directory "${repoDir}" is already cloned from "${origin}", which does not match TARGET_REPO_URL "${cleanUrl}". Set TARGET_REPO_DIR to a fresh folder (e.g. ../${folderHint}).`,
+        };
+      }
+    }
+    const deps = await ensureNodeDependencies(repoDir);
+    if (deps && !deps.ok) return deps;
     return { ok: true, code: 0, stdout: "already cloned", stderr: "" };
   }
-  if (!repoUrl.trim()) {
+  if (!cleanUrl) {
+    if (fs.existsSync(repoDir)) {
+      const deps = await ensureNodeDependencies(repoDir);
+      if (deps && !deps.ok) return deps;
+      return { ok: true, code: 0, stdout: "local directory present", stderr: "" };
+    }
     return {
       ok: false,
       code: 1,
@@ -171,9 +223,13 @@ export async function ensureTargetRepoCloned(
     };
   }
   fs.mkdirSync(path.dirname(repoDir), { recursive: true });
-  return runCmd("git", ["clone", repoUrl.trim(), repoDir], path.dirname(repoDir), {
+  const cloneRes = await runCmd("git", ["clone", cleanUrl, repoDir], path.dirname(repoDir), {
     timeoutMs: 300_000,
   });
+  if (!cloneRes.ok) return cloneRes;
+  const deps = await ensureNodeDependencies(repoDir);
+  if (deps && !deps.ok) return deps;
+  return cloneRes;
 }
 
 export async function runTargetTests(cwd: string, customCmd?: string): Promise<ExecResult> {

@@ -104,6 +104,20 @@ async function readJsonBody(req: http.IncomingMessage): Promise<Record<string, u
   return JSON.parse(raw) as Record<string, unknown>;
 }
 
+function cleanupStaleDryRun(rootDir: string): void {
+  for (const stalePath of [
+    path.join(rootDir, ".work", "dry-run", "runs", "state.json"),
+    path.join(rootDir, ".work", "dry-run", "MORNING_REPORT.md"),
+  ]) {
+    if (!fs.existsSync(stalePath)) continue;
+    try {
+      fs.unlinkSync(stalePath);
+    } catch {
+      // best-effort cleanup
+    }
+  }
+}
+
 function sendJson(res: http.ServerResponse, status: number, body: unknown): void {
   const payload = JSON.stringify(body);
   res.writeHead(status, {
@@ -179,7 +193,10 @@ export function startUiServer(config: NightshiftConfig): http.Server {
       let dryRunPlan: StateStore["state"] | null = null;
       if (fs.existsSync(path.join(dryRunsDir, "state.json"))) {
         try {
-          dryRunPlan = new StateStore(dryRunsDir).state;
+          const candidate = new StateStore(dryRunsDir).state;
+          if (stateMatchesProject(candidate, config.sonarProjectKey)) {
+            dryRunPlan = candidate;
+          }
         } catch {
           dryRunPlan = null;
         }
@@ -339,6 +356,10 @@ export function startUiServer(config: NightshiftConfig): http.Server {
           }
         };
         mapStr("sonarHostUrl", "SONAR_HOST_URL", false);
+        if (updates.SONAR_HOST_URL && !/^https?:\/\//i.test(updates.SONAR_HOST_URL)) {
+          sendJson(res, 400, { error: "SonarQube Host URL must start with http:// or https://" });
+          return;
+        }
         mapStr("sonarProjectKey", "SONAR_PROJECT_KEY", false);
         mapStr("sonarOrg", "SONAR_ORGANIZATION", true);
         mapStr("targetRepoUrl", "TARGET_REPO_URL", true);
@@ -347,10 +368,13 @@ export function startUiServer(config: NightshiftConfig): http.Server {
         mapStr("targetTestCmd", "TARGET_TEST_CMD", true);
         mapStr("tirionBin", "TIRION_BIN", false);
         mapStr("sonarScannerBin", "SONAR_SCANNER_BIN", false);
-        // Secrets: only overwrite if user typed a new non-empty value.
-        mapStr("sonarToken", "SONAR_TOKEN", false);
-        mapStr("geminiApiKey", "GEMINI_API_KEY", false);
-        mapStr("discordWebhookUrl", "DISCORD_WEBHOOK_URL", false);
+        // Secrets: preserve existing values unless replaced or explicitly cleared.
+        if (body.clearSonarToken === true) updates.SONAR_TOKEN = "";
+        else mapStr("sonarToken", "SONAR_TOKEN", false);
+        if (body.clearGeminiApiKey === true) updates.GEMINI_API_KEY = "";
+        else mapStr("geminiApiKey", "GEMINI_API_KEY", false);
+        if (body.clearDiscordWebhook === true) updates.DISCORD_WEBHOOK_URL = "";
+        else mapStr("discordWebhookUrl", "DISCORD_WEBHOOK_URL", false);
         if (body.maxIssuesPerNight !== undefined && Number.isFinite(Number(body.maxIssuesPerNight))) {
           updates.MAX_ISSUES_PER_NIGHT = String(Math.max(1, Number(body.maxIssuesPerNight)));
         }
@@ -384,6 +408,7 @@ export function startUiServer(config: NightshiftConfig): http.Server {
           if (fs.existsSync(prevStore.statePath)) {
             new StateStore(config.runsDir, { fresh: true, mode: "once" });
           }
+          cleanupStaleDryRun(config.rootDir);
         }
         cachedHealth = null;
         const health = await getHealth(true);

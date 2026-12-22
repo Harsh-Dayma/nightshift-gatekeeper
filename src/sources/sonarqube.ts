@@ -841,7 +841,9 @@ export function scanLocalStaticIssues(
   targetDir: string,
   projectKey = "nightshift-target"
 ): SonarIssue[] {
-  const files = walkTsFiles(path.join(targetDir, "src"), targetDir);
+  const srcDir = path.join(targetDir, "src");
+  const scanRoot = fs.existsSync(srcDir) ? srcDir : targetDir;
+  const files = walkTsFiles(scanRoot, targetDir);
   const issues: SonarIssue[] = [];
   for (const rel of files) {
     let text: string;

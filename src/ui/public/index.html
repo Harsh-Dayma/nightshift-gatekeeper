@@ -1561,7 +1561,12 @@
           <input class="input" id="cfgSonarOrg" placeholder="your-org" />
         </label>
         <label style="display:grid;gap:0.25rem;font-size:0.78rem;">
-          <span id="lblSonarToken">Sonar Token</span>
+          <span style="display:flex;align-items:center;gap:0.5rem;">
+            <span id="lblSonarToken">Sonar Token</span>
+            <label id="cfgClearSonarWrap" style="display:none;margin-left:auto;align-items:center;gap:0.25rem;font-size:0.7rem;color:var(--muted);cursor:pointer;">
+              <input type="checkbox" id="cfgClearSonarToken" /> Clear
+            </label>
+          </span>
           <input class="input" id="cfgSonarToken" type="password" placeholder="squ_..." autocomplete="off" />
         </label>
         <label style="display:grid;gap:0.25rem;font-size:0.78rem;">
@@ -2043,6 +2048,8 @@
       const st = d.state || { queueOrder: [], issues: {} };
       const runRows = (st.queueOrder || []).map((k) => st.issues[k]).filter(Boolean);
       if (runRows.length > 0) return runRows;
+      const dryRows = (d.dryRunPlan?.queueOrder || []).map((k) => d.dryRunPlan.issues[k]).filter(Boolean);
+      if (dryRows.length > 0) return dryRows;
       return (d.health?.liveBacklog?.issues || []).map((iss) => ({
         issue: iss, step: "backlog", retries: 0, updatedAt: d.health?.liveBacklog?.fetchedAt || "",
       }));
@@ -2190,11 +2197,15 @@
       document.getElementById("kpiShiftSub").textContent = `polls: ${stats.pollsCompleted || 0} · db: ${d.persistence?.memoryDbExists ? "SQLite OK" : "pending"}`;
 
       const inRun = (st.queueOrder || []).length > 0;
+      const inDryRun = !inRun && (d.dryRunPlan?.queueOrder || []).length > 0;
       const fixed = inRun ? rows.filter((r) => r.step === "done").length : 0;
-      const skipped = inRun ? rows.filter((r) => r.step === "skipped").length : 0;
-      const human = inRun ? rows.filter((r) => r.step === "needs_human").length : 0;
+      const skipped = (inRun || inDryRun) ? rows.filter((r) => r.step === "skipped").length : 0;
+      const human = (inRun || inDryRun) ? rows.filter((r) => r.step === "needs_human").length : 0;
       document.getElementById("kpiFixed").textContent = inRun ? `${fixed} / ${rows.length}` : `0 / ${rows.length}`;
-      document.getElementById("kpiSubCounts").textContent = inRun ? `${skipped} skipped · ${human} needs human` : `${rows.length} live backlog items`;
+      let kpiSubText = `${rows.length} live backlog items`;
+      if (inRun) kpiSubText = `${skipped} skipped · ${human} needs human`;
+      else if (inDryRun) kpiSubText = `Dry-Run Plan: ${rows.length - skipped} fixable · ${skipped} skipped`;
+      document.getElementById("kpiSubCounts").textContent = kpiSubText;
 
       document.getElementById("kpiGate").textContent = gate;
       document.getElementById("kpiGate").style.color = gate === "OK" ? "var(--ok)" : gate === "ERROR" ? "var(--err)" : "var(--warn)";
@@ -2225,13 +2236,15 @@
       document.getElementById("pvG2").textContent = fixed > 0 ? "CHECKED" : "ENFORCED";
       document.getElementById("pvG3").textContent = fixed > 0 ? "OK" : "ENFORCED";
       document.getElementById("pvG4").textContent = fixed > 0 ? "RESOLVED" : "ENFORCED";
-      document.getElementById("previewStatusLine").textContent = isRunning
-        ? `Backend running — processing ${st.activeIssueKey || "shift"} (${formatDuration(elapsedMs)})`
-        : inRun
-          ? `${fixed} fixed · ${skipped} skipped · ${rows.length} queued (${st.runId})`
-          : `${rows.length} open SonarCloud issues loaded · click Start 6h Shift in Workbench to run.`;
+      let previewLine = `${rows.length} open SonarCloud issues loaded · click Start 6h Shift in Workbench to run.`;
+      if (isRunning) previewLine = `Backend running — processing ${st.activeIssueKey || "shift"} (${formatDuration(elapsedMs)})`;
+      else if (inRun) previewLine = `${fixed} fixed · ${skipped} skipped · ${rows.length} queued (${st.runId})`;
+      else if (inDryRun) previewLine = `Dry-run triage plan ready: ${rows.length - skipped} fixable · ${skipped} skipped (repo untouched)`;
+      document.getElementById("previewStatusLine").textContent = previewLine;
 
-      if (!app.selectedIssueKey && rows.length) app.selectedIssueKey = rows[0].issue.key;
+      if ((!app.selectedIssueKey || !rows.some((r) => r.issue.key === app.selectedIssueKey)) && rows.length) {
+        app.selectedIssueKey = rows[0].issue.key;
+      }
       renderQueue(rows);
       renderInspector(rows);
       renderLogs(d.events || []);
@@ -2957,6 +2970,25 @@
     });
 
     const configDialog = document.getElementById("configDialog");
+    let configAutoDirLast = "";
+    function deriveLocalDirFromUrl(url) {
+      let clean = String(url || "").trim().replaceAll("\\", "/");
+      while (clean.endsWith("/")) clean = clean.slice(0, -1);
+      if (clean.toLowerCase().endsWith(".git")) clean = clean.slice(0, -4);
+      const lastSlash = clean.lastIndexOf("/");
+      const slug = lastSlash >= 0 ? clean.slice(lastSlash + 1) : clean;
+      return slug ? `../${slug}` : "";
+    }
+    document.getElementById("cfgTargetRepoUrl")?.addEventListener("input", () => {
+      const urlEl = document.getElementById("cfgTargetRepoUrl");
+      const dirEl = document.getElementById("cfgTargetRepoDir");
+      const curDir = dirEl.value.trim();
+      const suggested = deriveLocalDirFromUrl(urlEl.value);
+      if (suggested && (!curDir || curDir === configAutoDirLast || curDir === "../nightshift-target")) {
+        dirEl.value = suggested;
+        configAutoDirLast = suggested;
+      }
+    });
     async function openConfigDialog() {
       if (app.isStaticHost) {
         showToast("API configuration requires local backend (`npm run ui`)", "warn");
@@ -2970,10 +3002,13 @@
         document.getElementById("cfgSonarOrg").value = c.sonarOrg || "";
         document.getElementById("cfgTargetRepoUrl").value = c.targetRepoUrl || "";
         document.getElementById("cfgTargetRepoDir").value = c.targetRepoDir || "";
+        configAutoDirLast = deriveLocalDirFromUrl(c.targetRepoUrl || "") || (c.targetRepoDir || "");
         document.getElementById("cfgTargetBaseBranch").value = c.targetBaseBranch || "main";
         document.getElementById("cfgTargetTestCmd").value = c.targetTestCmd || "";
         document.getElementById("cfgSonarToken").value = "";
         document.getElementById("cfgSonarToken").placeholder = c.hasSonarToken ? "Configured (leave blank to keep)" : "squ_...";
+        document.getElementById("cfgClearSonarToken").checked = false;
+        document.getElementById("cfgClearSonarWrap").style.display = c.hasSonarToken ? "inline-flex" : "none";
         document.getElementById("cfgGeminiApiKey").value = "";
         document.getElementById("cfgGeminiApiKey").placeholder = c.hasGeminiApiKey ? "Configured (leave blank to keep)" : "AIza...";
         document.getElementById("cfgDiscordWebhook").value = "";
@@ -2996,6 +3031,7 @@
           sonarProjectKey: document.getElementById("cfgSonarProjectKey").value,
           sonarOrg: document.getElementById("cfgSonarOrg").value,
           sonarToken: document.getElementById("cfgSonarToken").value,
+          clearSonarToken: document.getElementById("cfgClearSonarToken").checked,
           targetRepoUrl: document.getElementById("cfgTargetRepoUrl").value,
           targetRepoDir: document.getElementById("cfgTargetRepoDir").value,
           targetBaseBranch: document.getElementById("cfgTargetBaseBranch").value,
@@ -3013,7 +3049,16 @@
           showToast(d.error || "Failed to save config", "err");
         } else {
           configDialog.close();
-          showToast(`Saved .env for ${d.targetRepoSlug || d.projectKey}`, "ok");
+          const sq = d.health?.sonarqube;
+          const tr = d.health?.targetRepo;
+          if (sq && !sq.ok) {
+            showToast(`Saved .env, but SonarQube check failed: ${sq.detail}`, "warn");
+          } else if (tr && !tr.ok) {
+            showToast(`Saved .env, but Target Repo check needs attention: ${tr.detail}`, "warn");
+          } else {
+            showToast(`Verified & saved .env for ${d.targetRepoSlug || d.projectKey} (${sq?.detail || "ready"})`, "ok");
+          }
+          app.selectedIssueKey = null;
           await loadRealData(true);
         }
       } catch (err) {

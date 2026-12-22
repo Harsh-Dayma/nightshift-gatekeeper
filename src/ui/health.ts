@@ -4,6 +4,7 @@ import path from "node:path";
 import { promisify } from "node:util";
 import type { NightshiftConfig } from "../config.js";
 import { createSonarClient, type QualityGateStatus } from "../sources/sonarqube.js";
+import { getGitOriginUrl, normalizeGitUrl } from "../tools/git.js";
 import type { SonarIssue } from "../types.js";
 
 const execFileAsync = promisify(execFile);
@@ -42,6 +43,26 @@ async function execQuiet(cmd: string, args: string[], cwd?: string): Promise<{ o
     const e = err as { stdout?: string; stderr?: string; message?: string };
     return { ok: false, out: `${e.stdout || ""}\n${e.stderr || e.message || ""}`.trim() };
   }
+}
+
+function describeTargetRepo(
+  repoDir: string,
+  repoUrl: string,
+  repoExists: boolean,
+  originMismatch: boolean,
+  actualOrigin: string,
+  branchRes: { ok: boolean; out: string }
+): string {
+  if (originMismatch) {
+    return `Directory holds ${actualOrigin}, not ${repoUrl} — set a separate Target Repo Local Dir`;
+  }
+  if (repoExists) {
+    return `${path.basename(repoDir)} (branch: ${branchRes.ok ? branchRes.out : "unknown"})`;
+  }
+  if (repoUrl) {
+    return `Ready to auto-clone ${repoUrl} into ${repoDir}`;
+  }
+  return `Missing git repository at ${repoDir}`;
 }
 
 function trimTrailingPunctuation(line: string): string {
@@ -87,6 +108,11 @@ export async function checkSystemHealth(config: NightshiftConfig): Promise<Syste
   const ghAuthed = ghRes.ok && /Logged in to github\.com/i.test(ghRes.out);
   const memExists = fs.existsSync(config.memoryDbPath);
   const repoExists = fs.existsSync(path.join(config.targetRepoDir, ".git"));
+  const repoUrl = config.targetRepoUrl.trim();
+  const actualOrigin = repoExists ? await getGitOriginUrl(config.targetRepoDir) : "";
+  const originMismatch =
+    Boolean(repoExists && repoUrl && actualOrigin) &&
+    normalizeGitUrl(actualOrigin) !== normalizeGitUrl(repoUrl);
 
   return {
     checkedAt,
@@ -125,14 +151,17 @@ export async function checkSystemHealth(config: NightshiftConfig): Promise<Syste
       detail: `${memExists ? "SQLite active" : "Ready (will initialize on first write)"} · ${config.geminiApiKey ? "Gemini embeddings enabled" : "Lexical + Graph only (no GEMINI_API_KEY)"}`,
     },
     targetRepo: {
-      ok: repoExists || Boolean(config.targetRepoUrl.trim()),
+      ok: (repoExists && !originMismatch) || (!repoExists && Boolean(repoUrl)),
       branch: gitBranchRes.ok ? gitBranchRes.out : undefined,
       label: "Target Repository",
-      detail: repoExists
-        ? `${path.basename(config.targetRepoDir)} (branch: ${gitBranchRes.ok ? gitBranchRes.out : "unknown"})`
-        : config.targetRepoUrl.trim()
-          ? `Ready to auto-clone ${config.targetRepoUrl.trim()} into ${config.targetRepoDir}`
-          : `Missing git repository at ${config.targetRepoDir}`,
+      detail: describeTargetRepo(
+        config.targetRepoDir,
+        repoUrl,
+        repoExists,
+        originMismatch,
+        actualOrigin,
+        gitBranchRes
+      ),
     },
     liveBacklog: backlogResult,
   };

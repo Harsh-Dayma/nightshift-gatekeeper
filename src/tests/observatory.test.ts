@@ -1,17 +1,20 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { getConfig } from "../config.js";
 import { runNightshiftCrew } from "../crew.js";
 import { openNightshiftMemory } from "../memory/store.js";
+import { scanLocalStaticIssues } from "../sources/sonarqube.js";
 import { StateStore } from "../state/store.js";
 import { buildUnifiedKnowledgeGraph } from "../ui/graphBuilder.js";
 import { checkSystemHealth } from "../ui/health.js";
 import { startUiServer } from "../ui/server.js";
 import {
   ensureTargetRepoCloned,
+  normalizeGitUrl,
   runTargetCoverage,
   runTargetTests,
 } from "../tools/git.js";
@@ -273,6 +276,30 @@ describe("Mission Control UI server & cross-project isolation", () => {
       assert.equal((await runTargetTests(targetDir, 'node -e "process.exit(0)"')).ok, true);
       assert.equal((await runTargetCoverage(targetDir)).ok, true);
       assert.equal((await ensureTargetRepoCloned(path.join(dir, "missing"), "")).ok, false);
+
+      // Verify SonarHostUrl validation & clearSonarToken flag in POST /api/config
+      const badHostRes = await fetch(`${base}/api/config`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sonarHostUrl: "ftp://invalid.example.com" }),
+      });
+      assert.equal(badHostRes.status, 400);
+
+      const tokSet = await fetch(`${base}/api/config`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sonarToken: "dummy-tok-123" }),
+      });
+      assert.equal(tokSet.status, 200);
+      assert.equal(((await (await fetch(`${base}/api/config`)).json()) as { hasSonarToken: boolean }).hasSonarToken, true);
+
+      const tokClear = await fetch(`${base}/api/config`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ clearSonarToken: true }),
+      });
+      assert.equal(tokClear.status, 200);
+      assert.equal(((await (await fetch(`${base}/api/config`)).json()) as { hasSonarToken: boolean }).hasSonarToken, false);
     } finally {
       server.close();
       for (const k of Object.keys(process.env)) {
@@ -280,5 +307,64 @@ describe("Mission Control UI server & cross-project isolation", () => {
         else process.env[k] = savedEnv[k];
       }
     }
+  });
+
+  it("auto-clones a user repository via Configure APIs, detects origin mismatches, and scans root-level TS repos", async () => {
+    const dir = makeTmp("ng-onboard-");
+    const seedDir = path.join(dir, "seed-repo");
+    fs.mkdirSync(seedDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(seedDir, "app.ts"),
+      "export function eq(x: number) { return x == 1; }\n",
+      "utf8"
+    );
+    execFileSync("git", ["init"], { cwd: seedDir, stdio: "ignore" });
+    execFileSync("git", ["config", "user.email", "test@example.com"], { cwd: seedDir, stdio: "ignore" });
+    execFileSync("git", ["config", "user.name", "Test"], { cwd: seedDir, stdio: "ignore" });
+    execFileSync("git", ["add", "-A"], { cwd: seedDir, stdio: "ignore" });
+    execFileSync("git", ["commit", "-m", "init"], { cwd: seedDir, stdio: "ignore" });
+
+    // Root-level repo without src/ should still scan cleanly in local-static mode
+    const rootIssues = scanLocalStaticIssues(seedDir, "root-proj");
+    assert.ok(rootIssues.some((i) => i.rule === "typescript:S1440" && i.file === "app.ts"));
+
+    // Auto-clone fresh target repo cleanly
+    const clonedDir = path.join(dir, "cloned-repo");
+    const cloneRes = await ensureTargetRepoCloned(clonedDir, seedDir);
+    assert.equal(cloneRes.ok, true);
+    assert.ok(fs.existsSync(path.join(clonedDir, "app.ts")));
+
+    // Origin mismatch should fail explicitly instead of running on wrong repo
+    assert.equal(
+      normalizeGitUrl("git@github.com:AcMe/My-Repo.git"),
+      normalizeGitUrl("https://github.com/acme/my-repo/")
+    );
+    const mismatchRes = await ensureTargetRepoCloned(clonedDir, "https://github.com/someone/different.git");
+    assert.equal(mismatchRes.ok, false);
+    assert.match(mismatchRes.stderr, /already cloned from/i);
+
+    const cfg = {
+      ...getConfig(dir),
+      rootDir: dir,
+      targetRepoDir: clonedDir,
+      targetRepoUrl: "https://github.com/someone/different.git",
+      sonarToken: "",
+      sonarProjectKey: "root-proj",
+      geminiApiKey: "",
+      memoryDbPath: path.join(dir, "mem.db"),
+      runsDir: path.join(dir, "runs"),
+      reportPath: path.join(dir, "MORNING_REPORT.md"),
+    };
+    const health = await checkSystemHealth(cfg);
+    assert.equal(health.targetRepo.ok, false);
+    assert.match(health.targetRepo.detail, /not https:\/\/github\.com\/someone\/different\.git/i);
+
+    // Clone failure stops crew cleanly with repo.clone_failed event
+    const failedCrewStore = await runNightshiftCrew(
+      { ...cfg, targetRepoDir: path.join(dir, "never-cloned"), targetRepoUrl: "" },
+      { dryRun: true, mode: "once" }
+    );
+    assert.equal(failedCrewStore.state.status, "stopped");
+    assert.match(failedCrewStore.state.stats.lastError || "", /TARGET_REPO_URL is not set/i);
   });
 });
