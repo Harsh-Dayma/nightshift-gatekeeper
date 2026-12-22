@@ -88,7 +88,10 @@ function upsertEnvFile(rootDir: string, updates: Record<string, string>): void {
       nextLines.push(`${k}=${v}`);
     }
   }
-  fs.writeFileSync(envPath, nextLines.join("\n").replace(/\n+$/, "\n"), "utf8");
+  while (nextLines.length > 0 && nextLines[nextLines.length - 1] === "") {
+    nextLines.pop();
+  }
+  fs.writeFileSync(envPath, nextLines.join("\n") + "\n", "utf8");
 }
 
 async function readJsonBody(req: http.IncomingMessage): Promise<Record<string, unknown>> {

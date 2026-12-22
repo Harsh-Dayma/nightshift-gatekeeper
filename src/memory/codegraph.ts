@@ -62,7 +62,8 @@ export function buildCodeGraph(targetRepoDir: string): CodeGraph {
     testsByFile[f] = [];
   }
 
-  const importRe = /(?:import\s+[^'"\n;]{1,200}\s+from\s+|(?:import|require)\s*\()\s*['"]([^'"\n]+)['"]/g;
+  const fromImportRe = /\bfrom\s+['"]([^'"\n]+)['"]/g;
+  const callImportRe = /\b(?:import|require)\(\s*['"]([^'"\n]+)['"]/g;
 
   for (const f of files) {
     const full = path.join(targetRepoDir, f);
@@ -79,11 +80,26 @@ export function buildCodeGraph(targetRepoDir: string): CodeGraph {
       f.includes("/test/") ||
       f.includes("/tests/") ||
       /\.(test|spec)\.(ts|js|mjs)$/.test(f);
-    let match: RegExpExecArray | null;
-    importRe.lastIndex = 0;
 
-    while ((match = importRe.exec(content)) !== null) {
-      const resolved = resolveRelativeImport(f, match[1], fileSet);
+    const specifiers: string[] = [];
+    for (const line of content.split(/\r?\n/)) {
+      const trimmed = line.trimStart();
+      if (trimmed.startsWith("import") || trimmed.startsWith("export")) {
+        fromImportRe.lastIndex = 0;
+        let m: RegExpExecArray | null;
+        while ((m = fromImportRe.exec(line)) !== null) {
+          specifiers.push(m[1]);
+        }
+      }
+      callImportRe.lastIndex = 0;
+      let cm: RegExpExecArray | null;
+      while ((cm = callImportRe.exec(line)) !== null) {
+        specifiers.push(cm[1]);
+      }
+    }
+
+    for (const spec of specifiers) {
+      const resolved = resolveRelativeImport(f, spec, fileSet);
       if (!resolved) continue;
       if (!imports[f].includes(resolved)) imports[f].push(resolved);
       if (!dependents[resolved].includes(f)) dependents[resolved].push(f);

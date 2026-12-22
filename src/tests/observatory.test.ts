@@ -8,6 +8,8 @@ import { runNightshiftCrew } from "../crew.js";
 import { openNightshiftMemory } from "../memory/store.js";
 import { StateStore } from "../state/store.js";
 import { buildUnifiedKnowledgeGraph } from "../ui/graphBuilder.js";
+import { checkSystemHealth } from "../ui/health.js";
+import { startUiServer } from "../ui/server.js";
 import type { SonarIssue } from "../types.js";
 
 function makeTmp(prefix: string): string {
@@ -122,5 +124,114 @@ describe("6-hour continuous shift abort & persistence", () => {
     assert.ok(fs.existsSync(store.statePath));
     const events = store.readEvents(50);
     assert.ok(events.some((e) => e.event === "stop.requested"));
+  });
+});
+
+describe("Mission Control UI server & cross-project isolation", () => {
+  it("serves state/graph/health/config and isolates stale runs when switching projectKey", async () => {
+    const dir = makeTmp("ng-ui-");
+    const targetDir = path.join(dir, "target");
+    fs.mkdirSync(path.join(targetDir, "src"), { recursive: true });
+    fs.writeFileSync(path.join(targetDir, "src", "app.ts"), "export const x = 1;\n");
+
+    const cfg = {
+      ...getConfig(dir),
+      rootDir: dir,
+      targetRepoDir: targetDir,
+      targetRepoUrl: "https://github.com/acme/demo-repo.git",
+      geminiApiKey: "",
+      sonarToken: "",
+      sonarProjectKey: "proj-a",
+      memoryDbPath: path.join(dir, "memory.db"),
+      runsDir: path.join(dir, "runs"),
+      reportPath: path.join(dir, "MORNING_REPORT.md"),
+      uiPort: 0,
+    };
+
+    const store = new StateStore(cfg.runsDir, { fresh: true, mode: "once" });
+    store.upsertIssue(
+      {
+        key: "A-1",
+        rule: "typescript:S1440",
+        severity: "MAJOR",
+        type: "CODE_SMELL",
+        component: "proj-a:src/app.ts",
+        file: "src/app.ts",
+        line: 1,
+        message: "msg",
+      },
+      "done"
+    );
+    fs.writeFileSync(cfg.reportPath, "# Old Report\n", "utf8");
+
+    const savedEnv = { ...process.env };
+    const server = startUiServer(cfg);
+    await new Promise<void>((resolve) => {
+      if (server.listening) resolve();
+      else server.once("listening", () => resolve());
+    });
+
+    try {
+      const addr = server.address();
+      const port = typeof addr === "object" && addr ? addr.port : 0;
+      const base = `http://127.0.0.1:${port}`;
+
+      const htmlRes = await fetch(`${base}/`);
+      assert.equal(htmlRes.status, 200);
+      assert.match(await htmlRes.text(), /Nightshift Gatekeeper/);
+
+      const health = await checkSystemHealth(cfg);
+      assert.equal(health.targetRepo.ok, true);
+
+      const stRes = await fetch(`${base}/api/state`);
+      assert.equal(stRes.status, 200);
+      const stBody = (await stRes.json()) as {
+        hasLiveRun: boolean;
+        targetRepoSlug: string;
+        state: { queueOrder: string[] };
+      };
+      assert.equal(stBody.hasLiveRun, true);
+      assert.equal(stBody.targetRepoSlug, "acme/demo-repo");
+      assert.deepEqual(stBody.state.queueOrder, ["A-1"]);
+
+      const graphRes = await fetch(`${base}/api/graph`);
+      assert.equal(graphRes.status, 200);
+
+      const cfgRes = await fetch(`${base}/api/config`);
+      assert.equal(cfgRes.status, 200);
+
+      // Switching to another project archives the old state and clears stale report/queue.
+      const postRes = await fetch(`${base}/api/config`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          sonarProjectKey: "proj-b",
+          targetRepoUrl: "https://github.com/other/repo-b.git",
+        }),
+      });
+      assert.equal(postRes.status, 200);
+
+      const stAfter = (await (await fetch(`${base}/api/state`)).json()) as {
+        hasLiveRun: boolean;
+        projectKey: string;
+        targetRepoSlug: string;
+        report: string;
+      };
+      assert.equal(stAfter.projectKey, "proj-b");
+      assert.equal(stAfter.targetRepoSlug, "other/repo-b");
+      assert.equal(stAfter.hasLiveRun, false);
+      assert.equal(stAfter.report, "");
+
+      const crashRes = await fetch(`${base}/api/crash`, { method: "POST" });
+      assert.equal(crashRes.status, 200);
+      const stopRes = await fetch(`${base}/api/stop`, { method: "POST" });
+      assert.equal(stopRes.status, 200);
+    } finally {
+      server.close();
+      for (const k of Object.keys(process.env)) {
+        if (!(k in savedEnv)) delete process.env[k];
+        else process.env[k] = savedEnv[k];
+      }
+    }
   });
 });

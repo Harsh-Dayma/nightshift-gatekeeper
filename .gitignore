@@ -5,6 +5,7 @@ dist/
 !.env.example
 .work/
 .scannerwork/
+coverage/
 *.log
 # Scanner logs under runs/ are evidence and stay committable.
 !runs/sonar/*.log

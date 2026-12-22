@@ -2048,9 +2048,31 @@
       }));
     }
 
+    function linkifyEscapedMd(escaped) {
+      let out = "";
+      let i = 0;
+      while (i < escaped.length) {
+        const openBr = escaped.indexOf("[", i);
+        if (openBr < 0) { out += escaped.slice(i); break; }
+        const mid = escaped.indexOf("](", openBr + 1);
+        const closePar = mid >= 0 ? escaped.indexOf(")", mid + 2) : -1;
+        if (mid > openBr && closePar > mid + 2) {
+          const label = escaped.slice(openBr + 1, mid);
+          const url = escaped.slice(mid + 2, closePar);
+          if ((url.startsWith("https://") || url.startsWith("http://")) && !/\s/.test(url)) {
+            out += escaped.slice(i, openBr) + `<a href="${url}" target="_blank" rel="noreferrer">${label}</a>`;
+            i = closePar + 1;
+            continue;
+          }
+        }
+        out += escaped.slice(i, openBr + 1);
+        i = openBr + 1;
+      }
+      return out;
+    }
+
     function inlineMd(text) {
-      return escapeHtml(text)
-        .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer">$1</a>')
+      return linkifyEscapedMd(escapeHtml(text))
         .replace(/`([^`]+)`/g, "<code>$1</code>")
         .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
         .replace(/(^|\s)_([^_]+)_/g, "$1<em>$2</em>");

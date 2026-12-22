@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T07:49:51.763Z",
+  "generatedAt": "2026-12-22T11:10:59.635Z",
   "projectKey": "Harsh-Dayma_nightshift-target",
   "sonarOrg": "harsh-dayma",
   "gate": "ERROR",
@@ -4358,7 +4358,7 @@
   ],
   "graphPayload": {
     "ontologyId": "nightshift-gatekeeper",
-    "generatedAt": "2026-12-22T07:49:51.757Z",
+    "generatedAt": "2026-12-22T11:10:59.628Z",
     "nodes": [
       {
         "id": "src/api.ts",
